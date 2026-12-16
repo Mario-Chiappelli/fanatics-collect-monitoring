@@ -1,72 +1,15 @@
 {
   "active_listing_ids": [
-    "d5e7cfd4-4c46-4e3b-8fc9-4c5b6a3fdb9f",
-    "e4460693-f1f8-45aa-a3d7-7b085c77d58e",
-    "a3a15b57-52ec-4b89-8ea2-3991764336ed",
-    "8e5dbc58-b801-4547-827f-f2a1339f1e90",
-    "f49d6ce5-1ad3-41b4-b68d-a7b7ff862ce0",
-    "a842e5c1-1e4e-4e20-96b4-a14ebfb7d0bd",
-    "e063c6cb-a3b3-43f4-b3ac-422aa6e7972f",
-    "eab98e2a-9b4e-4fa5-880b-ce27f5933c35",
-    "8d2bc7cf-1709-4077-aa3a-8d885d7a0977",
-    "40f5c665-3d78-43f6-b496-abd18daa516f",
-    "fdac1739-a38c-45f7-a20a-6bdbdff6811c",
-    "cc824a75-ff11-4548-8754-b4c77b47bdbb",
-    "df3eeac3-101e-45c4-928b-0b344e05622e",
-    "19cdf846-5261-4ef4-a8f2-0d9f6fcc4a19",
-    "a1d7a78d-9062-4e49-a8a2-adc19974802c",
-    "50da592f-b24e-43db-825b-77728470fac7",
-    "3bc104e2-b744-4440-9daf-b093c3853286",
-    "bbca6d86-aa4a-43ad-8a95-e3dbc919b4a4",
-    "edfbdabd-97e1-4411-aecd-42cd6cc5f025",
-    "09db963e-d90b-40c3-8543-ce91671320b5",
-    "a433ecf3-16bf-4645-919e-2d7dc3460b7b",
-    "13f04de0-8c7c-4ef3-a021-10f2fa004df1",
-    "f59c0179-3439-4178-a2c7-d470f7d05800",
-    "1b9cd8e3-1cc5-4a63-8d35-9822f0791f7a",
-    "81edf590-db11-473f-82c7-741e4eff289b",
-    "6c0de963-5acd-430d-a4df-f9d85bf59884",
-    "a7f2e143-a686-44c2-835c-531237d1df4b",
-    "5f4be77e-a0a8-4fe4-86f7-d144109818d7",
-    "fa135e3c-7331-40d2-86c0-65c906cd337e",
-    "ed7b4a82-2ab4-40c7-aec1-b4297917a172",
-    "f44a2a72-d93c-473f-bb50-365d44bdff5d",
-    "23d27cce-b0c1-4d0c-8cd3-a546afceff5b",
-    "c6ea0c59-7295-4e9b-bf5e-598c6cd086ed",
-    "7457bff8-6d02-45e6-a143-13061e9a8797",
-    "7d87d23d-4232-4941-9933-06f5beb66c66",
-    "07d793fa-8133-4aa5-8ef9-651653d28535",
-    "0d839125-58ce-4652-9e7c-d0b0ce910344",
-    "8562f2fd-9fd5-4b20-9fbc-fbfc399984c1",
-    "f59516ba-eca8-4527-8d3f-49bc406a50a8",
-    "c1e1f4cd-4233-45bd-bbfb-d6653a3db2ef",
-    "37e9f84b-edc1-48f0-8c5c-d3bdbd53a7ee",
-    "896a8ac3-9dd8-4652-898b-f0a08a451058",
-    "5fa52ab7-0752-4a77-bd19-d96439e18f56",
-    "defeecbb-4d1c-4611-9458-67c59351ddcf",
-    "1a36eb72-fb23-4f06-948b-ac8c510a8bd3",
-    "c86dc4ba-42c0-4ae9-9a68-b788e208f95d",
-    "150be172-543b-4f4c-8b77-c6893c35da28",
-    "4b88b150-539e-45a3-bcbb-287551160acb",
-    "242ca851-7ec1-4904-9217-ce187965afed",
-    "9cc29918-2fb2-4eb0-a314-38b87baef8d4",
-    "7c7cbd6e-d6f6-4fa7-b21c-44769a650be1",
-    "5a404f43-11cf-48a2-80d4-b7a21be813e1",
-    "97365304-a312-4b66-85c3-47fb3b23eb44",
-    "f69ef762-bef1-46f7-8333-b44ab17304aa",
-    "22e6ad91-85df-474a-a766-bd60361bf2ff",
-    "30c07dd6-176e-4e99-8650-42cd5e2a122f",
-    "57c00399-6dfe-4ffd-af5d-0c4c8394247e",
-    "5abc0845-0df8-457a-a200-0d46fb608525",
-    "6185bf5c-023a-4131-b8b9-c4627107a4a7"
+    "b26b4718-48de-4422-898f-94875f51b08f",
+    "262f61a5-6222-48f0-8a53-738f75e81dc4"
   ],
   "last_scan": {
-    "complete": true,
-    "matching": 59,
+    "complete": false,
+    "matching": 2,
     "pages_fetched": 1,
-    "provider_reported_total": 59,
-    "returned": 59,
-    "timestamp": "2026-12-16T17:48:23.251376+00:00"
+    "provider_reported_total": 135,
+    "returned": 100,
+    "timestamp": "2026-12-16T21:17:43.624262+00:00"
   },
   "notification_history": {
     "052a74c0-a758-4108-b98d-30132082abda": {
@@ -140,6 +83,10 @@
     "256185b3-723a-4846-818b-210896ce1cef": {
       "last_notified_at": "2026-12-16T17:19:44.329829+00:00",
       "last_notified_price": "55"
+    },
+    "262f61a5-6222-48f0-8a53-738f75e81dc4": {
+      "last_notified_at": "2026-12-16T21:17:43.624262+00:00",
+      "last_notified_price": "40"
     },
     "29a52e4e-1e86-4742-89c3-17ae69688d9a": {
       "last_notified_at": "2026-12-16T17:19:44.329829+00:00",
@@ -356,6 +303,10 @@
     "af22b480-143f-46f7-a3c1-7f7d461971f4": {
       "last_notified_at": "2026-12-16T17:19:44.329829+00:00",
       "last_notified_price": "55"
+    },
+    "b26b4718-48de-4422-898f-94875f51b08f": {
+      "last_notified_at": "2026-12-16T21:17:43.624262+00:00",
+      "last_notified_price": "59"
     },
     "b4c08923-c0cc-4c01-a751-eb008ce3dfe8": {
       "last_notified_at": "2026-12-16T17:19:44.329829+00:00",
@@ -723,6 +674,19 @@
         "title": "2025 Pokemon Phantasmal Flames #095/094 Ludicolo Illustration Rare PSA 10",
         "url": "https://www.fanaticscollect.com/buy-now/256185b3-723a-4846-818b-210896ce1cef",
         "year": 2025
+      }
+    },
+    "262f61a5-6222-48f0-8a53-738f75e81dc4": {
+      "first_seen": "2026-12-16T21:17:43.624262+00:00",
+      "last_seen": "2026-12-16T21:17:43.624262+00:00",
+      "listing": {
+        "grade": "10",
+        "great_price": true,
+        "id": "262f61a5-6222-48f0-8a53-738f75e81dc4",
+        "price": "40",
+        "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Dreepy #247 PSA 10 GEM MINT",
+        "url": "https://www.fanaticscollect.com/buy-now/262f61a5-6222-48f0-8a53-738f75e81dc4",
+        "year": 2026
       }
     },
     "29a52e4e-1e86-4742-89c3-17ae69688d9a": {
@@ -1424,6 +1388,19 @@
         "price": "55",
         "title": "2025 Pokemon Phantasmal Flames Paldean Wooper 102 PSA 10",
         "url": "https://www.fanaticscollect.com/buy-now/af22b480-143f-46f7-a3c1-7f7d461971f4",
+        "year": 2025
+      }
+    },
+    "b26b4718-48de-4422-898f-94875f51b08f": {
+      "first_seen": "2026-12-16T21:17:43.624262+00:00",
+      "last_seen": "2026-12-16T21:17:43.624262+00:00",
+      "listing": {
+        "grade": "10",
+        "great_price": true,
+        "id": "b26b4718-48de-4422-898f-94875f51b08f",
+        "price": "59",
+        "title": "2025 Pokemon SV Prismatic Evolutions Flareon Ex #14 PSA 10 GEM MINT",
+        "url": "https://www.fanaticscollect.com/buy-now/b26b4718-48de-4422-898f-94875f51b08f",
         "year": 2025
       }
     },

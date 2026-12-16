@@ -1468,5 +1468,33 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-16T17:48:23.251376+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "b26b4718-48de-4422-898f-94875f51b08f",
+      "price": "59",
+      "title": "2025 Pokemon SV Prismatic Evolutions Flareon Ex #14 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/b26b4718-48de-4422-898f-94875f51b08f",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-16T21:17:43.624262+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "262f61a5-6222-48f0-8a53-738f75e81dc4",
+      "price": "40",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Dreepy #247 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/262f61a5-6222-48f0-8a53-738f75e81dc4",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-16T21:17:43.624262+00:00"
   }
 ]
