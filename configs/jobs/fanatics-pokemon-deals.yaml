@@ -14,6 +14,7 @@ search:
   status: LIVE
   sort: recently_added
   per_page: 100
+  certified_seller: Fanatics Collect
 
 execution:
   max_pages: 1
