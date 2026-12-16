@@ -31,7 +31,7 @@ jobs:
   execute:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    if: github.ref_name == github.event.repository.default_branch
+    if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
     steps:
       - name: Checkout current default branch
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -98,3 +98,110 @@ jobs:
             git pull --rebase origin "$STATE_BRANCH"
             git push origin "HEAD:$STATE_BRANCH"
           fi
+
+  branch_preview:
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' &&
+      github.ref_name != github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      usage: ${{ steps.usage.outputs.usage }}
+    steps:
+      - name: Checkout selected revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          path: preview
+          persist-credentials: false
+
+      - name: Read current state and budget
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: snapshot
+          sparse-checkout: data
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+
+      - name: Install preview
+        working-directory: preview
+        run: |
+          python -m pip install -r requirements.lock
+          python -m pip install --no-deps --no-build-isolation .
+
+      - name: Preview selected branch (forced dry run)
+        id: preview
+        working-directory: preview
+        env:
+          JOB_CONFIG: ${{ inputs.config }}
+          CRAWLORA_API_KEY: ${{ secrets.CRAWLORA_API_KEY }}
+          CRAWLORA_MONTHLY_ATTEMPT_LIMIT: ${{ vars.CRAWLORA_MONTHLY_ATTEMPT_LIMIT }}
+        run: python -m automation --config "$JOB_CONFIG" --data-dir ../snapshot/data --dry-run
+
+      - name: Report attempts even after a failed request
+        id: usage
+        if: always() && (steps.preview.outcome == 'success' || steps.preview.outcome == 'failure')
+        run: |
+          ledger=snapshot/data/_shared/crawlora_usage.json
+          if [[ -f "$ledger" ]]; then
+            usage=$(jq -ce '{month, attempts}' "$ledger")
+            echo "usage=$usage" >> "$GITHUB_OUTPUT"
+          fi
+
+  record_preview_usage:
+    needs: branch_preview
+    if: always() && needs.branch_preview.outputs.usage != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      # This runner never checks out or runs feature-branch code.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Record only the shared attempt count
+        env:
+          USAGE: ${{ needs.branch_preview.outputs.usage }}
+          LIMIT: ${{ vars.CRAWLORA_MONTHLY_ATTEMPT_LIMIT || '1800' }}
+          STATE_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          ledger = Path("data/_shared/crawlora_usage.json")
+          saved = json.loads(ledger.read_text()) if ledger.exists() else {}
+          usage = json.loads(os.environ["USAGE"])
+          count = usage["attempts"]
+          month = datetime.now(timezone.utc).strftime("%Y-%m")
+          if type(count) is not int or not 0 <= count <= int(os.environ["LIMIT"]):
+              raise SystemExit("Invalid preview attempt count")
+          if usage["month"] != month:
+              if usage == saved or usage["month"] < month:
+                  raise SystemExit(0)
+              raise SystemExit("Invalid preview month")
+          if saved.get("month") == month and count <= saved["attempts"]:
+              raise SystemExit(0)
+          ledger.parent.mkdir(parents=True, exist_ok=True)
+          ledger.write_text(json.dumps({"attempts": count, "month": month}, indent=2) + "\n")
+          PY
+          ledger=data/_shared/crawlora_usage.json
+          git add -- "$ledger"
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Record preview API attempts" -- "$ledger"
+          git push origin "HEAD:$STATE_BRANCH" || {
+            git pull --rebase origin "$STATE_BRANCH"
+            git push origin "HEAD:$STATE_BRANCH"
+          }

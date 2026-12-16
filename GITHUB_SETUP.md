@@ -134,7 +134,8 @@ https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actio
    The scheduled workflow explicitly requests contents: write for its state push;
    CI explicitly requests read-only access.
 2. Verify the default branch is `main` (or your chosen default branch). Only
-   the default branch may run the supplied monitor and persist state. If an
+   the default branch may send email and persist listing state. Manual branch
+   previews can update the shared attempt ledger. If an
    organization policy or branch protection prevents the bot from writing data,
    adjust the appropriate rules to permit the intended state writes or migrate
    state to a separate writable branch/storage provider. Do not force-push or
@@ -162,14 +163,18 @@ automatically replace pins with unbounded versions.
 ## 8. Manually preview the monitor (no email)
 
 1. Open **Actions → Fanatics Pokemon Monitor**.
-2. Select **Run workflow**, choose the default branch, and keep `dry_run` checked.
+2. Select **Run workflow**, choose the branch to test, and keep `dry_run` checked.
+   On a feature branch, the workflow always forces a preview. Use a trusted
+   branch containing these workflow changes because the preview uses the live
+   Crawlora key. Tags are excluded. Manual runs do not require MONITOR_ENABLED.
 3. Click the green **Run workflow** button.
-4. Open the workflow run and then the reusable job's **Execute configured job** step.
+4. Open **Preview selected branch (forced dry run)** on a feature branch or
+   **Execute configured job** on the default branch. The other path is skipped.
 5. Look for output like:
 
 ```text
 INFO [fanatics-pokemon-deals] Starting job (preview=True)
-INFO [fanatics-pokemon-deals] Returned=12 matched=12 opportunities=12 pages=1 reported_total=12 complete=True
+INFO [fanatics-pokemon-deals] Returned=12 matched=3 opportunities=3 pages=1 reported_total=12 complete=True
 INFO [fanatics-pokemon-deals] Preview only: no email or job state changes
 ```
 
@@ -177,7 +182,11 @@ Numbers above are illustrative. Preview performs a real Crawlora search and up t
 three uncached detail lookups. Each request reserves an attempt and may
 consume a credit. The shared budget file
 `data/_shared/crawlora_usage.json` should be committed by the persistence step.
-It does not send email or create per-job notification/price history.
+A feature preview runs the selected commit with read-only repository access,
+without mail secrets, against a disposable snapshot of default-branch data.
+A separate runner checks out the default branch and records only the validated
+attempt count, even if the preview fails. It cannot push branch code or listing
+history through that step. Review the accounting job if a push fails.
 
 If returned count is greater than matched count, defensive filters excluded
 some data. If an authenticated API response fails validation, inspect it locally
