@@ -1398,5 +1398,75 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-16T17:19:44.329829+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "22e6ad91-85df-474a-a766-bd60361bf2ff",
+      "price": "52",
+      "title": "2025 Pokemon Mega Evolution IR Shedinja #144 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/22e6ad91-85df-474a-a766-bd60361bf2ff",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-16T17:48:23.251376+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "30c07dd6-176e-4e99-8650-42cd5e2a122f",
+      "price": "50",
+      "title": "2025 Pokemon Mega Evolution Holo Mega Absol EX #86 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/30c07dd6-176e-4e99-8650-42cd5e2a122f",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-16T17:48:23.251376+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "57c00399-6dfe-4ffd-af5d-0c4c8394247e",
+      "price": "53",
+      "title": "2022 Pokemon Sword & Shield Silver Tempest Gym Trainer #191 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/57c00399-6dfe-4ffd-af5d-0c4c8394247e",
+      "year": 2022
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-16T17:48:23.251376+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "5abc0845-0df8-457a-a200-0d46fb608525",
+      "price": "59",
+      "title": "2025 Pokemon Black Bolt Kyurem Ex #028 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/5abc0845-0df8-457a-a200-0d46fb608525",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-16T17:48:23.251376+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "6185bf5c-023a-4131-b8b9-c4627107a4a7",
+      "price": "59",
+      "title": "2025 Pokemon Scarlet & Violet Promo White Flare ETB Alt Art Tornadus #210 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/6185bf5c-023a-4131-b8b9-c4627107a4a7",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-16T17:48:23.251376+00:00"
   }
 ]
