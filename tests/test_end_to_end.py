@@ -27,12 +27,28 @@ class IntegrationTests(unittest.TestCase):
         cfg = DealMonitorConfig.model_validate(
             read_config(ROOT / "configs/jobs/fanatics-pokemon-deals.yaml")
         )
+        data = payload["data"]
+        listing = data["results"][0]
+        data["results"].append(dict(listing, id="unvaulted", title="Unvaulted card"))
+        data["total"] = 2
+        listing["certified_seller"] = "Another seller"
+
+        def respond(request):
+            if request.url.path.endswith("/search"):
+                self.assertNotIn("certified_seller", request.url.params)
+                self.assertNotIn("require_vault", request.url.params)
+                return httpx.Response(200, json=payload)
+            key = request.url.path.split("/")[-1]
+            vault = {"origin_type": "VAULT_SUBMISSION"} if key == "fixture-1" else None
+            return httpx.Response(200, json={"code": 200, "data": {
+                "id": key, "listing_type": "FIXED", "vault_item": vault,
+            }})
+
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             notifier = Mock()
 
             def execute(price):
-                listing = payload["data"]["results"][0]
                 listing["current_price"]["amount"] = price
                 listing["asking_price"]["amount"] = price
                 # Raw private-looking upstream extras must never be persisted.
@@ -42,7 +58,7 @@ class IntegrationTests(unittest.TestCase):
                 store = JsonStateStore(root / cfg.id)
                 with CrawloraClient(
                     "test-key", budget.reserve,
-                    transport=httpx.MockTransport(lambda _: httpx.Response(200, json=payload))
+                    transport=httpx.MockTransport(respond)
                 ) as http:
                     job = DealMonitorJob(cfg, FanaticsClient(http), notifier)
                     job.execute(JobContext(cfg.id, store, logging.getLogger("integration")))
@@ -52,10 +68,15 @@ class IntegrationTests(unittest.TestCase):
             execute(39)
             self.assertEqual(notifier.send.call_count, 2)
             storage = JsonStateStore(root / cfg.id)
-            self.assertEqual(storage.read("state")["notification_history"]["fixture-1"]
-                             ["last_notified_price"], "39")
+            state = storage.read("state")
+            self.assertEqual(state["active_listing_ids"], ["fixture-1"])
+            self.assertEqual(set(state["sightings"]), {"fixture-1"})
+            self.assertEqual(state["last_scan"]["matching"], 1)
+            history = state["notification_history"]
+            self.assertEqual(set(history), {"fixture-1"})
+            self.assertEqual(history["fixture-1"]["last_notified_price"], "39")
             self.assertEqual(JsonStateStore(root / "_shared").read("crawlora_usage")
-                             ["attempts"], 3)
+                             ["attempts"], 5)
             for path in root.rglob("*.json"):
                 self.assertNotIn("DO-NOT-PERSIST", path.read_text())
                 self.assertNotIn("test-key", path.read_text())

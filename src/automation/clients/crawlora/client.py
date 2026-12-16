@@ -8,7 +8,7 @@ from typing import Any
 
 import httpx
 
-from automation.core.exceptions import CrawloraError
+from automation.core.exceptions import CrawloraError, CrawloraUnavailable
 
 LOG = logging.getLogger(__name__)
 
@@ -42,7 +42,8 @@ class CrawloraClient:
         )
 
     def get(
-        self, endpoint: str, params: Mapping[str, Any] | None = None
+        self, endpoint: str, params: Mapping[str, Any] | None = None,
+        *, retry_rate_limit: bool = True,
     ) -> dict[str, Any]:
         if not re.fullmatch(r"[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*", endpoint):
             raise ValueError("Endpoint must be a relative provider path")
@@ -54,7 +55,7 @@ class CrawloraClient:
                 response = self.session.get(endpoint, params=params)
             except (httpx.TimeoutException, httpx.NetworkError):
                 if attempt == self.max_attempts:
-                    raise CrawloraError("Crawlora network request failed") from None
+                    raise CrawloraUnavailable("Crawlora network request failed") from None
             else:
                 status = response.status_code
                 if 200 <= status < 300:
@@ -62,6 +63,8 @@ class CrawloraClient:
                         payload = response.json()
                     except ValueError:
                         raise CrawloraError("Crawlora returned invalid JSON") from None
+                    if isinstance(payload, dict) and payload.get("code") in (401, 402, 403, 429):
+                        raise CrawloraUnavailable("Crawlora denied the request")
                     if (
                         not isinstance(payload, dict)
                         or payload.get("code") != 200
@@ -69,14 +72,18 @@ class CrawloraClient:
                     ):
                         raise CrawloraError("Unexpected Crawlora response envelope")
                     return payload["data"]
+                if status == 429 and not retry_rate_limit:
+                    raise CrawloraUnavailable("Crawlora rate limit reached")
                 if status not in self.RETRYABLE or attempt == self.max_attempts:
+                    if status in {401, 402, 403, 429} or status >= 500:
+                        raise CrawloraUnavailable(f"Crawlora returned HTTP {status}")
                     raise CrawloraError(f"Crawlora returned HTTP {status}")
                 retry_after = response.headers.get("Retry-After", "")
                 # A long server-requested wait is left for the next scheduled run.
                 # Honor numeric delays; defer on HTTP-date or malformed values.
                 if retry_after:
                     if not retry_after.isdigit() or int(retry_after) > 30:
-                        raise CrawloraError("Crawlora requested a deferred retry")
+                        raise CrawloraUnavailable("Crawlora requested a deferred retry")
                     delay = max(delay, int(retry_after))
             LOG.warning("Transient Crawlora failure; retrying (%d/%d)", attempt, self.max_attempts)
             self.sleep(delay)

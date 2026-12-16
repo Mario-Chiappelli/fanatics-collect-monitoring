@@ -2,7 +2,8 @@ name: Fanatics Pokemon Monitor
 
 on:
   schedule:
-    - cron: "7,37 * * * *"
+    - cron: "30 7-23 * * *"
+      timezone: "America/New_York"
   workflow_dispatch:
     inputs:
       dry_run:

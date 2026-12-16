@@ -245,8 +245,12 @@ class DealJobTests(unittest.TestCase):
         self.client = Mock()
         self.notifier = Mock()
         self.context = JobContext("test-job", self.store, logging.getLogger("test"))
+        # Exercise legacy jobs without an enrichment block.
+        raw = read_config(CONFIG)
+        raw.pop("enrichment", None)
+        raw["search"].pop("require_vault", None)
         self.job = DealMonitorJob(
-            config(), self.client, self.notifier,
+            DealMonitorConfig.model_validate(raw), self.client, self.notifier,
             clock=lambda: datetime(2026, 12, 15, tzinfo=timezone.utc),
         )
 
@@ -303,6 +307,7 @@ class DealJobTests(unittest.TestCase):
     def test_disabled_notifications_still_collect(self):
         cfg = config()
         cfg.notifications.enabled = False
+        cfg.search.require_vault = False
         self.job = DealMonitorJob(cfg, self.client, None)
         self.run_listings(priced("42"))
         self.assertEqual(self.store.read("state")["notification_history"], {})

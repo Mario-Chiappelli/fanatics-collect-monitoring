@@ -1,10 +1,11 @@
+import re
 from dataclasses import dataclass
 from typing import Any
 
 from automation.clients.crawlora.client import CrawloraClient
 from automation.core.exceptions import CrawloraError
 
-from .models import Listing, SearchResponse
+from .models import Listing, ListingDetail, SearchResponse
 from .queries import SearchQuery
 
 
@@ -56,3 +57,14 @@ class FanaticsClient:
 
     def get_categories(self) -> dict[str, Any]:
         return self.client.get("fanaticscollect/categories")
+
+    def get_listing(self, listing_id: str) -> ListingDetail:
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", listing_id):
+            raise CrawloraError("Invalid listing ID")
+        data = self.client.get(
+            f"fanaticscollect/listing/{listing_id}", {"type": "FIXED"}, retry_rate_limit=False
+        )
+        detail = ListingDetail.model_validate(data)
+        if detail.id != listing_id:
+            raise CrawloraError("Unexpected listing ID")
+        return detail

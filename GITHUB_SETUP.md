@@ -173,8 +173,9 @@ INFO [fanatics-pokemon-deals] Returned=12 matched=12 opportunities=12 pages=1 re
 INFO [fanatics-pokemon-deals] Preview only: no email or job state changes
 ```
 
-Numbers above are illustrative. Preview performs a real Crawlora search, so
-it consumes an attempt and may consume a credit. The shared budget file
+Numbers above are illustrative. Preview performs a real Crawlora search and up to
+three uncached detail lookups. Each request reserves an attempt and may
+consume a credit. The shared budget file
 `data/_shared/crawlora_usage.json` should be committed by the persistence step.
 It does not send email or create per-job notification/price history.
 
@@ -232,10 +233,12 @@ The workflow schedule is already in `.github/workflows/fanatics-monitor.yml`:
 ```yaml
 on:
   schedule:
-    - cron: "7,37 * * * *"
+    - cron: "30 7-23 * * *"
+      timezone: "America/New_York"
 ```
 
-This runs every 30 minutes, around the clock, at minute 7 and 37 in UTC. GitHub
+This runs hourly from 7:30 AM through 11:30 PM Eastern every day, including
+both endpoints. Local times follow daylight saving changes. GitHub
 scheduled executions are best-effort; delays and dropped runs are possible.
 Set MONITOR_ENABLED=false to pause billable scheduled execution (manual runs
 remain available). Alternatively use the workflow's disable option in Actions
@@ -252,12 +255,13 @@ https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-t
 
 | Schedule | Attempts/month (30 days, one call/run) | Attempts/month (31 days) |
 | --- | ---: | ---: |
+| 17 hourly runs per day (default) | 510 | 527 |
 | Every hour | 720 | 744 |
-| Every 30 minutes (default) | 1,440 | 1,488 |
+| Every 30 minutes | 1,440 | 1,488 |
 | Every 15 minutes | 2,880 | 2,976 |
 
 With 1,800 local attempts per UTC calendar month, the default schedule leaves
-360 spare attempts in 30 days or 312 in 31 days for previews, transient retries,
+about 1,290 spare attempts in 30 days or 1,273 in 31 days for enrichment, previews, retries,
 and additional jobs. The documented Free plan offers 2,000 credits/month.
 Crawlora charges successful requests; the application conservatively reserves
 an attempt for **every actual outgoing call**, including retries.

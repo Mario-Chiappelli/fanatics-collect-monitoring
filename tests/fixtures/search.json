@@ -13,6 +13,7 @@
         "url": "https://www.fanaticscollect.com/buy-now/fixture-1",
         "title": "Example English Pokemon Piplup #98 PSA 10",
         "marketplace": "FIXED",
+        "certified_seller": "Fanatics Collect",
         "status": "Live",
         "current_price": {"amount": 42, "currency": "USD"},
         "asking_price": {"amount": 42, "currency": "USD"},

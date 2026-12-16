@@ -12,6 +12,7 @@ from automation.core.context import JobContext
 from automation.notifications.base import Notifier
 
 from .config import DealMonitorConfig
+from .enrichment import load_analyses
 from .filters import matches
 from .formatter import Opportunity, format_opportunities
 from .state import AlertRecord, DealState, PriceEvent, PublicListing, Scan, Sighting
@@ -53,8 +54,42 @@ class DealMonitorJob:
             if matches(listing, self.config.search)
         ]
 
-        events: list[PriceEvent] = []
+        threshold = self.config.notifications.price_drop_threshold
+        candidates = []
+        for item in qualified:
+            alert = state.notification_history.get(item.id)
+            if alert is None or item.price <= alert.last_notified_price * (1 - threshold):
+                candidates.append(item)
+
+        require_vault = self.config.search.require_vault
+        enrich_alerts = self.config.enrichment.enabled and self.config.notifications.enabled
+        lookups = list(candidates) if enrich_alerts or require_vault else []
+        if require_vault:
+            # Spend the limited fresh lookups on potential alerts first.
+            priority = {item.id for item in candidates}
+            lookups.extend(item for item in qualified if item.id not in priority)
+        analyses = {}
+        if lookups:
+            fetch = getattr(self.client, "get_listing", None)
+            if not callable(fetch):
+                raise TypeError("Vault verification and enrichment require a detail client")
+            analyses = load_analyses(lookups, fetch, context, self.config, now)
+
+        if require_vault:
+            verified = {key for key, result in analyses.items() if result.vaulted}
+            qualified = [item for item in qualified if item.id in verified]
+            candidates = [item for item in candidates if item.id in verified]
+
         opportunities: list[Opportunity] = []
+        for item in candidates:
+            result = analyses.get(item.id) if enrich_alerts else None
+            if enrich_alerts and (result is None or not result.matches(self.config.enrichment)):
+                continue
+            alert = state.notification_history.get(item.id)
+            previous_price = alert.last_notified_price if alert else None
+            opportunities.append(Opportunity(item, previous_price, result))
+
+        events: list[PriceEvent] = []
         for listing in qualified:
             previous = state.sightings.get(listing.id)
             previous_price = previous.listing.price if previous else None
@@ -76,13 +111,6 @@ class DealMonitorJob:
                 first_seen=previous.first_seen if previous else timestamp,
                 last_seen=timestamp,
             )
-
-            alert = state.notification_history.get(listing.id)
-            threshold = self.config.notifications.price_drop_threshold
-            if alert is None:
-                opportunities.append(Opportunity(listing))
-            elif listing.price <= alert.last_notified_price * (1 - threshold):
-                opportunities.append(Opportunity(listing, alert.last_notified_price))
 
         state.active_listing_ids = [item.id for item in qualified]
         state.last_scan = Scan(

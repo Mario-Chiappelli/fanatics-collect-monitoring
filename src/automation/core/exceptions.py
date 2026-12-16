@@ -8,3 +8,7 @@ class BudgetExceeded(AutomationError):
 
 class CrawloraError(AutomationError):
     """The provider did not return a usable response."""
+
+
+class CrawloraUnavailable(CrawloraError):
+    """Stop provider requests for this run, including other listing IDs."""
