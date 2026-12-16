@@ -1,0 +1,10 @@
+class AutomationError(RuntimeError):
+    """An operational error with a safe, user-readable message."""
+
+
+class BudgetExceeded(AutomationError):
+    """Local conservative request-attempt budget has been exhausted."""
+
+
+class CrawloraError(AutomationError):
+    """The provider did not return a usable response."""

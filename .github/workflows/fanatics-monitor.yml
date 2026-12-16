@@ -1,0 +1,28 @@
+name: Fanatics Pokemon Monitor
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview (live API, no email or job state updates)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  monitor:
+    # Manual default-branch testing is allowed before enabling the schedule.
+    if: github.ref_name == github.event.repository.default_branch && (github.event_name == 'workflow_dispatch' || vars.MONITOR_ENABLED == 'true')
+    uses: ./.github/workflows/run-job.yml
+    with:
+      config: configs/jobs/fanatics-pokemon-deals.yaml
+      dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+    secrets:
+      CRAWLORA_API_KEY: ${{ secrets.CRAWLORA_API_KEY }}
+      EMAIL_ADDRESS: ${{ secrets.EMAIL_ADDRESS }}
+      EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
+      EMAIL_RECIPIENT: ${{ secrets.EMAIL_RECIPIENT }}

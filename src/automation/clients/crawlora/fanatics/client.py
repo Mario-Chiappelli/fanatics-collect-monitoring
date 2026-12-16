@@ -1,0 +1,58 @@
+from dataclasses import dataclass
+from typing import Any
+
+from automation.clients.crawlora.client import CrawloraClient
+from automation.core.exceptions import CrawloraError
+
+from .models import Listing, SearchResponse
+from .queries import SearchQuery
+
+
+@dataclass(frozen=True)
+class SearchBatch:
+    listings: tuple[Listing, ...]
+    pages_fetched: int
+    reported_total: int
+    complete: bool
+
+
+class FanaticsClient:
+    def __init__(self, client: CrawloraClient):
+        self.client = client
+
+    def search(self, query: SearchQuery) -> SearchResponse:
+        data = self.client.get("fanaticscollect/search", query.to_params())
+        response = SearchResponse.model_validate(data)
+        if response.page != query.page:
+            raise CrawloraError("Search returned an unexpected page number")
+        return response
+
+    def collect(self, query: SearchQuery, max_pages: int = 1) -> SearchBatch:
+        """Bounded pagination; deduplicate IDs and flag incomplete search coverage."""
+        if max_pages < 1:
+            raise ValueError("max_pages must be positive")
+        seen: dict[str, Listing] = {}
+        total = 0
+        complete = False
+        pages = 0
+        for page in range(query.page, query.page + max_pages):
+            # Provider documents an approximate 2,400-result ceiling.
+            if (page - 1) * query.per_page >= 2400:
+                break
+            result = self.search(query.model_copy(update={"page": page}))
+            pages += 1
+            if pages == 1:
+                total = result.total
+            for item in result.results:
+                seen.setdefault(item.id, item)
+            if not result.results:
+                complete = page == 1 and result.total == 0
+                break
+            if page >= result.total_pages:
+                complete = query.page == 1 and len(seen) >= total
+                break
+
+        return SearchBatch(tuple(seen.values()), pages, total, complete)
+
+    def get_categories(self) -> dict[str, Any]:
+        return self.client.get("fanaticscollect/categories")

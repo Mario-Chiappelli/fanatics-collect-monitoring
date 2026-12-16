@@ -1,0 +1,133 @@
+"""Business logic: qualify, observe, deduplicate and notify."""
+
+from collections.abc import Callable
+from datetime import datetime, timezone
+from typing import Protocol
+
+from pydantic import TypeAdapter
+
+from automation.clients.crawlora.fanatics.client import SearchBatch
+from automation.clients.crawlora.fanatics.queries import SearchQuery
+from automation.core.context import JobContext
+from automation.notifications.base import Notifier
+
+from .config import DealMonitorConfig
+from .filters import matches
+from .formatter import Opportunity, format_opportunities
+from .state import AlertRecord, DealState, PriceEvent, PublicListing, Scan, Sighting
+
+EVENTS = TypeAdapter(list[PriceEvent])
+
+
+class SearchClient(Protocol):
+    def collect(self, query: SearchQuery, max_pages: int = 1) -> SearchBatch: ...
+
+
+def utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class DealMonitorJob:
+    def __init__(
+        self,
+        config: DealMonitorConfig,
+        client: SearchClient,
+        notifier: Notifier | None,
+        clock: Callable[[], datetime] = utc_now,
+    ):
+        self.config = config
+        self.client = client
+        self.notifier = notifier
+        self.clock = clock
+
+    def execute(self, context: JobContext) -> None:
+        state = DealState.model_validate(context.storage.read("state", default={}))
+        batch = self.client.collect(
+            self.config.search, self.config.execution.max_pages
+        )
+        now = self.clock()
+        timestamp = now.isoformat()
+        qualified = [
+            PublicListing.from_listing(listing)
+            for listing in batch.listings
+            if matches(listing, self.config.search)
+        ]
+
+        events: list[PriceEvent] = []
+        opportunities: list[Opportunity] = []
+        for listing in qualified:
+            previous = state.sightings.get(listing.id)
+            previous_price = previous.listing.price if previous else None
+            event = None
+            if previous is None:
+                event = "discovered"
+            elif previous_price != listing.price:
+                event = "price_changed"
+            elif previous.listing.great_price != listing.great_price:
+                event = "deal_changed"
+            if event is not None:
+                events.append(PriceEvent.model_validate({
+                    "timestamp": timestamp, "listing": listing,
+                    "previous_price": previous_price, "event": event,
+                }))
+
+            state.sightings[listing.id] = Sighting(
+                listing=listing,
+                first_seen=previous.first_seen if previous else timestamp,
+                last_seen=timestamp,
+            )
+
+            alert = state.notification_history.get(listing.id)
+            threshold = self.config.notifications.price_drop_threshold
+            if alert is None:
+                opportunities.append(Opportunity(listing))
+            elif listing.price <= alert.last_notified_price * (1 - threshold):
+                opportunities.append(Opportunity(listing, alert.last_notified_price))
+
+        state.active_listing_ids = [item.id for item in qualified]
+        state.last_scan = Scan(
+            timestamp=timestamp,
+            pages_fetched=batch.pages_fetched,
+            provider_reported_total=batch.reported_total,
+            complete=batch.complete,
+            returned=len(batch.listings),
+            matching=len(qualified),
+        )
+        context.logger.info(
+            "Returned=%d matched=%d opportunities=%d pages=%d reported_total=%d complete=%s",
+            len(batch.listings), len(qualified), len(opportunities),
+            batch.pages_fetched, batch.reported_total, batch.complete,
+        )
+        if not batch.complete:
+            context.logger.warning("Partial search coverage; missing IDs are not evidence of sale")
+
+        if context.dry_run:
+            context.logger.info("Preview only: no email or job state changes")
+            return
+
+        # Record public price history before updating the snapshot. One monthly shard
+        # keeps history rewrites bounded. State/history are not a multi-file transaction.
+        if events:
+            key = f"price_history_{now:%Y_%m}"
+            history = EVENTS.validate_python(context.storage.read(key, default=[]))
+            history.extend(events)
+            context.storage.write(key, EVENTS.dump_python(history, mode="json"))
+
+        # Persist observations even if the notification transport subsequently fails.
+        context.storage.write("state", state.model_dump(mode="json"))
+
+        if opportunities and self.config.notifications.enabled:
+            if self.notifier is None:
+                raise RuntimeError("Notification transport was not configured")
+            self.notifier.send(format_opportunities(
+                context.job_id, opportunities, self.config.notifications
+            ))
+            for opportunity in opportunities:
+                item = opportunity.listing
+                state.notification_history[item.id] = AlertRecord(
+                    last_notified_price=item.price,
+                    last_notified_at=timestamp,
+                )
+            # Only mark alerts delivered after SMTP accepts the message.
+            context.storage.write("state", state.model_dump(mode="json"))
+            context.logger.info("Email accepted; notification history updated")

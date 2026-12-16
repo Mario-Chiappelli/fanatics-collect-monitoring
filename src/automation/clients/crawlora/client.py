@@ -1,0 +1,93 @@
+"""Provider transport, authentication, bounded retries and response envelopes."""
+
+import logging
+import re
+import time
+from collections.abc import Callable, Mapping
+from typing import Any
+
+import httpx
+
+from automation.core.exceptions import CrawloraError
+
+LOG = logging.getLogger(__name__)
+
+
+class CrawloraClient:
+    BASE_URL = "https://api.crawlora.net/api/v1/"
+    RETRYABLE = {429, 500, 502, 503, 504}
+
+    def __init__(
+        self,
+        api_key: str,
+        reserve_attempt: Callable[[], None],
+        *,
+        transport: httpx.BaseTransport | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+        max_attempts: int = 3,
+    ):
+        if not api_key.strip() or max_attempts < 1:
+            raise ValueError("API key and positive attempt count are required")
+        self.reserve_attempt = reserve_attempt
+        self.sleep = sleep
+        self.max_attempts = max_attempts
+        self.session = httpx.Client(
+            base_url=self.BASE_URL,
+            headers={"x-api-key": api_key},
+            timeout=httpx.Timeout(20.0, connect=10.0),
+            follow_redirects=False,
+            transport=transport,
+            # Do not inherit untrusted proxy settings or send credentials via redirects.
+            trust_env=False,
+        )
+
+    def get(
+        self, endpoint: str, params: Mapping[str, Any] | None = None
+    ) -> dict[str, Any]:
+        if not re.fullmatch(r"[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*", endpoint):
+            raise ValueError("Endpoint must be a relative provider path")
+
+        for attempt in range(1, self.max_attempts + 1):
+            self.reserve_attempt()
+            delay = 2 ** (attempt - 1)
+            try:
+                response = self.session.get(endpoint, params=params)
+            except (httpx.TimeoutException, httpx.NetworkError):
+                if attempt == self.max_attempts:
+                    raise CrawloraError("Crawlora network request failed") from None
+            else:
+                status = response.status_code
+                if 200 <= status < 300:
+                    try:
+                        payload = response.json()
+                    except ValueError:
+                        raise CrawloraError("Crawlora returned invalid JSON") from None
+                    if (
+                        not isinstance(payload, dict)
+                        or payload.get("code") != 200
+                        or not isinstance(payload.get("data"), dict)
+                    ):
+                        raise CrawloraError("Unexpected Crawlora response envelope")
+                    return payload["data"]
+                if status not in self.RETRYABLE or attempt == self.max_attempts:
+                    raise CrawloraError(f"Crawlora returned HTTP {status}")
+                retry_after = response.headers.get("Retry-After", "")
+                # A long server-requested wait is left for the next scheduled run.
+                # Honor numeric delays; defer on HTTP-date or malformed values.
+                if retry_after:
+                    if not retry_after.isdigit() or int(retry_after) > 30:
+                        raise CrawloraError("Crawlora requested a deferred retry")
+                    delay = max(delay, int(retry_after))
+            LOG.warning("Transient Crawlora failure; retrying (%d/%d)", attempt, self.max_attempts)
+            self.sleep(delay)
+
+        raise AssertionError("Retry loop exhausted unexpectedly")
+
+    def close(self) -> None:
+        self.session.close()
+
+    def __enter__(self) -> "CrawloraClient":
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.close()

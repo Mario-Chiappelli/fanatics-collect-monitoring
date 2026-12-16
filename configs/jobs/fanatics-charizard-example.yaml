@@ -1,0 +1,26 @@
+# Example only. Enable and schedule it if you want this additional search.
+id: fanatics-charizard-example
+type: fanatics.deal_monitor
+enabled: false
+
+search:
+  q: Charizard
+  marketplace: FIXED
+  category_parent: Trading Card Games
+  sub_category: Pokémon (English)
+  grading_service: PSA
+  min_grade: 10
+  max_grade: 10
+  max_price: 150
+  great_price: true
+  status: LIVE
+  sort: recently_added
+  per_page: 100
+
+execution:
+  max_pages: 1
+
+notifications:
+  enabled: true
+  price_drop_threshold: 0.10
+  target_markup: 0.25

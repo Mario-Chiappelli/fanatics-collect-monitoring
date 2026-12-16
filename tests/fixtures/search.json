@@ -1,0 +1,31 @@
+{
+  "code": 200,
+  "msg": "OK",
+  "data": {
+    "query": "",
+    "page": 1,
+    "per_page": 100,
+    "total": 1,
+    "total_pages": 1,
+    "results": [
+      {
+        "id": "fixture-1",
+        "url": "https://www.fanaticscollect.com/buy-now/fixture-1",
+        "title": "Example English Pokemon Piplup #98 PSA 10",
+        "marketplace": "FIXED",
+        "status": "Live",
+        "current_price": {"amount": 42, "currency": "USD"},
+        "asking_price": {"amount": 42, "currency": "USD"},
+        "year": 2026,
+        "grade": 10,
+        "grading_service": "PSA",
+        "category_parent": "Trading Card Games",
+        "sub_categories": ["Trading Card Games > Pokémon (English)"],
+        "favorited_count": 3,
+        "allow_offers": true,
+        "has_offers": false,
+        "great_price": true
+      }
+    ]
+  }
+}
