@@ -120,6 +120,13 @@ to exclude fallback valuations. Require vault to demand vault metadata.
 The example requires at least a 15% discount and two comparable sales.
 Missing valuation fails any configured discount threshold.
 
+Preview and production emails show the highest returned comparable sale in
+the last 7, 30 and 90 days and its UTC date (latest date for ties). Each row
+counts how many returned sales reached or exceeded the target resale price,
+calculated from the rounded all-in cost and configured markup. These rolling
+windows use the same cached transactions and remain fixed when
+`lookback_days` changes. They do not affect alert eligibility.
+
 The digest reports the count, median and latest date of positive USD vault
 comparables in the rolling window, including its endpoints. Dates without
 a timezone are treated as UTC. These observations may be incomplete.

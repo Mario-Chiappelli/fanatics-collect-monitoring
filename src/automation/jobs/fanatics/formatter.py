@@ -40,6 +40,21 @@ def format_opportunities(
             f"Target gross profit (not guaranteed): ${target - cost:.2f}",
         ])
         if result := opportunity.analysis:
+            if result.windows:
+                lines.append(
+                    f"Fanatics comparable sales | {(config.target_markup * 100).normalize():f}% markup target: ${target:.2f}"
+                )
+                for window in result.windows:
+                    high = window.high
+                    if high is None:
+                        lines.append(f"{window.days} days: no comparable USD sales returned")
+                        continue
+                    price, date = high
+                    hits = window.at_or_above(target)
+                    lines.append(
+                        f"{window.days}-day high: ${price:.2f} on {date:%Y-%m-%d} | "
+                        f"{hits} of {len(window.sales)} at or above target"
+                    )
             lines.append("Vault metadata: " + ("available" if result.vaulted else "unavailable"))
             if result.ladder is not None:
                 lines.append(f"Card Ladder: ${result.ladder:.2f}")

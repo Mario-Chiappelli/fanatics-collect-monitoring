@@ -75,6 +75,24 @@ class DetailTests(unittest.TestCase):
                 with self.assertRaises(CrawloraUnavailable):
                     FanaticsClient(http).get_listing("a")
 
+    def test_highs_are_independent_of_filter_window(self):
+        detail = ListingDetail.model_validate({
+            "id": "spiritomb",
+            "vault_item": {"similar_item_transactions": [
+                sale(7, 56), sale(2, 56), sale(1, 45), sale(30, 58), sale(90, 62),
+                sale(91, 100), sale(-1, 99), sale(1, 80, "CAD"), sale(0, 0), {},
+            ]},
+            "sale_history": [sale(1, 200)],
+        })
+        result = analyze(detail, Decimal("42"), NOW, 1)
+        self.assertEqual(result.sales, 1)
+        self.assertEqual(result.median_price, 45)
+        week, month, quarter = result.windows
+        self.assertEqual(week.high, (56, NOW - timedelta(days=2)))
+        self.assertEqual(month.high, (58, NOW - timedelta(days=30)))
+        self.assertEqual(quarter.high, (62, NOW - timedelta(days=90)))
+        self.assertEqual([w.at_or_above(Decimal("50.40")) for w in result.windows], [2, 3, 4])
+
     def test_sources_and_window(self):
         detail = ListingDetail.model_validate(payload())
         result = analyze(detail, Decimal(42), NOW, 90)
@@ -168,11 +186,28 @@ class EnrichmentTests(unittest.TestCase):
         self.client.get_listing.assert_called_with("b")
         self.assertEqual(self.mail.send.call_count, 2)
 
+    def test_email_highs_use_rounded_fee_adjusted_target(self):
+        self.cfg.notifications.acquisition_fee_rate = Decimal("0.05")
+        self.cfg.notifications.target_markup = Decimal("0.25")
+        self.client.get_listing.side_effect = [ListingDetail.model_validate({
+            "id": "fixture-1", "vault_item": {"similar_item_transactions": [
+                sale(8, "55.12"), sale(31, "55.13")
+            ]},
+        })]
+        self.scan(priced("42"))
+        body = self.mail.send.call_args.args[0].body
+        self.assertIn("25% markup target: $55.13", body)
+        self.assertIn("7 days: no comparable USD sales returned", body)
+        self.assertIn("30-day high: $55.12 on 2026-12-07 | 0 of 1 at or above target", body)
+        self.assertIn("90-day high: $55.13 on 2026-11-14 | 1 of 2 at or above target", body)
+
     def test_preview_report_includes_enriched_findings_without_writes(self):
         reports = []
         self.context = replace(self.context, preview_report=reports.append)
         self.scan(sample_listing(), dry=True)
         self.assertIn("Card Ladder: $60.00", reports[0])
+        self.assertIn("20% markup target: $50.40", reports[0])
+        self.assertIn("7-day high: $55.00 on 2026-12-13 | 1 of 1 at or above target", reports[0])
         self.assertIn("Comparable USD sales (90 days): 2", reports[0])
         self.assertFalse(list(self.root.glob("*.json")))
         self.mail.send.assert_not_called()
