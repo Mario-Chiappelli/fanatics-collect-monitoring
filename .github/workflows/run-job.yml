@@ -24,7 +24,7 @@ permissions:
 
 # All jobs share the same Git branch and credit ledger. Serialize writers.
 concurrency:
-  group: marketplace-automation-state-writer
+  group: fanatics-collect-monitoring-state-writer
   cancel-in-progress: false
 
 jobs:
