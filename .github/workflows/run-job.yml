@@ -9,6 +9,9 @@ on:
       dry_run:
         type: boolean
         default: false
+      email_preview:
+        type: boolean
+        default: false
     secrets:
       CRAWLORA_API_KEY:
         required: false
@@ -31,7 +34,9 @@ jobs:
   execute:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
+    if: >-
+      github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch &&
+      !(github.event_name == 'workflow_dispatch' && inputs.dry_run)
     steps:
       - name: Checkout current default branch
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -102,13 +107,14 @@ jobs:
   branch_preview:
     if: >-
       github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' &&
-      github.ref_name != github.event.repository.default_branch
+      (github.ref_name != github.event.repository.default_branch || inputs.dry_run)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
     outputs:
       usage: ${{ steps.usage.outputs.usage }}
+      report: ${{ steps.preview.outputs.report }}
     steps:
       - name: Checkout selected revision
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -142,7 +148,17 @@ jobs:
           JOB_CONFIG: ${{ inputs.config }}
           CRAWLORA_API_KEY: ${{ secrets.CRAWLORA_API_KEY }}
           CRAWLORA_MONTHLY_ATTEMPT_LIMIT: ${{ vars.CRAWLORA_MONTHLY_ATTEMPT_LIMIT }}
-        run: python -m automation --config "$JOB_CONFIG" --data-dir ../snapshot/data --dry-run
+          SEND_REPORT: ${{ inputs.email_preview }}
+        run: |
+          args=(--config "$JOB_CONFIG" --data-dir ../snapshot/data --dry-run)
+          report="$RUNNER_TEMP/preview.txt"
+          if [[ "$SEND_REPORT" == "true" ]]; then
+            args+=(--preview-report "$report")
+          fi
+          python -m automation "${args[@]}"
+          if [[ "$SEND_REPORT" == "true" && -s "$report" ]]; then
+            jq -Rs '"report=" + (@json)' -r "$report" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Report attempts even after a failed request
         id: usage
@@ -153,6 +169,37 @@ jobs:
             usage=$(jq -ce '{month, attempts}' "$ledger")
             echo "usage=$usage" >> "$GITHUB_OUTPUT"
           fi
+
+  email_preview:
+    needs: branch_preview
+    if: inputs.email_preview && needs.branch_preview.outputs.report != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout trusted mail transport
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Send preview to configured recipient
+        env:
+          REPORT: ${{ needs.branch_preview.outputs.report }}
+          EMAIL_ADDRESS: ${{ secrets.EMAIL_ADDRESS }}
+          EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
+          EMAIL_RECIPIENT: ${{ secrets.EMAIL_RECIPIENT }}
+        run: |
+          PYTHONPATH=src python3 - <<'PYTHON'
+          import json, os
+          from automation.notifications.email import EmailNotifier
+          from automation.notifications.models import Notification
+
+          sender = EmailNotifier(os.environ["EMAIL_ADDRESS"], os.environ["EMAIL_APP_PASSWORD"],
+                                 os.environ["EMAIL_RECIPIENT"])
+          branch = os.environ["GITHUB_REF_NAME"]
+          sender.send(Notification(f"[PREVIEW] Fanatics | {branch}", json.loads(os.environ["REPORT"])))
+          PYTHON
 
   record_preview_usage:
     needs: branch_preview

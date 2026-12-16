@@ -168,6 +168,18 @@ class EnrichmentTests(unittest.TestCase):
         self.client.get_listing.assert_called_with("b")
         self.assertEqual(self.mail.send.call_count, 2)
 
+    def test_preview_report_includes_enriched_findings_without_writes(self):
+        reports = []
+        self.context = replace(self.context, preview_report=reports.append)
+        self.scan(sample_listing(), dry=True)
+        self.assertIn("Card Ladder: $60.00", reports[0])
+        self.assertIn("Comparable USD sales (90 days): 2", reports[0])
+        self.assertFalse(list(self.root.glob("*.json")))
+        self.mail.send.assert_not_called()
+        self.cfg.notifications.enabled = False
+        self.scan(sample_listing(), dry=True)
+        self.assertEqual(len(reports), 1)
+
     def test_preview_and_disabled_notifications(self):
         self.scan(sample_listing(), dry=True)
         self.assertFalse(list(self.root.glob("*.json")))

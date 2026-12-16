@@ -26,7 +26,9 @@ On Windows PowerShell, use `.venv\Scripts\Activate.ps1` instead of `source`.
 Copy `.env.example` to `.env` for optional local live testing. Do not commit it.
 `--validate` is offline. `--dry-run` makes live API calls and increments the
 local budget but sends no email and writes no job state. Omit the flag to enable
-normal job behavior. Never run two processes against the same data directory.
+normal job behavior. Manual GitHub Actions previews default to emailing a
+separate [PREVIEW] report, including when no new alerts qualify. Uncheck
+**Email preview results** to skip it. Never run two processes against the same data directory.
 
 ## Project layout
 

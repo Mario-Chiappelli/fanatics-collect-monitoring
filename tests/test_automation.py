@@ -291,6 +291,19 @@ class DealJobTests(unittest.TestCase):
         self.notifier.send.assert_not_called()
         self.assertIsNone(self.store.read("state"))
 
+    def test_preview_report_preserves_production_alert_history(self):
+        self.run_listings(priced("50"))
+        before = self.store.read("state")
+        reports = []
+        preview = JobContext("test-job", self.store, self.context.logger, True, reports.append)
+        self.run_listings(priced("50"), context=preview)
+        self.run_listings(priced("42"), context=preview)
+        self.assertIn("No new or repriced listings", reports[0])
+        self.assertIn("Previous alert price: $50.00", reports[1])
+        self.assertIn("Price: $42.00", reports[1])
+        self.assertEqual(self.store.read("state"), before)
+        self.notifier.send.assert_called_once()
+
     def test_no_matching_does_not_send(self):
         self.run_listings(sample_listing(great_price=False))
         self.notifier.send.assert_not_called()

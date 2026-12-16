@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from dataclasses import dataclass
 from logging import Logger
 
@@ -10,3 +11,4 @@ class JobContext:
     storage: StateStore
     logger: Logger
     dry_run: bool = False
+    preview_report: Callable[[str], None] | None = None

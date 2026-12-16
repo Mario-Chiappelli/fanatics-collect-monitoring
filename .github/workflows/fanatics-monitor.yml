@@ -10,6 +10,10 @@ on:
         description: "Dry run (always enforced outside the default branch)"
         type: boolean
         default: true
+      email_preview:
+        description: "Email preview results, including zero new alerts"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -23,9 +27,10 @@ jobs:
     uses: ./.github/workflows/run-job.yml
     with:
       config: configs/jobs/fanatics-pokemon-deals.yaml
+      email_preview: ${{ github.event_name == 'workflow_dispatch' && inputs.email_preview }}
       dry_run: ${{ github.event_name == 'workflow_dispatch' && (github.ref_name != github.event.repository.default_branch || inputs.dry_run) }}
     secrets:
       CRAWLORA_API_KEY: ${{ secrets.CRAWLORA_API_KEY }}
-      EMAIL_ADDRESS: ${{ github.ref_name == github.event.repository.default_branch && secrets.EMAIL_ADDRESS || '' }}
-      EMAIL_APP_PASSWORD: ${{ github.ref_name == github.event.repository.default_branch && secrets.EMAIL_APP_PASSWORD || '' }}
-      EMAIL_RECIPIENT: ${{ github.ref_name == github.event.repository.default_branch && secrets.EMAIL_RECIPIENT || '' }}
+      EMAIL_ADDRESS: ${{ secrets.EMAIL_ADDRESS }}
+      EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
+      EMAIL_RECIPIENT: ${{ secrets.EMAIL_RECIPIENT }}

@@ -61,8 +61,9 @@ excluded; malformed DTOs/envelopes fail the run rather than fabricating data.
 9. Workflow commits only data/ even when execution fails; one rebase retry
    addresses unrelated concurrent human pushes. No force pushes.
 
-Preview runs through retrieval and comparison but skips delivery and job-state
-writes. Validation-only runs are offline and need neither API nor mail credentials.
+Preview scans skip production delivery and job-state writes. Manual Actions
+previews can export a text report for a separate read-only job using the
+default branch mail transport. Preview reports never advance alert history. Validation-only runs are offline and need neither API nor mail credentials.
 
 ## Why these choices?
 

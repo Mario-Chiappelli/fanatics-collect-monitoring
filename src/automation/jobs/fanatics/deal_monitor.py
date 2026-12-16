@@ -130,7 +130,22 @@ class DealMonitorJob:
             context.logger.warning("Partial search coverage; missing IDs are not evidence of sale")
 
         if context.dry_run:
-            context.logger.info("Preview only: no email or job state changes")
+            if context.preview_report is not None and self.config.notifications.enabled:
+                summary = (
+                    f"{context.job_id} | {timestamp}\n"
+                    f"Returned: {len(batch.listings)} | Matched: {len(qualified)} | "
+                    f"New or repriced alerts: {len(opportunities)}\n"
+                    "Preview only. Notification history is unchanged."
+                )
+                if not batch.complete:
+                    summary += "\nSearch coverage was partial."
+                findings = "No new or repriced listings qualified for an alert in this scan."
+                if opportunities:
+                    findings = format_opportunities(
+                        context.job_id, opportunities, self.config.notifications
+                    ).body
+                context.preview_report(f"{summary}\n\n{findings}")
+            context.logger.info("Preview only: no job state changes")
             return
 
         # Record public price history before updating the snapshot. One monthly shard
