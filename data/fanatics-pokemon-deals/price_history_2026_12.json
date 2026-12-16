@@ -1496,5 +1496,47 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-16T21:17:43.624262+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "ee435b0f-9987-4265-9874-d5bb38871b04",
+      "price": "50",
+      "title": "2025 Pokemon Scarlet & Violet Destined Rivals Full Art Ethan's Ho-Oh EX #209 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/ee435b0f-9987-4265-9874-d5bb38871b04",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-16T22:35:36.473741+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "47998a37-1a51-4856-a8dd-471ffc78a0fd",
+      "price": "50",
+      "title": "2026 Pokemon Mega Promo Ascended Heroes Premium Poster Full Art Mega Lucario Ex #33 PSA 10 GEM",
+      "url": "https://www.fanaticscollect.com/buy-now/47998a37-1a51-4856-a8dd-471ffc78a0fd",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-16T22:35:36.473741+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "8cf4fb1c-e9b4-4bf3-8470-8f03d6bf865a",
+      "price": "31",
+      "title": "2025 Pokemon Scarlet & Violet Destined Rivals Full Art Team Rocket's Petrel #226 PSA 10 GEM",
+      "url": "https://www.fanaticscollect.com/buy-now/8cf4fb1c-e9b4-4bf3-8470-8f03d6bf865a",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-16T22:35:36.473741+00:00"
   }
 ]

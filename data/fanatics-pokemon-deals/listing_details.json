@@ -80,6 +80,167 @@
     "detail": null,
     "fetched_at": "2026-12-16T21:17:43.624262Z"
   },
+  "47998a37-1a51-4856-a8dd-471ffc78a0fd": {
+    "detail": {
+      "card_ladder": {
+        "estimated_max": {
+          "amount": "54",
+          "currency": "USD"
+        },
+        "estimated_min": {
+          "amount": "45",
+          "currency": "USD"
+        },
+        "estimated_value": {
+          "amount": "45",
+          "currency": "USD"
+        }
+      },
+      "id": "47998a37-1a51-4856-a8dd-471ffc78a0fd",
+      "listing_type": "FIXED",
+      "sale_history": null,
+      "vault_item": {
+        "origin_type": "VAULT_SUBMISSION",
+        "safe_market_value": {
+          "amount": "45",
+          "currency": "USD"
+        },
+        "similar_item_transactions": [
+          {
+            "sold_date": "2026-11-22T03:39:03Z",
+            "sold_for": {
+              "amount": "50",
+              "currency": "USD"
+            }
+          },
+          {
+            "sold_date": "2026-11-16T04:39:01Z",
+            "sold_for": {
+              "amount": "49.2",
+              "currency": "USD"
+            }
+          },
+          {
+            "sold_date": "2026-11-16T04:36:00Z",
+            "sold_for": {
+              "amount": "48",
+              "currency": "USD"
+            }
+          },
+          {
+            "sold_date": "2026-11-16T04:36:00Z",
+            "sold_for": {
+              "amount": "48",
+              "currency": "USD"
+            }
+          },
+          {
+            "sold_date": "2026-11-09T04:27:57Z",
+            "sold_for": {
+              "amount": "39.6",
+              "currency": "USD"
+            }
+          },
+          {
+            "sold_date": "2026-11-09T04:26:25Z",
+            "sold_for": {
+              "amount": "44.4",
+              "currency": "USD"
+            }
+          },
+          {
+            "sold_date": "2026-11-09T04:24:42Z",
+            "sold_for": {
+              "amount": "46.8",
+              "currency": "USD"
+            }
+          },
+          {
+            "sold_date": "2026-11-09T04:24:42Z",
+            "sold_for": {
+              "amount": "40.79",
+              "currency": "USD"
+            }
+          },
+          {
+            "sold_date": "2026-11-09T04:24:22Z",
+            "sold_for": {
+              "amount": "39.6",
+              "currency": "USD"
+            }
+          },
+          {
+            "sold_date": "2026-11-09T04:22:39Z",
+            "sold_for": {
+              "amount": "39.6",
+              "currency": "USD"
+            }
+          }
+        ],
+        "suggested_asking_price": {
+          "amount": "45",
+          "currency": "USD"
+        }
+      }
+    },
+    "fetched_at": "2026-12-16T22:35:36.473741Z"
+  },
+  "8cf4fb1c-e9b4-4bf3-8470-8f03d6bf865a": {
+    "detail": {
+      "card_ladder": {
+        "estimated_max": {
+          "amount": "37.2",
+          "currency": "USD"
+        },
+        "estimated_min": {
+          "amount": "31",
+          "currency": "USD"
+        },
+        "estimated_value": {
+          "amount": "31",
+          "currency": "USD"
+        }
+      },
+      "id": "8cf4fb1c-e9b4-4bf3-8470-8f03d6bf865a",
+      "listing_type": "FIXED",
+      "sale_history": null,
+      "vault_item": {
+        "origin_type": "VAULT_SUBMISSION",
+        "safe_market_value": {
+          "amount": "31",
+          "currency": "USD"
+        },
+        "similar_item_transactions": [
+          {
+            "sold_date": "2026-09-09T15:13:12Z",
+            "sold_for": {
+              "amount": "45",
+              "currency": "USD"
+            }
+          },
+          {
+            "sold_date": "2026-03-16T03:16:48Z",
+            "sold_for": {
+              "amount": "26.4",
+              "currency": "USD"
+            }
+          },
+          {
+            "sold_date": "2026-03-09T03:33:54Z",
+            "sold_for": {
+              "amount": "36",
+              "currency": "USD"
+            }
+          }
+        ],
+        "suggested_asking_price": {
+          "amount": "31",
+          "currency": "USD"
+        }
+      }
+    },
+    "fetched_at": "2026-12-16T22:35:36.473741Z"
+  },
   "b26b4718-48de-4422-898f-94875f51b08f": {
     "detail": {
       "card_ladder": {
@@ -113,5 +274,110 @@
       }
     },
     "fetched_at": "2026-12-16T21:17:43.624262Z"
+  },
+  "ee435b0f-9987-4265-9874-d5bb38871b04": {
+    "detail": {
+      "card_ladder": {
+        "estimated_max": {
+          "amount": "56.4",
+          "currency": "USD"
+        },
+        "estimated_min": {
+          "amount": "47",
+          "currency": "USD"
+        },
+        "estimated_value": {
+          "amount": "47",
+          "currency": "USD"
+        }
+      },
+      "id": "ee435b0f-9987-4265-9874-d5bb38871b04",
+      "listing_type": "FIXED",
+      "sale_history": null,
+      "vault_item": {
+        "origin_type": "INSTANT_RIPS",
+        "safe_market_value": {
+          "amount": "47",
+          "currency": "USD"
+        },
+        "similar_item_transactions": [
+          {
+            "sold_date": "2026-11-24T12:46:41Z",
+            "sold_for": {
+              "amount": "79",
+              "currency": "USD"
+            }
+          },
+          {
+            "sold_date": "2026-11-24T12:46:41Z",
+            "sold_for": {
+              "amount": "79",
+              "currency": "USD"
+            }
+          },
+          {
+            "sold_date": "2026-11-24T12:46:41Z",
+            "sold_for": {
+              "amount": "75",
+              "currency": "USD"
+            }
+          },
+          {
+            "sold_date": "2026-07-13T03:37:43Z",
+            "sold_for": {
+              "amount": "81.59",
+              "currency": "USD"
+            }
+          },
+          {
+            "sold_date": "2026-07-06T23:21:12Z",
+            "sold_for": {
+              "amount": "80",
+              "currency": "USD"
+            }
+          },
+          {
+            "sold_date": "2026-07-02T03:44:00Z",
+            "sold_for": {
+              "amount": "75",
+              "currency": "USD"
+            }
+          },
+          {
+            "sold_date": "2026-06-02T19:58:58Z",
+            "sold_for": {
+              "amount": "69",
+              "currency": "USD"
+            }
+          },
+          {
+            "sold_date": "2026-06-02T19:58:58Z",
+            "sold_for": {
+              "amount": "64",
+              "currency": "USD"
+            }
+          },
+          {
+            "sold_date": "2026-05-29T20:47:42Z",
+            "sold_for": {
+              "amount": "63",
+              "currency": "USD"
+            }
+          },
+          {
+            "sold_date": "2026-05-26T17:41:50Z",
+            "sold_for": {
+              "amount": "55",
+              "currency": "USD"
+            }
+          }
+        ],
+        "suggested_asking_price": {
+          "amount": "47",
+          "currency": "USD"
+        }
+      }
+    },
+    "fetched_at": "2026-12-16T22:35:36.473741Z"
   }
 }
