@@ -16,14 +16,23 @@ def main() -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="Live preview; uses API credits")
     mode.add_argument("--validate", action="store_true", help="Offline configuration check")
+    parser.add_argument("--preview-report", type=Path, help="Save a dry-run report to a file")
     args = parser.parse_args()
+    if args.preview_report and not args.dry_run:
+        parser.error("--preview-report requires --dry-run")
     load_dotenv(override=False)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s [%(name)s] %(message)s")
     # httpx emits full request URLs at INFO. Don't dump them in public logs.
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logger = logging.getLogger("automation")
     try:
-        run_job(args.config, args.data_dir, dry_run=args.dry_run, validate_only=args.validate)
+        def save_report(body: str) -> None:
+            args.preview_report.write_text(body, encoding="utf-8")
+
+        run_job(
+            args.config, args.data_dir, dry_run=args.dry_run, validate_only=args.validate,
+            preview_report=save_report if args.preview_report else None,
+        )
     except ValidationError as error:
         # Show the failing field and error type, never the raw payload/input values.
         for detail in error.errors(include_input=False, include_url=False):

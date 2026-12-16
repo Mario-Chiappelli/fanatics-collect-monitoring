@@ -48,13 +48,22 @@ excluded; malformed DTOs/envelopes fail the run rather than fabricating data.
 4. FanaticsClient retrieves at most max_pages and deduplicates IDs across pages.
 5. Job applies independent structured filters and a safe public URL policy.
 6. Job compares each current price against last notified price, not last seen.
+   The injected client prioritizes alert candidates for FIXED lookups.
+   With search.require_vault, all matches require vault evidence before
+   observation. The job shares these lookups with alert enrichment.
+   Filters under enrichment affect alerts only.
+   Fresh detail availability and price must agree with search when supplied.
+   Individual failures defer that candidate. Rate limits and provider outages
+   switch remaining candidates to cache-only processing. Shared budget
+   exhaustion stops the run. Completed cache entries survive either failure.
 7. Price/sighting history and sampled active list are saved before email.
 8. After SMTP accepts the digest, alert records are updated atomically.
 9. Workflow commits only data/ even when execution fails; one rebase retry
    addresses unrelated concurrent human pushes. No force pushes.
 
-Preview runs through retrieval and comparison but skips delivery and job-state
-writes. Validation-only runs are offline and need neither API nor mail credentials.
+Preview scans skip production delivery and job-state writes. Manual Actions
+previews can export a text report for a separate read-only job using the
+default branch mail transport. Preview reports never advance alert history. Validation-only runs are offline and need neither API nor mail credentials.
 
 ## Why these choices?
 
@@ -74,6 +83,12 @@ writes. Validation-only runs are offline and need neither API nor mail credentia
 ## Files generated over time
 
 - data/_shared/crawlora_usage.json: current UTC month and reserved attempts.
+- data/{job-id}/listing_details.json (optional) stores public detail fields
+  and fetch timestamps by listing ID. Enrichment prunes expired and future
+  entries and recomputes metrics using current search prices and the job clock.
+  Failed lookups store a timestamp and null detail for a 90-minute cooldown.
+  Retry ordering retains these timestamps for up to seven days of active scans.
+  The cache is independent of notification history and can be regenerated.
 - data/{job-id}/state.json: versioned schema, latest search coverage, last
   sampled IDs, historical sighting map, last-notified prices/timestamps.
 - data/{job-id}/price_history_YYYY_MM.json: first discoveries and changes
@@ -108,8 +123,8 @@ observations, Git history and state may become too large for efficient use.
 - A one-page default limits each execution to the newest 100 results, so older
   repriced listings may be missed. Inspect the reported total; a future
   reconciliation mode could retrieve additional pages on a slower schedule.
-- There is no direct evidence that listings sell, nor an estimate of market
-  value/liquidity. Great Deal is the provider flag, not guaranteed profit.
+- Search disappearance cannot confirm a sale. Optional enrichment uses
+  guide prices and recent comparable sales as estimates. Great Deal is the provider flag, not guaranteed profit.
   Markup computation is illustrative, no purchase or withdrawal automation.
 - A distinct job ID has separate notification history; overlapping jobs can
   duplicate alerts. Centralized cross-strategy dedup could be introduced later

@@ -1,4 +1,5 @@
 import logging
+from collections.abc import Callable
 from contextlib import ExitStack
 from pathlib import Path
 
@@ -10,7 +11,8 @@ from automation.storage.json_store import JsonStateStore
 
 
 def run_job(
-    config_path: Path, data_root: Path, *, dry_run: bool = False, validate_only: bool = False
+    config_path: Path, data_root: Path, *, dry_run: bool = False, validate_only: bool = False,
+    preview_report: Callable[[str], None] | None = None,
 ) -> None:
     definition, config = resolve_job(read_config(config_path))
     logger = logging.getLogger(config.id)
@@ -25,7 +27,7 @@ def run_job(
         services = Services(data_root, stack)
         job = definition.build(config, services, dry_run)
         context = JobContext(
-            config.id, JsonStateStore(data_root / config.id), logger, dry_run
+            config.id, JsonStateStore(data_root / config.id), logger, dry_run, preview_report
         )
         logger.info("Starting job (preview=%s)", dry_run)
         job.execute(context)

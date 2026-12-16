@@ -2,7 +2,8 @@
 
 A small, extensible Python 3.12 job runner for scheduled marketplace research.
 The first job watches Fanatics Collect's Buy Now marketplace for English Pokémon
-PSA 10s under $60 flagged as Great Deal. It emails new IDs and price drops of at
+PSA 10s under $60 flagged as Great Deal. Alerts require vault metadata and
+accept any seller. It emails new IDs and price drops of at
 least 5% relative to the **last notified** price. It never purchases anything.
 
 **Start with [the GitHub setup guide](GITHUB_SETUP.md).** No personal account data or
@@ -25,7 +26,9 @@ On Windows PowerShell, use `.venv\Scripts\Activate.ps1` instead of `source`.
 Copy `.env.example` to `.env` for optional local live testing. Do not commit it.
 `--validate` is offline. `--dry-run` makes live API calls and increments the
 local budget but sends no email and writes no job state. Omit the flag to enable
-normal job behavior. Never run two processes against the same data directory.
+normal job behavior. Manual GitHub Actions previews default to emailing a
+separate [PREVIEW] report, including when no new alerts qualify. Uncheck
+**Email preview results** to skip it. Never run two processes against the same data directory.
 
 ## Project layout
 
@@ -67,6 +70,68 @@ requirements.lock
   upward to cents and labels them as hypothetical, not guaranteed.
 - An allowlisted projection of returned fields is persisted. Upstream extras,
   credentials, seller data, and URL query strings are excluded.
+
+### Vault-only search
+
+The Pokémon job sets `search.require_vault: true`. Crawlora Search has no
+documented vault filter. After the initial search, the monitor verifies
+vault metadata via cached or fresh FIXED details before recording a match,
+price event or alert. Missing, empty or unavailable metadata excludes a card.
+Existing historical records remain intact. Verification runs even if email
+or enrichment is disabled and shares the enrichment cache and lookup cap.
+With a 24-hour cache, vault evidence can be up to 24 hours old.
+
+### Optional listing enrichment
+
+Add this top-level block to a deal monitor YAML to enable
+[FIXED listing details](https://crawlora.net/docs/fanatics-collect/fanaticscollect-listing).
+The Pokémon job already enables enrichment. The example below shows other
+alert filters. The legacy `enrichment.require_vault` applies only to alerts.
+
+```yaml
+enrichment:
+  enabled: true
+  cache_hours: 24
+  max_requests_per_run: 3
+  lookback_days: 90
+  require_card_ladder: false
+  require_vault: false
+  min_discount: 0.15  # example threshold, omitted by default
+  min_sales: 2        # example threshold, defaults to 0
+```
+
+Without vault-only search, only new or sufficiently repriced matches with
+notifications enabled qualify for lookup. Each successful lookup costs one credit. The cap counts distinct
+lookups per run, with retries counted separately by the shared attempt budget.
+Set the cap to zero for cache-only operation. A dry run can spend credits and
+read the cache but never saves it. Listings beyond the cap remain eligible
+on later scans. A fresh detail response that indicates closure, an unexpected
+status, or a different asking price or currency defers the alert. Cached
+valuations use the current search price and availability.
+
+Individual lookup failures and conflicting details get a 90-minute cooldown.
+Untried listings take priority over retries. A rate limit on a detail call
+stops new lookups for the run. Cached matches can still produce alerts.
+
+Discount is (reference value − estimated all-in cost) / reference value.
+The first positive USD value wins in this order, Card Ladder estimate,
+vault safe market value, then median comparable sale. Require Card Ladder
+to exclude fallback valuations. Require vault to demand vault metadata.
+The example requires at least a 15% discount and two comparable sales.
+Missing valuation fails any configured discount threshold.
+
+Preview and production emails show the highest returned comparable sale in
+the last 7, 30 and 90 days and its UTC date (latest date for ties). Each row
+counts how many returned sales reached or exceeded the target resale price,
+calculated from the rounded all-in cost and configured markup. These rolling
+windows use the same cached transactions and remain fixed when
+`lookback_days` changes. They do not affect alert eligibility.
+
+The digest reports the count, median and latest date of positive USD vault
+comparables in the rolling window, including its endpoints. Dates without
+a timezone are treated as UTC. These observations may be incomplete.
+The listing’s own sales are kept separate. Neither the estimate nor the
+observed sales guarantee a resale price or time to sell.
 
 ### Add a new search without Python changes
 

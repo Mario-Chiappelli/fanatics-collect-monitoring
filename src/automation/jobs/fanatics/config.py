@@ -1,5 +1,5 @@
 from decimal import Decimal
-from typing import Literal, Self
+from typing import Any, Literal, Self
 
 from pydantic import Field, model_validator
 
@@ -19,9 +19,31 @@ class NotificationConfig(StrictConfig):
     acquisition_fee_rate: Decimal = Field(default=Decimal("0"), ge=0, le=1)
 
 
+class EnrichmentConfig(StrictConfig):
+    enabled: bool = False
+    cache_hours: int = Field(default=24, ge=1, le=8760)
+    max_requests_per_run: int = Field(default=3, ge=0, le=100)
+    lookback_days: int = Field(default=90, ge=1, le=3650)
+    require_card_ladder: bool = False
+    require_vault: bool = False
+    min_discount: Decimal | None = Field(default=None, ge=0, le=1)
+    min_sales: int = Field(default=0, ge=0)
+
+
+class MonitorSearch(SearchQuery):
+    require_vault: bool = False
+
+    def to_params(self) -> dict[str, Any]:
+        # Crawlora Search has no vault parameter. The job verifies listing details.
+        params = super().to_params()
+        params.pop("require_vault", None)
+        return params
+
+
 class DealMonitorConfig(JobConfig):
     type: Literal["fanatics.deal_monitor"]
-    search: SearchQuery
+    search: MonitorSearch
+    enrichment: EnrichmentConfig = Field(default_factory=EnrichmentConfig)
     execution: ExecutionConfig = Field(default_factory=ExecutionConfig)
     notifications: NotificationConfig = Field(default_factory=NotificationConfig)
 

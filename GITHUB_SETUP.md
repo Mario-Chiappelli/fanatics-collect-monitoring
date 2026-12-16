@@ -85,7 +85,7 @@ has not been obtained yet. Confirm the actual result counts and validation logs.
 
 The supplied delivery implementation supports Gmail SMTP. A separate Gmail
 account dedicated to automation is preferable to exposing access to your normal
-personal mailbox. This is optional if you only intend to preview initially.
+personal mailbox. You can skip this for previews with email unchecked.
 
 1. Enable 2-Step Verification for the sending Google account.
 2. Go to https://myaccount.google.com/apppasswords.
@@ -134,7 +134,8 @@ https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actio
    The scheduled workflow explicitly requests contents: write for its state push;
    CI explicitly requests read-only access.
 2. Verify the default branch is `main` (or your chosen default branch). Only
-   the default branch may run the supplied monitor and persist state. If an
+   the default branch may send production alerts and persist listing state. Manual branch
+   previews can update the shared attempt ledger. If an
    organization policy or branch protection prevents the bot from writing data,
    adjust the appropriate rules to permit the intended state writes or migrate
    state to a separate writable branch/storage provider. Do not force-push or
@@ -159,24 +160,38 @@ If CI fails, open the failed step and resolve it before continuing. If the
 failure is an unavailable pinned package, see Troubleshooting. Do not
 automatically replace pins with unbounded versions.
 
-## 8. Manually preview the monitor (no email)
+## 8. Manually preview the monitor
 
 1. Open **Actions → Fanatics Pokemon Monitor**.
-2. Select **Run workflow**, choose the default branch, and keep `dry_run` checked.
-3. Click the green **Run workflow** button.
-4. Open the workflow run and then the reusable job's **Execute configured job** step.
+2. Select **Run workflow**, choose the branch to test, and keep `dry_run` checked.
+   On a feature branch, the workflow always forces a preview. Use a trusted
+   branch containing these workflow changes because the preview uses the live
+   Crawlora key. Tags are excluded. Manual runs do not require MONITOR_ENABLED.
+3. Leave **Email preview results** checked for a report at EMAIL_RECIPIENT,
+   including scans with zero new alerts. Uncheck it for a silent preview.
+   Click the green **Run workflow** button.
+4. Open **Preview selected branch (forced dry run)**. When email is enabled,
+   check **Send preview to configured recipient** for delivery status.
 5. Look for output like:
 
 ```text
 INFO [fanatics-pokemon-deals] Starting job (preview=True)
-INFO [fanatics-pokemon-deals] Returned=12 matched=12 opportunities=12 pages=1 reported_total=12 complete=True
-INFO [fanatics-pokemon-deals] Preview only: no email or job state changes
+INFO [fanatics-pokemon-deals] Returned=12 matched=3 opportunities=3 pages=1 reported_total=12 complete=True
+INFO [fanatics-pokemon-deals] Preview only: no job state changes
 ```
 
-Numbers above are illustrative. Preview performs a real Crawlora search, so
-it consumes an attempt and may consume a credit. The shared budget file
+Numbers above are illustrative. Preview performs a real Crawlora search and up to
+three uncached detail lookups. Each request reserves an attempt and may
+consume a credit. The shared budget file
 `data/_shared/crawlora_usage.json` should be committed by the persistence step.
-It does not send email or create per-job notification/price history.
+A manual preview runs the selected commit with read-only repository access,
+without mail secrets, against a disposable snapshot of default-branch data.
+A read-only job uses the default branch mail transport to send the plain-text
+report with a [PREVIEW] subject. This does not advance notification history.
+The job and its notifications must be enabled for a report to be produced.
+A separate runner checks out the default branch and records only the validated
+attempt count, even if the preview fails. It cannot push branch code or listing
+history through that step. Review the accounting job if a push fails.
 
 If returned count is greater than matched count, defensive filters excluded
 some data. If an authenticated API response fails validation, inspect it locally
@@ -188,7 +203,7 @@ partial. That is expected for larger searches; no sale is inferred.
 
 ## 9. Run a real test and verify persistence
 
-Repeat the manual operation with `dry_run` **unchecked**. This is a real email
+Select the default branch and run with `dry_run` **unchecked**. This is a real email
 run, with no purchasing action. If there are matching unseen listings, you
 should get an email with titles, direct listing links, prices, target resale
 and hypothetical target profit. The first real run can include up to 100 matches.
@@ -232,10 +247,12 @@ The workflow schedule is already in `.github/workflows/fanatics-monitor.yml`:
 ```yaml
 on:
   schedule:
-    - cron: "7,37 * * * *"
+    - cron: "30 7-23 * * *"
+      timezone: "America/New_York"
 ```
 
-This runs every 30 minutes, around the clock, at minute 7 and 37 in UTC. GitHub
+This runs hourly from 7:30 AM through 11:30 PM Eastern every day, including
+both endpoints. Local times follow daylight saving changes. GitHub
 scheduled executions are best-effort; delays and dropped runs are possible.
 Set MONITOR_ENABLED=false to pause billable scheduled execution (manual runs
 remain available). Alternatively use the workflow's disable option in Actions
@@ -252,12 +269,13 @@ https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-t
 
 | Schedule | Attempts/month (30 days, one call/run) | Attempts/month (31 days) |
 | --- | ---: | ---: |
+| 17 hourly runs per day (default) | 510 | 527 |
 | Every hour | 720 | 744 |
-| Every 30 minutes (default) | 1,440 | 1,488 |
+| Every 30 minutes | 1,440 | 1,488 |
 | Every 15 minutes | 2,880 | 2,976 |
 
 With 1,800 local attempts per UTC calendar month, the default schedule leaves
-360 spare attempts in 30 days or 312 in 31 days for previews, transient retries,
+about 1,290 spare attempts in 30 days or 1,273 in 31 days for enrichment, previews, retries,
 and additional jobs. The documented Free plan offers 2,000 credits/month.
 Crawlora charges successful requests; the application conservatively reserves
 an attempt for **every actual outgoing call**, including retries.
