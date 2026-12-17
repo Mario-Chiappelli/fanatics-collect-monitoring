@@ -1,4 +1,4 @@
-"""Accept only unambiguous English titles with explicit variant evidence."""
+"""Build compact English searches and verify the returned card identity."""
 
 import re
 import unicodedata
@@ -64,14 +64,18 @@ def parse_title(title: str) -> CardIdentity | None:
         return None
     if match["after"]:
         parts = re.fullmatch(rf"(.+?) ({VARIANT})", normalize(match["after"]))
-        if not parts:
-            return None
-        expansion, name, variant = before, *parts.groups()
+        expansion = before
+        name, variant = parts.groups() if parts else (normalize(match["after"]), "unspecified")
     else:
         parts = re.fullmatch(rf"(.+?) ({VARIANT}) (.+)", before)
-        if not parts:
-            return None
-        expansion, variant, name = parts.groups()
+        if parts:
+            expansion, variant, name = parts.groups()
+        else:
+            # No rarity delimiter. Verify the combined text against the
+            # provider's set and name instead of guessing where to split.
+            expansion, variant, name = "", "unspecified", before
+    if not name or (not expansion and " " not in name):
+        return None
     return CardIdentity(
         name=name,
         set_name=set_name(expansion),
@@ -81,10 +85,16 @@ def parse_title(title: str) -> CardIdentity | None:
     )
 
 
+def search_query(card: CardIdentity) -> str:
+    text = f"{card.set_name} {card.name}" if card.set_name else set_name(card.name)
+    return f"{text.title()} #{card.number.split('/')[0].upper()}"
+
+
 def matches(card: CardIdentity, row: dict) -> bool:
     if normalize(row.get("language") or "english") not in {"english", "en"}:
         return False
-    if set_name(row.get("setName") or "") != card.set_name:
+    expansion = set_name(row.get("setName") or "")
+    if not expansion or (card.set_name and expansion != card.set_name):
         return False
     name = row.get("name") or ""
     suffix = re.search(rf"\s+-\s+#?({NUMBER})$", name, re.IGNORECASE)
@@ -92,7 +102,15 @@ def matches(card: CardIdentity, row: dict) -> bool:
     if suffix:
         numbers.append(number(suffix[1]))
         name = name[: suffix.start()]
-    if normalize(name) != card.name or len({n.split("/")[0] for n in numbers}) != 1:
+    name = normalize(name)
+    if not name:
+        return False
+    if card.set_name:
+        if name != card.name:
+            return False
+    elif f"{expansion} {name}" not in {card.name, set_name(card.name)}:
+        return False
+    if len({n.split("/")[0] for n in numbers}) != 1:
         return False
     if len({n for n in numbers if "/" in n}) > 1:
         return False
@@ -105,6 +123,8 @@ def matches(card: CardIdentity, row: dict) -> bool:
     if len(available) > 1 or (printing and available and printing not in available):
         return False  # Graded aggregates are per product, not per printing.
     printing = printing or next(iter(available), "")
+    if card.variant == "unspecified":
+        return printing in {"holofoil", "normal"}
     if card.variant in {"reverse holofoil", "holofoil"}:
         return printing == card.variant
     return VARIANTS.get(rarity, rarity) == card.variant and printing in {

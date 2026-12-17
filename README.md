@@ -155,7 +155,7 @@ observed sales guarantee a resale price or time to sell.
 
 ### Optional Pokémon Price Tracker
 
-The Pokémon job includes a disabled `pokemon_price_tracker` block. This
+The Pokémon job enables `pokemon_price_tracker`. This
 integration adds English PSA 10 market context to notification candidates
 after Fanatics eligibility, vault checks and alert deduplication. A missing
 match, cache error or provider outage leaves the Fanatics alert eligible.
@@ -189,7 +189,13 @@ ignored `--data-dir .local-data/test-data` (this also separates Crawlora usage).
 The production job config is unchanged. [GitHub setup](GITHUB_SETUP.md#private-market-data)
 covers shared storage and feature previews.
 
-Each lookup requests only `includeEbay=true` and an explicit limit of one.
+Text searches use the set, name and collector number, for example
+`Phantasmal Flames Mega Diancie Ex #41`. The monitor checks any supplied
+rarity locally. Without a rarity label it requires a verified set and name,
+matching collector number and one normal or holofoil printing. Ungraded
+market prices never substitute for missing PSA 10 sales.
+
+Each lookup requests `includeEbay=true` and an initial limit of one.
 The first verified search supplies both the TCGplayer ID and the graded
 snapshot for two expected credits. Subsequent refreshes use the ID directly.
 Only a truncated text search can trigger a second request, and only when

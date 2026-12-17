@@ -77,8 +77,10 @@ use the same formatter. GnuPG encrypts the preview job output with the
 existing Crawlora secret before crossing runners, keeping the report out of
 public step environment logs. The mail runner reads the secret to decrypt it.
 
-The resolver supports English PSA 10 titles with a recognized variant
-before the name or after a number-first title. It normalizes punctuation,
+The resolver searches by set, card name and collector number. It checks
+recognized variants locally. For English PSA 10 titles without a rarity
+delimiter, it compares the combined title text to the returned set and name
+and requires a single normal or holofoil printing. It normalizes punctuation,
 set prefixes, numbering and rarity aliases. The English request scope is
 used when a card omits language. Conflicting metadata, multiple printings,
 unresolved pagination and nonunique matches are rejected. Unknown formats

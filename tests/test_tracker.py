@@ -207,6 +207,40 @@ class TrackerTests(unittest.TestCase):
     def lookup(self):
         return self.provider().lookup(TITLE, self.now)
 
+    def test_diancie_without_rarity(self):
+        title = "2025 Pokemon Mega Evolution Phantasmal Flames Mega Diancie Ex #41 PSA 10 GEM MINT"
+        row = {
+            "tcgPlayerId": "660379",
+            "setName": "ME02: Phantasmal Flames",
+            "name": "Mega Diancie ex",
+            "cardNumber": "041/094",
+            "rarity": "Double Rare",
+            "printingsAvailable": ["Holofoil"],
+            "prices": {"market": 0.56, "primaryPrinting": "Holofoil"},
+        }
+        identity = parse_title(title)
+        self.assertEqual(resolve(identity, [row], None), row)
+        for changes in (
+            {"name": "Diancie ex"}, {"setName": "Mega Evolution"},
+            {"cardNumber": "042/094"}, {"printingsAvailable": ["Normal", "Holofoil"]},
+            {"prices": {}, "printingsAvailable": []},
+        ):
+            with self.subTest(changes=changes):
+                self.assertIsNone(resolve(identity, [dict(row, **changes)], None))
+        self.handler.return_value = response([row])
+        self.assertIsNone(self.provider(dry=True).lookup(title, NOW).data)
+        params = self.handler.call_args.args[0].url.params
+        self.assertEqual(params["search"], "Phantasmal Flames Mega Diancie Ex #41")
+        self.assertEqual(params["includeEbay"], "true")
+        self.handler.assert_called_once()
+
+        row["ebay"] = {"salesByGrade": {"psa10": {"medianPrice": "32.50"}}}
+        self.handler.return_value = response([row])
+        result = self.provider().lookup(title, NOW)
+        self.assertEqual(result.data.median, Decimal("32.50"))
+        self.assertEqual(self.provider().lookup(title, NOW), result)
+        self.assertEqual(self.handler.call_count, 2)
+
     def test_request_cache_refresh_and_invalidation(self):
         provider = self.provider()
         result = provider.lookup(TITLE, self.now)
@@ -223,7 +257,7 @@ class TrackerTests(unittest.TestCase):
         self.assertEqual(
             dict(request.url.params),
             {
-                "search": "Shedinja 144 Mega Evolution",
+                "search": "Mega Evolution Shedinja #144",
                 "language": "english",
                 "limit": "1",
                 "includeEbay": "true",

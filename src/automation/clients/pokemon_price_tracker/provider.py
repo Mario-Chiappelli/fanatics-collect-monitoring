@@ -8,7 +8,7 @@ from automation.storage.private import DocumentStore
 from .cache import TrackerCache, compatible, key_for
 from .client import TrackerClient
 from .config import TrackerConfig
-from .identity import number, parse_title, resolve
+from .identity import number, parse_title, resolve, search_query
 from .normalize import NAME, normalize_grade
 
 LOG = logging.getLogger(__name__)
@@ -68,7 +68,7 @@ class TrackerProvider:
             else:
                 LOG.info("ppt event=cache status=miss mapped=%s", bool(product))
 
-            search = f"{card.name.title()} {card.number.split('/')[0]} {card.set_name.title()}"
+            search = search_query(card)
             rows, more = self.client.cards(search, product)
             if more and not product and self.limit > 1:
                 rows, more = self.client.cards(search, None, self.limit)
