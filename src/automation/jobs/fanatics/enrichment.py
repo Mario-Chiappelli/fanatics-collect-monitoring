@@ -5,7 +5,7 @@ from pydantic import AwareDatetime, BaseModel, TypeAdapter, ValidationError
 
 from automation.clients.crawlora.fanatics.models import ListingDetail
 from automation.core.context import JobContext
-from automation.core.exceptions import CrawloraError, CrawloraUnavailable
+from automation.core.exceptions import CrawloraError, CrawloraUnavailable, DetailBudgetExceeded
 
 from .analysis import Analysis, acquisition_cost, analyze, usd
 from .config import DealMonitorConfig
@@ -39,6 +39,7 @@ def load_analyses(
     context: JobContext,
     config: DealMonitorConfig,
     now: datetime,
+    actionable: set[str],
 ) -> dict[str, Analysis]:
     settings = config.enrichment
     ttl = timedelta(hours=settings.cache_hours)
@@ -64,10 +65,12 @@ def load_analyses(
     ))
     try:
         for item in ordered:
-            entry = cache.get(item.id)
-            detail = entry.detail if entry else None
+            current = cache.get(item.id)
+            detail = current.detail if current else None
             if detail is None:
-                cooling = entry and now - entry.fetched_at < FAILURE_COOLDOWN
+                if item.id not in actionable:
+                    continue
+                cooling = current and now - current.fetched_at < FAILURE_COOLDOWN
                 if paused or cooling or requests >= settings.max_requests_per_run:
                     deferred += 1
                     continue
@@ -75,6 +78,11 @@ def load_analyses(
                 try:
                     detail = fetch(item.id)
                     check_fresh_detail(detail, item)
+                except DetailBudgetExceeded:
+                    context.logger.info("Daily listing allowance exhausted, using cached details")
+                    paused = True
+                    deferred += 1
+                    continue
                 except CrawloraUnavailable:
                     context.logger.warning("Provider unavailable, using cached details only")
                     paused = True

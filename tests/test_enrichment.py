@@ -14,6 +14,7 @@ from automation.clients.crawlora.client import CrawloraClient
 from automation.clients.crawlora.fanatics.client import FanaticsClient, SearchBatch
 from automation.clients.crawlora.fanatics.models import ListingDetail
 from automation.core.context import JobContext
+from automation.core.exceptions import DetailBudgetExceeded
 from automation.core.exceptions import BudgetExceeded, CrawloraError, CrawloraUnavailable
 from automation.jobs.fanatics.analysis import analyze
 from automation.jobs.fanatics.config import EnrichmentConfig
@@ -175,6 +176,42 @@ class EnrichmentTests(unittest.TestCase):
         self.assertEqual(set(state["notification_history"]), {"verified"})
         events = self.store.read("price_history_2026_12")
         self.assertEqual([event["listing"]["id"] for event in events], ["verified"])
+
+    def test_pokemon_email_includes_every_new_deal_on_page(self):
+        self.cfg = config()
+        items = [sample_listing(id=f"deal-{i}", title=f"Card [{i}]")
+                 for i in range(self.cfg.search.per_page)]
+        self.scan(*items)
+        self.mail.send.assert_called_once()
+        body = self.mail.send.call_args.args[0].body
+        for item in items:
+            self.assertIn(item.title, body)
+
+    def test_vault_refresh_only_for_actionable_alerts(self):
+        self.cfg = config()
+        self.scan(priced("42"))
+        self.scan(priced("39"), now=NOW + timedelta(days=6))
+        self.assertEqual(self.mail.send.call_count, 2)
+        self.scan(priced("38"), now=NOW + timedelta(days=7))
+        self.client.get_listing.assert_called_once()
+        self.scan(priced("37"), now=NOW + timedelta(days=7))
+        self.assertEqual(self.client.get_listing.call_count, 2)
+        self.assertEqual(self.mail.send.call_count, 3)
+
+    def test_daily_limit_keeps_fresh_and_cached_alerts(self):
+        self.cfg = config()
+        self.scan(priced("42"))
+        self.client.get_listing.side_effect = [
+            ListingDetail.model_validate(payload("new")), DetailBudgetExceeded(),
+        ]
+        self.scan(sample_listing(id="new", title="Fresh deal"),
+                  sample_listing(id="later"), sample_listing(id="also-later"), priced("39"))
+        self.assertEqual(self.client.get_listing.call_count, 3)
+        body = self.mail.send.call_args.args[0].body
+        self.assertIn("Fresh deal", body)
+        self.assertIn("Previous alert price: $42.00", body)
+        self.assertEqual(set(self.store.read("state")["notification_history"]),
+                         {"new", "fixture-1"})
 
     def test_cap_and_retry(self):
         self.cfg.enrichment.max_requests_per_run = 1

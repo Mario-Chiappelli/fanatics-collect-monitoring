@@ -12,3 +12,7 @@ class CrawloraError(AutomationError):
 
 class CrawloraUnavailable(CrawloraError):
     """Stop provider requests for this run, including other listing IDs."""
+
+
+class DetailBudgetExceeded(BudgetExceeded):
+    """Stop fresh detail requests while continuing to process cached listings."""

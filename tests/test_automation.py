@@ -2,7 +2,7 @@ import json
 import logging
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -137,13 +137,13 @@ class StorageBudgetTests(unittest.TestCase):
     def test_shared_budget_blocks_and_rolls_over(self):
         with tempfile.TemporaryDirectory() as tmp:
             store = JsonStateStore(Path(tmp))
-            a = AttemptBudget(store, 2, lambda: "2026-12")
-            b = AttemptBudget(store, 2, lambda: "2026-12")
+            a = AttemptBudget(store, 2, lambda: date(2026, 12, 31))
+            b = AttemptBudget(store, 2, lambda: date(2026, 12, 31))
             a.reserve()
             b.reserve()
             with self.assertRaises(BudgetExceeded):
                 a.reserve()
-            AttemptBudget(store, 2, lambda: "2027-01").reserve()
+            AttemptBudget(store, 2, lambda: date(2027, 1, 1)).reserve()
             self.assertEqual(store.read("crawlora_usage")["attempts"], 1)
 
 

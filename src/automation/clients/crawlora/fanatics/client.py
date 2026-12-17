@@ -62,7 +62,8 @@ class FanaticsClient:
         if not re.fullmatch(r"[A-Za-z0-9_-]+", listing_id):
             raise CrawloraError("Invalid listing ID")
         data = self.client.get(
-            f"fanaticscollect/listing/{listing_id}", {"type": "FIXED"}, retry_rate_limit=False
+            f"fanaticscollect/listing/{listing_id}", {"type": "FIXED"},
+            retry_rate_limit=False, listing_detail=True,
         )
         detail = ListingDetail.model_validate(data)
         if detail.id != listing_id:

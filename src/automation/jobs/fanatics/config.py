@@ -4,6 +4,7 @@ from typing import Any, Literal, Self
 from pydantic import Field, model_validator
 
 from automation.clients.crawlora.fanatics.queries import SearchQuery
+from automation.clients.pokemon_price_tracker.config import TrackerConfig
 from automation.core.config import JobConfig, StrictConfig
 
 
@@ -16,7 +17,7 @@ class NotificationConfig(StrictConfig):
     price_drop_threshold: Decimal = Field(default=Decimal("0.05"), gt=0, le=1)
     target_markup: Decimal = Field(default=Decimal("0.20"), ge=0)
     # Optional estimated buyer-side percentage cost (e.g. checkout fee).
-    acquisition_fee_rate: Decimal = Field(default=Decimal("0"), ge=0, le=1)
+    acquisition_fee_rate: Decimal = Field(default=Decimal(0), ge=0, le=1)
 
 
 class EnrichmentConfig(StrictConfig):
@@ -43,6 +44,7 @@ class MonitorSearch(SearchQuery):
 class DealMonitorConfig(JobConfig):
     type: Literal["fanatics.deal_monitor"]
     search: MonitorSearch
+    pokemon_price_tracker: TrackerConfig = Field(default_factory=TrackerConfig)
     enrichment: EnrichmentConfig = Field(default_factory=EnrichmentConfig)
     execution: ExecutionConfig = Field(default_factory=ExecutionConfig)
     notifications: NotificationConfig = Field(default_factory=NotificationConfig)

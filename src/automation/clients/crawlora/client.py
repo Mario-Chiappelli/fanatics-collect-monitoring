@@ -22,6 +22,7 @@ class CrawloraClient:
         api_key: str,
         reserve_attempt: Callable[[], None],
         *,
+        reserve_detail: Callable[[], None] | None = None,
         transport: httpx.BaseTransport | None = None,
         sleep: Callable[[float], None] = time.sleep,
         max_attempts: int = 3,
@@ -29,6 +30,7 @@ class CrawloraClient:
         if not api_key.strip() or max_attempts < 1:
             raise ValueError("API key and positive attempt count are required")
         self.reserve_attempt = reserve_attempt
+        self.reserve_detail = reserve_detail or reserve_attempt
         self.sleep = sleep
         self.max_attempts = max_attempts
         self.session = httpx.Client(
@@ -43,13 +45,14 @@ class CrawloraClient:
 
     def get(
         self, endpoint: str, params: Mapping[str, Any] | None = None,
-        *, retry_rate_limit: bool = True,
+        *, retry_rate_limit: bool = True, listing_detail: bool = False,
     ) -> dict[str, Any]:
         if not re.fullmatch(r"[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*", endpoint):
             raise ValueError("Endpoint must be a relative provider path")
 
+        reserve = self.reserve_detail if listing_detail else self.reserve_attempt
         for attempt in range(1, self.max_attempts + 1):
-            self.reserve_attempt()
+            reserve()
             delay = 2 ** (attempt - 1)
             try:
                 response = self.session.get(endpoint, params=params)
