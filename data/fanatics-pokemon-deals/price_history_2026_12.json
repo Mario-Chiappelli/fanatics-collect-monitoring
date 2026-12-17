@@ -1706,5 +1706,47 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-17T04:21:16.667387+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "8e3014e2-2f67-4f17-a9a1-0c4c437136c6",
+      "price": "40",
+      "title": "2025 Pokemon Mega Evolution IR Garganacl #147 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/8e3014e2-2f67-4f17-a9a1-0c4c437136c6",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T08:40:32.926350+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "f1b7ddcc-748f-4fa7-943f-7dc86d388b26",
+      "price": "37",
+      "title": "2021 Pokemon Sword & Shield Shining Fates Full Art Cara Liss #67 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/f1b7ddcc-748f-4fa7-943f-7dc86d388b26",
+      "year": 2021
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T08:40:32.926350+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "ea1e0f4b-430c-4268-8bfb-d65f549759e7",
+      "price": "51",
+      "title": "2026 Pokemon Mega Evolution Ascend Heroes MA Mega Hawlucha Ex #268 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/ea1e0f4b-430c-4268-8bfb-d65f549759e7",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T08:40:32.926350+00:00"
   }
 ]
