@@ -1,4 +1,7 @@
 {
-  "attempts": 59,
-  "month": "2026-12"
+  "month": "2026-12",
+  "day": "2026-12-17",
+  "opening_attempts": 59,
+  "detail_attempts": 8,
+  "attempts": 67
 }
