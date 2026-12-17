@@ -1580,5 +1580,47 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-17T00:28:29.225869+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "19321450-c224-4914-98b3-065387bcbc21",
+      "price": "59",
+      "title": "2026 Pokemon Mega Ascended Heroes Premium Poster Full Art Mega Lucario EX #33 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/19321450-c224-4914-98b3-065387bcbc21",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T01:17:58.987004+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "9e55b162-91ed-4997-bed5-9a2cbd4b9ed3",
+      "price": "52",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Cynthia's Spiritomb #244 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/9e55b162-91ed-4997-bed5-9a2cbd4b9ed3",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T01:17:58.987004+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "eba3ed99-dfdb-496b-bf3e-98234e84886b",
+      "price": "45",
+      "title": "2024 Pokemon Scarlet & Violet Surging Sparks Full Art Lisia's Appeal #234 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/eba3ed99-dfdb-496b-bf3e-98234e84886b",
+      "year": 2024
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T01:17:58.987004+00:00"
   }
 ]
