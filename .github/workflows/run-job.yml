@@ -225,10 +225,33 @@ jobs:
               report = json.loads(body)
           except json.JSONDecodeError:
               report = {"body": body}
-          # Before rollout, the trusted default branch may only support text.
           subject = f"[PREVIEW] Fanatics | {branch}"
-          options = {"html": report.get("html")} if hasattr(Notification, "html") else {}
-          sender.send(Notification(subject, report["body"], **options))
+          html = report.get("html")
+          if not html:
+              sender.send(Notification(subject, report["body"]))
+          elif hasattr(Notification, "html"):
+              sender.send(Notification(subject, report["body"], html=html))
+          else:
+              # During rollout main still has the text-only notifier. Keep the
+              # mail runner isolated from feature-branch Python and dependencies.
+              import smtplib, ssl
+              from email.message import EmailMessage
+
+              message = EmailMessage()
+              message["From"] = sender.sender
+              message["To"] = sender.recipient
+              message["Subject"] = subject
+              message.set_content(report["body"])
+              message.add_alternative(html, subtype="html")
+              try:
+                  with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30,
+                                        context=ssl.create_default_context()) as smtp:
+                      smtp.login(sender.sender, sender.password)
+                      if smtp.send_message(message):
+                          raise SystemExit("Preview recipient refused delivery")
+              except (OSError, smtplib.SMTPException):
+                  raise SystemExit("Preview email delivery failed") from None
+          print("Preview delivered as", "multipart/alternative" if html else "text/plain")
           PYTHON
 
   record_preview_usage:
