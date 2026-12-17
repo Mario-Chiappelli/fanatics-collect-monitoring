@@ -1790,5 +1790,75 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-17T17:59:18.476945+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "ad3178fb-3fec-4b30-b732-0fb76fff715d",
+      "price": "38",
+      "title": "2026 Pokemon Mega Evolution Promo Premium Poster Collection Mega Gardevoir Ex #32 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/ad3178fb-3fec-4b30-b732-0fb76fff715d",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T22:20:32.551327+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "6195eb1d-5bca-4349-b69b-12e4e80fc50a",
+      "price": "31",
+      "title": "2026 Pokemon Mega Evolution Promo Box Mega Emboar Ex #35 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/6195eb1d-5bca-4349-b69b-12e4e80fc50a",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T22:20:32.551327+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "f56c00dd-07c0-482d-9653-7f448adc5a45",
+      "price": "28",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames Mega Diancie Ex #41 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/f56c00dd-07c0-482d-9653-7f448adc5a45",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T22:20:32.551327+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "05df26f9-b0aa-41ef-b207-02bfb979e2ba",
+      "price": "50",
+      "title": "2024 Pokemon Surging Sparks Cyclizar Ex #159/191 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/05df26f9-b0aa-41ef-b207-02bfb979e2ba",
+      "year": 2024
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T22:20:32.551327+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "da02bc65-908d-43b9-8d8f-1eb20c705c06",
+      "price": "48",
+      "title": "2025 Pokemon Mega Evolution IR Shroodle #149 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/da02bc65-908d-43b9-8d8f-1eb20c705c06",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T22:20:32.551327+00:00"
   }
 ]
