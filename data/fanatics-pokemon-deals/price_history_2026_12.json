@@ -1538,5 +1538,47 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-16T22:35:36.473741+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "b231fe50-487a-4207-8711-e2c9ea94e516",
+      "price": "50",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames Full Art Dawn #118 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/b231fe50-487a-4207-8711-e2c9ea94e516",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T00:28:29.225869+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "b981c5a3-0d6f-4e31-b533-acca293a6242",
+      "price": "33",
+      "title": "2026 Pokemon Mega Evolution Promo Box Mega Emboar Ex #35 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/b981c5a3-0d6f-4e31-b533-acca293a6242",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T00:28:29.225869+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "b367ea74-65d5-4a84-b8d7-8e6d2c6746e3",
+      "price": "50",
+      "title": "2025 Pokemon Scarlet & Violet Perfect Order Full Art Empoleon EX #114 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/b367ea74-65d5-4a84-b8d7-8e6d2c6746e3",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T00:28:29.225869+00:00"
   }
 ]
