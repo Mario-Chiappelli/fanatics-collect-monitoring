@@ -1,15 +1,19 @@
 {
   "active_listing_ids": [
+    "368112f4-a00d-431d-b71f-61c1c687ef3a",
     "ad3178fb-3fec-4b30-b732-0fb76fff715d",
     "6195eb1d-5bca-4349-b69b-12e4e80fc50a",
     "f56c00dd-07c0-482d-9653-7f448adc5a45",
     "05df26f9-b0aa-41ef-b207-02bfb979e2ba",
     "da02bc65-908d-43b9-8d8f-1eb20c705c06",
+    "7c461ea5-4ed6-44bb-8019-4cffecfd3cb5",
     "20f79d4c-9f28-4ab5-99d7-0734dd4cbf26",
     "19321450-c224-4914-98b3-065387bcbc21",
+    "69e716e9-d92f-4189-9af9-f5809d7d3b56",
     "b26b4718-48de-4422-898f-94875f51b08f",
     "262f61a5-6222-48f0-8a53-738f75e81dc4",
     "9e55b162-91ed-4997-bed5-9a2cbd4b9ed3",
+    "47f5b340-6809-47bb-959a-1f47f43d2af3",
     "8cf4fb1c-e9b4-4bf3-8470-8f03d6bf865a",
     "eba3ed99-dfdb-496b-bf3e-98234e84886b",
     "c4b50703-8670-4dc2-b384-4d789fd101dc",
@@ -18,15 +22,16 @@
     "19a313b9-af9e-431f-b700-ee3db2a6e835",
     "8e3014e2-2f67-4f17-a9a1-0c4c437136c6",
     "f1b7ddcc-748f-4fa7-943f-7dc86d388b26",
+    "29538336-67b9-4bf3-be68-98703048082c",
     "ea1e0f4b-430c-4268-8bfb-d65f549759e7"
   ],
   "last_scan": {
     "complete": false,
-    "matching": 19,
+    "matching": 24,
     "pages_fetched": 1,
-    "provider_reported_total": 125,
+    "provider_reported_total": 126,
     "returned": 100,
-    "timestamp": "2026-12-17T22:20:32.551327+00:00"
+    "timestamp": "2026-12-17T22:30:05.594911+00:00"
   },
   "notification_history": {
     "052a74c0-a758-4108-b98d-30132082abda": {
@@ -129,6 +134,10 @@
       "last_notified_at": "2026-12-17T01:51:09.142330+00:00",
       "last_notified_price": "55"
     },
+    "29538336-67b9-4bf3-be68-98703048082c": {
+      "last_notified_at": "2026-12-17T22:30:05.594911+00:00",
+      "last_notified_price": "39"
+    },
     "29a52e4e-1e86-4742-89c3-17ae69688d9a": {
       "last_notified_at": "2026-12-16T17:19:44.329829+00:00",
       "last_notified_price": "51"
@@ -152,6 +161,10 @@
     "31d0f154-f473-4961-97b0-4233843c992c": {
       "last_notified_at": "2026-12-16T17:19:44.329829+00:00",
       "last_notified_price": "50"
+    },
+    "368112f4-a00d-431d-b71f-61c1c687ef3a": {
+      "last_notified_at": "2026-12-17T22:30:05.594911+00:00",
+      "last_notified_price": "35"
     },
     "37e9f84b-edc1-48f0-8c5c-d3bdbd53a7ee": {
       "last_notified_at": "2026-12-16T17:19:44.329829+00:00",
@@ -180,6 +193,10 @@
     "47cdcea0-ce45-453b-abb0-8730a0973399": {
       "last_notified_at": "2026-12-16T17:19:44.329829+00:00",
       "last_notified_price": "50"
+    },
+    "47f5b340-6809-47bb-959a-1f47f43d2af3": {
+      "last_notified_at": "2026-12-17T22:30:05.594911+00:00",
+      "last_notified_price": "26"
     },
     "4912af82-9f37-444a-9698-ed6aa731d1e2": {
       "last_notified_at": "2026-12-16T17:19:44.329829+00:00",
@@ -249,6 +266,10 @@
       "last_notified_at": "2026-12-16T17:19:44.329829+00:00",
       "last_notified_price": "35"
     },
+    "69e716e9-d92f-4189-9af9-f5809d7d3b56": {
+      "last_notified_at": "2026-12-17T22:30:05.594911+00:00",
+      "last_notified_price": "33"
+    },
     "6c0de963-5acd-430d-a4df-f9d85bf59884": {
       "last_notified_at": "2026-12-16T17:19:44.329829+00:00",
       "last_notified_price": "55"
@@ -276,6 +297,10 @@
     "79d82ffa-b5d9-4422-85a1-7f1c80e29054": {
       "last_notified_at": "2026-12-16T17:19:44.329829+00:00",
       "last_notified_price": "55"
+    },
+    "7c461ea5-4ed6-44bb-8019-4cffecfd3cb5": {
+      "last_notified_at": "2026-12-17T22:30:05.594911+00:00",
+      "last_notified_price": "41"
     },
     "7c7cbd6e-d6f6-4fa7-b21c-44769a650be1": {
       "last_notified_at": "2026-12-16T17:19:44.329829+00:00",
@@ -578,7 +603,7 @@
     },
     "05df26f9-b0aa-41ef-b207-02bfb979e2ba": {
       "first_seen": "2026-12-17T22:20:32.551327+00:00",
-      "last_seen": "2026-12-17T22:20:32.551327+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -708,7 +733,7 @@
     },
     "19321450-c224-4914-98b3-065387bcbc21": {
       "first_seen": "2026-12-17T01:17:58.987004+00:00",
-      "last_seen": "2026-12-17T22:20:32.551327+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -721,7 +746,7 @@
     },
     "19a313b9-af9e-431f-b700-ee3db2a6e835": {
       "first_seen": "2026-12-17T04:21:16.667387+00:00",
-      "last_seen": "2026-12-17T22:20:32.551327+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -773,7 +798,7 @@
     },
     "20f79d4c-9f28-4ab5-99d7-0734dd4cbf26": {
       "first_seen": "2026-12-17T17:59:18.476945+00:00",
-      "last_seen": "2026-12-17T22:20:32.551327+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -864,7 +889,7 @@
     },
     "262f61a5-6222-48f0-8a53-738f75e81dc4": {
       "first_seen": "2026-12-16T21:17:43.624262+00:00",
-      "last_seen": "2026-12-17T22:20:32.551327+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -886,6 +911,19 @@
         "title": "2026 Pokemon Mega Evolution Promo Tin Mega Charizard X Ex #29 PSA 10 GEM MINT",
         "url": "https://www.fanaticscollect.com/buy-now/286d5296-7b5e-4c28-a4a0-06bbf6af6283",
         "year": 2026
+      }
+    },
+    "29538336-67b9-4bf3-be68-98703048082c": {
+      "first_seen": "2026-12-17T22:30:05.594911+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
+      "listing": {
+        "grade": "10",
+        "great_price": true,
+        "id": "29538336-67b9-4bf3-be68-98703048082c",
+        "price": "39",
+        "title": "2025 Pokemon Mega Evolution IR Helioptile #143 PSA 10 GEM MINT",
+        "url": "https://www.fanaticscollect.com/buy-now/29538336-67b9-4bf3-be68-98703048082c",
+        "year": 2025
       }
     },
     "29a52e4e-1e86-4742-89c3-17ae69688d9a": {
@@ -916,7 +954,7 @@
     },
     "2b2ed1f0-bfcb-4083-8128-1d7d8929e157": {
       "first_seen": "2026-12-17T04:21:16.667387+00:00",
-      "last_seen": "2026-12-17T22:20:32.551327+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -964,6 +1002,19 @@
         "title": "Hilda Pokemon White Flare Ultra Rare #164 PSA 10",
         "url": "https://www.fanaticscollect.com/buy-now/31d0f154-f473-4961-97b0-4233843c992c",
         "year": null
+      }
+    },
+    "368112f4-a00d-431d-b71f-61c1c687ef3a": {
+      "first_seen": "2026-12-17T22:30:05.594911+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
+      "listing": {
+        "grade": "10",
+        "great_price": true,
+        "id": "368112f4-a00d-431d-b71f-61c1c687ef3a",
+        "price": "35",
+        "title": "2026 Pokemon Mega Evolution Black Star Promo Piplup First Partner PSA 10 #042",
+        "url": "https://www.fanaticscollect.com/buy-now/368112f4-a00d-431d-b71f-61c1c687ef3a",
+        "year": 2026
       }
     },
     "37e9f84b-edc1-48f0-8c5c-d3bdbd53a7ee": {
@@ -1055,6 +1106,19 @@
         "title": "2026 Pokemon Ascended Heroes #270/217 Mega Scrafty ex Mega Attack Rare PSA 10",
         "url": "https://www.fanaticscollect.com/buy-now/47cdcea0-ce45-453b-abb0-8730a0973399",
         "year": 2026
+      }
+    },
+    "47f5b340-6809-47bb-959a-1f47f43d2af3": {
+      "first_seen": "2026-12-17T22:30:05.594911+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
+      "listing": {
+        "grade": "10",
+        "great_price": true,
+        "id": "47f5b340-6809-47bb-959a-1f47f43d2af3",
+        "price": "26",
+        "title": "2025 Pokemon Scarlet & Violet Destined Rivals Full Art Team Rocket's Proton #227 PSA 10 GEM",
+        "url": "https://www.fanaticscollect.com/buy-now/47f5b340-6809-47bb-959a-1f47f43d2af3",
+        "year": 2025
       }
     },
     "4912af82-9f37-444a-9698-ed6aa731d1e2": {
@@ -1228,7 +1292,7 @@
     },
     "6195eb1d-5bca-4349-b69b-12e4e80fc50a": {
       "first_seen": "2026-12-17T22:20:32.551327+00:00",
-      "last_seen": "2026-12-17T22:20:32.551327+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -1276,6 +1340,19 @@
         "title": "2025 Pokemon Phantasmal Flames #004/094 Mega Heracross ex Double Rare PSA 10",
         "url": "https://www.fanaticscollect.com/buy-now/6745abb3-4f1e-4905-b5d0-0496096f82cc",
         "year": 2025
+      }
+    },
+    "69e716e9-d92f-4189-9af9-f5809d7d3b56": {
+      "first_seen": "2026-12-17T22:30:05.594911+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
+      "listing": {
+        "grade": "10",
+        "great_price": true,
+        "id": "69e716e9-d92f-4189-9af9-f5809d7d3b56",
+        "price": "33",
+        "title": "2026 Pokemon Mega Promo First Partner Illustration S1 Full Art Popplio #45 PSA 10 GEM MINT",
+        "url": "https://www.fanaticscollect.com/buy-now/69e716e9-d92f-4189-9af9-f5809d7d3b56",
+        "year": 2026
       }
     },
     "6c0de963-5acd-430d-a4df-f9d85bf59884": {
@@ -1369,6 +1446,19 @@
         "year": 2026
       }
     },
+    "7c461ea5-4ed6-44bb-8019-4cffecfd3cb5": {
+      "first_seen": "2026-12-17T22:30:05.594911+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
+      "listing": {
+        "grade": "10",
+        "great_price": true,
+        "id": "7c461ea5-4ed6-44bb-8019-4cffecfd3cb5",
+        "price": "41",
+        "title": "2026 Pokemon Mega Evolution Promo Mega Gardevoir Ex #32 PSA 10 GEM MINT",
+        "url": "https://www.fanaticscollect.com/buy-now/7c461ea5-4ed6-44bb-8019-4cffecfd3cb5",
+        "year": 2026
+      }
+    },
     "7c7cbd6e-d6f6-4fa7-b21c-44769a650be1": {
       "first_seen": "2026-12-16T17:19:44.329829+00:00",
       "last_seen": "2026-12-16T17:48:23.251376+00:00",
@@ -1449,7 +1539,7 @@
     },
     "88730cb8-8e3f-416a-a480-6f0f63b0a369": {
       "first_seen": "2026-12-17T01:51:09.142330+00:00",
-      "last_seen": "2026-12-17T22:20:32.551327+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -1475,7 +1565,7 @@
     },
     "8cf4fb1c-e9b4-4bf3-8470-8f03d6bf865a": {
       "first_seen": "2026-12-16T22:35:36.473741+00:00",
-      "last_seen": "2026-12-17T22:20:32.551327+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -1501,7 +1591,7 @@
     },
     "8e3014e2-2f67-4f17-a9a1-0c4c437136c6": {
       "first_seen": "2026-12-17T08:40:32.926350+00:00",
-      "last_seen": "2026-12-17T22:20:32.551327+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -1592,7 +1682,7 @@
     },
     "9e55b162-91ed-4997-bed5-9a2cbd4b9ed3": {
       "first_seen": "2026-12-17T01:17:58.987004+00:00",
-      "last_seen": "2026-12-17T22:20:32.551327+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -1683,7 +1773,7 @@
     },
     "ad3178fb-3fec-4b30-b732-0fb76fff715d": {
       "first_seen": "2026-12-17T22:20:32.551327+00:00",
-      "last_seen": "2026-12-17T22:20:32.551327+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -1722,7 +1812,7 @@
     },
     "b26b4718-48de-4422-898f-94875f51b08f": {
       "first_seen": "2026-12-16T21:17:43.624262+00:00",
-      "last_seen": "2026-12-17T22:20:32.551327+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -1839,7 +1929,7 @@
     },
     "c4b50703-8670-4dc2-b384-4d789fd101dc": {
       "first_seen": "2026-12-17T01:51:09.142330+00:00",
-      "last_seen": "2026-12-17T22:20:32.551327+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -1956,7 +2046,7 @@
     },
     "da02bc65-908d-43b9-8d8f-1eb20c705c06": {
       "first_seen": "2026-12-17T22:20:32.551327+00:00",
-      "last_seen": "2026-12-17T22:20:32.551327+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -2034,7 +2124,7 @@
     },
     "ea1e0f4b-430c-4268-8bfb-d65f549759e7": {
       "first_seen": "2026-12-17T08:40:32.926350+00:00",
-      "last_seen": "2026-12-17T22:20:32.551327+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -2060,7 +2150,7 @@
     },
     "eba3ed99-dfdb-496b-bf3e-98234e84886b": {
       "first_seen": "2026-12-17T01:17:58.987004+00:00",
-      "last_seen": "2026-12-17T22:20:32.551327+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -2138,7 +2228,7 @@
     },
     "f1b7ddcc-748f-4fa7-943f-7dc86d388b26": {
       "first_seen": "2026-12-17T08:40:32.926350+00:00",
-      "last_seen": "2026-12-17T22:20:32.551327+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -2216,7 +2306,7 @@
     },
     "f56c00dd-07c0-482d-9653-7f448adc5a45": {
       "first_seen": "2026-12-17T22:20:32.551327+00:00",
-      "last_seen": "2026-12-17T22:20:32.551327+00:00",
+      "last_seen": "2026-12-17T22:30:05.594911+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,

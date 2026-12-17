@@ -1860,5 +1860,75 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-17T22:20:32.551327+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "368112f4-a00d-431d-b71f-61c1c687ef3a",
+      "price": "35",
+      "title": "2026 Pokemon Mega Evolution Black Star Promo Piplup First Partner PSA 10 #042",
+      "url": "https://www.fanaticscollect.com/buy-now/368112f4-a00d-431d-b71f-61c1c687ef3a",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T22:30:05.594911+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "7c461ea5-4ed6-44bb-8019-4cffecfd3cb5",
+      "price": "41",
+      "title": "2026 Pokemon Mega Evolution Promo Mega Gardevoir Ex #32 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/7c461ea5-4ed6-44bb-8019-4cffecfd3cb5",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T22:30:05.594911+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "69e716e9-d92f-4189-9af9-f5809d7d3b56",
+      "price": "33",
+      "title": "2026 Pokemon Mega Promo First Partner Illustration S1 Full Art Popplio #45 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/69e716e9-d92f-4189-9af9-f5809d7d3b56",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T22:30:05.594911+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "47f5b340-6809-47bb-959a-1f47f43d2af3",
+      "price": "26",
+      "title": "2025 Pokemon Scarlet & Violet Destined Rivals Full Art Team Rocket's Proton #227 PSA 10 GEM",
+      "url": "https://www.fanaticscollect.com/buy-now/47f5b340-6809-47bb-959a-1f47f43d2af3",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T22:30:05.594911+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "29538336-67b9-4bf3-be68-98703048082c",
+      "price": "39",
+      "title": "2025 Pokemon Mega Evolution IR Helioptile #143 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/29538336-67b9-4bf3-be68-98703048082c",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T22:30:05.594911+00:00"
   }
 ]
