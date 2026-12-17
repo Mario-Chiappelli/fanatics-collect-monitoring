@@ -1,0 +1,196 @@
+import json
+import re
+import tempfile
+import unittest
+from dataclasses import replace
+from datetime import UTC, datetime
+from decimal import Decimal
+from pathlib import Path
+from unittest.mock import patch
+
+from automation.__main__ import main
+from automation.jobs.fanatics.config import NotificationConfig
+from automation.jobs.fanatics.formatter import format_opportunities
+from automation.notifications.email import EmailNotifier
+from tools.preview_email import NOW, examples
+
+
+class ReportTests(unittest.TestCase):
+    def setUp(self):
+        self.cases = examples()
+        self.dawn = self.cases["single"][0]
+
+    def mail(self, name="single", **options):
+        return format_opportunities(
+            "fanatics-pokemon-deals",
+            self.cases[name],
+            NotificationConfig(**options),
+            NOW,
+        )
+
+    def test_dawn_and_common_scale(self):
+        report = self.mail()
+        html = report.html
+        for value in (
+            "Dawn #118",
+            "PSA 10 · Phantasmal Flames · 2025",
+            "Great Deal",
+            "1 new opportunity",
+            "9:30 AM EST",
+            "+$10.00",
+            "20% markup",
+            "14.5% above Card Ladder",
+            "Target above 90-day high",
+            "Nov 23, 2026",
+            ">7</b>",
+            ">0%</b>",
+            "Hypothetical",
+        ):
+            self.assertIn(value, html)
+        bars = re.findall(
+            r'width="(\d+\.\d+)%"[^>]*bgcolor=.*?\$(\d+\.\d+)</td>', html, re.DOTALL
+        )
+        self.assertEqual(
+            [p for _, p in bars], ["31.20", "38.40", "43.20", "43.66", "50.00", "60.00"]
+        )
+        for width, price in bars:
+            self.assertAlmostEqual(float(width), float(price) / 60 * 100, places=3)
+        self.assertNotIn("List $", html)
+        self.assertNotIn("Vault metadata", report.body)
+        self.assertIn("90-day hit rate: 0%", report.body)
+        self.assertIn(self.dawn.listing.url, report.body)
+        self.assertNotIn("<table", report.body)
+
+    def test_multiple_and_missing(self):
+        html = self.mail("multiple").html
+        self.assertIn("2 new · 1 repriced", html)
+        self.assertEqual(html.count("View on Fanatics Collect"), 3)
+        for item in self.cases["multiple"]:
+            self.assertIn(f'href="{item.listing.url}"', html)
+            self.assertNotIn(f">{item.listing.url}", html)
+        for label in (
+            "Great Deal",
+            "Hit rate",
+            "90-day sales",
+            "Valuation · USD",
+            "Tracker",
+        ):
+            self.assertNotIn(label, self.mail("missing-market").html)
+        self.assertNotIn("Tracker", self.mail("unavailable-external").html)
+        self.assertNotIn("View on Fanatics", self.mail("zero").html)
+        self.assertIn("No new or repriced listings", self.mail("zero").html)
+
+    def test_market_and_fees(self):
+        positive = self.mail("positive").html
+        for label in (
+            "80%",
+            "27.3% below Card Ladder",
+            "High confidence",
+            "83 historical sales",
+            "$42.50",
+            "Tracker 7d median",
+            "Previous alert: $36.00",
+        ):
+            self.assertIn(label, positive)
+        self.assertNotIn("Stale tracker", positive)
+        self.assertIn("Stale tracker data", self.mail("negative").html)
+        fee = self.mail(acquisition_fee_rate=Decimal("0.0501")).html
+        for value in ("List $50.00", "$52.51", "$63.02", "+$10.51"):
+            self.assertIn(value, fee)
+
+    def test_no_comps_returned(self):
+        analysis = replace(
+            self.dawn.analysis,
+            windows=tuple(replace(w, sales=()) for w in self.dawn.analysis.windows),
+            sales=0,
+            median_price=None,
+            latest=None,
+            vault_value=self.dawn.analysis.ladder,
+        )
+        self.cases["none"] = [replace(self.dawn, analysis=analysis)]
+        mail = self.mail("none")
+        for label in ("Hit rate", "Target above", "Vault value", "Last sale"):
+            self.assertNotIn(label, mail.html)
+        self.assertIn("no comparable USD sales returned", mail.body)
+        self.assertNotIn("Comparable USD sales (90 days): 0", mail.body)
+
+    def test_escaping_and_urls(self):
+        listing = self.dawn.listing.model_copy(
+            update={
+                "title": '<img src=x onerror="unsafe"> & friends',
+                "url": "https://www.fanaticscollect.com.evil.test/buy-now/one",
+            }
+        )
+        item = replace(self.dawn, listing=listing, grader="A&B")
+        for url in (
+            "javascript:bad",
+            "https://fanaticscollect.com@evil.test/x",
+            "https://evil.test/img.jpg",
+            "https://[invalid",
+        ):
+            self.cases["bad"] = [replace(item, image_url=url)]
+            html = self.mail("bad").html
+            self.assertNotIn("<img", html)
+            self.assertNotIn("href=", html)
+            self.assertIn(
+                "&lt;img src=x onerror=&quot;unsafe&quot;&gt; &amp; friends", html
+            )
+            self.assertIn("A&amp;B", html)
+        self.cases["image"] = [
+            replace(
+                self.dawn,
+                image_url="https://images.fanaticscollect.com/a.jpg?token=secret",
+            )
+        ]
+        self.assertIn('alt="Dawn #118"', self.mail("image").html)
+        self.assertNotIn("secret", self.mail("image").html)
+
+    @patch("automation.notifications.email.smtplib.SMTP_SSL")
+    def test_multipart(self, smtp):
+        conn = smtp.return_value.__enter__.return_value
+        conn.send_message.return_value = {}
+        mail = self.mail()
+        EmailNotifier("a@example.com", "password", "b@example.com").send(mail)
+        message = conn.send_message.call_args.args[0]
+        self.assertEqual(message.get_content_type(), "multipart/alternative")
+        text, html = message.iter_parts()
+        self.assertEqual(text.get_content_type(), "text/plain")
+        self.assertEqual(html.get_content_type(), "text/html")
+        self.assertEqual(text.get_content().strip(), mail.body)
+        self.assertEqual(html.get_content().strip(), mail.html)
+
+    @patch("automation.__main__.logging.basicConfig")
+    @patch("automation.__main__.run_job")
+    def test_cli_preview_formats_and_dst(self, run, _logging):
+        report = format_opportunities(
+            "test",
+            [self.dawn],
+            NotificationConfig(),
+            datetime(2026, 7, 1, 13, tzinfo=UTC),
+            preview=True,
+        )
+        self.assertIn("9:00 AM EDT", report.html)
+        self.assertIn("PREVIEW", report.html)
+        run.side_effect = lambda *a, **kw: kw["preview_notification"](report)
+        with tempfile.TemporaryDirectory() as tmp:
+            for suffix in ("html", "txt", "json"):
+                path = Path(tmp) / f"report.{suffix}"
+                with patch(
+                    "sys.argv",
+                    [
+                        "automation",
+                        "--config",
+                        "fixture",
+                        "--dry-run",
+                        "--preview-report",
+                        str(path),
+                    ],
+                ):
+                    self.assertEqual(main(), 0)
+                value = path.read_text()
+                if suffix == "json":
+                    self.assertEqual(json.loads(value)["html"], report.html)
+                else:
+                    self.assertEqual(
+                        value, report.html if suffix == "html" else report.body
+                    )

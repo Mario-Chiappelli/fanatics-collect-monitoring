@@ -28,6 +28,23 @@ class SalesWindow:
         # On a tie, show the most recent sale at that price.
         return max(self.sales, default=None)
 
+    @property
+    def median_price(self) -> Decimal | None:
+        return median(price for price, _ in self.sales) if self.sales else None
+
+    @property
+    def latest(self) -> datetime | None:
+        return max((date for _, date in self.sales), default=None)
+
+    def hit_rate(self, target: Decimal) -> Decimal | None:
+        if not self.sales:
+            return None
+        return Decimal(self.at_or_above(target)) / len(self.sales)
+
+    def above_high(self, target: Decimal) -> bool:
+        high = self.high
+        return high is not None and target > high[0]
+
     def at_or_above(self, target: Decimal) -> int:
         return sum(price >= target for price, _ in self.sales)
 
@@ -79,9 +96,7 @@ def analyze(detail: ListingDetail, cost: Decimal, now: datetime, days: int) -> A
 
     windows = tuple(window(length) for length in (7, 30, 90))
     sample = next((w for w in windows if w.days == days), None) or window(days)
-    prices = [price for price, _ in sample.sales]
-    latest = max((date for _, date in sample.sales), default=None)
-    midpoint = median(prices) if prices else None
+    midpoint = sample.median_price
     source, discount = None, None
     for label, value in (("Card Ladder", ladder), ("Vault", safe), ("Comp median", midpoint)):
         if value is not None:
@@ -92,4 +107,24 @@ def analyze(detail: ListingDetail, cost: Decimal, now: datetime, days: int) -> A
         or vault.suggested_asking_price or transactions
     )
     return Analysis(ladder, vaulted, safe, source, discount,
-                    days, len(prices), midpoint, latest, windows)
+                    days, len(sample.sales), midpoint, sample.latest, windows)
+
+
+@dataclass(frozen=True)
+class Trade:
+    cost: Decimal
+    target: Decimal
+    markup: Decimal
+
+    @property
+    def gross_profit(self) -> Decimal:
+        return self.target - self.cost
+
+    def premium(self, guide: Decimal) -> Decimal:
+        return (self.cost - guide) / guide
+
+
+def trade_summary(price: Decimal, fee: Decimal, markup: Decimal) -> Trade:
+    cost = acquisition_cost(price, fee)
+    target = (cost * (1 + markup)).quantize(Decimal("0.01"), rounding=ROUND_UP)
+    return Trade(cost, target, markup)

@@ -5,3 +5,4 @@ from dataclasses import dataclass
 class Notification:
     subject: str
     body: str
+    html: str | None = None

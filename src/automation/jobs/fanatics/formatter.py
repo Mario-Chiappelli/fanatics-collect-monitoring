@@ -1,22 +1,16 @@
-from dataclasses import dataclass
-from decimal import ROUND_UP, Decimal
+from datetime import UTC, datetime
+from zoneinfo import ZoneInfo
 
 from automation.market import MarketResult
 from automation.notifications.models import Notification
 
-from .analysis import Analysis, acquisition_cost
+from .analysis import trade_summary
 from .config import NotificationConfig
-from .state import PublicListing
+from .email_html import render
+from .filters import public_listing_url
+from .report import Opportunity, indicators, window90
 
-CENT = Decimal("0.01")
-
-
-@dataclass(frozen=True)
-class Opportunity:
-    listing: PublicListing
-    previous_notified_price: Decimal | None = None
-    analysis: Analysis | None = None
-    market: MarketResult | None = None
+__all__ = ["Opportunity", "format_opportunities", "market_lines"]
 
 
 def market_lines(result: MarketResult) -> list[str]:
@@ -46,17 +40,25 @@ def market_lines(result: MarketResult) -> list[str]:
     if summary:
         lines.append(" | ".join(summary))
     if data.count is not None or data.sources:
-        counts = [f"Historical sales: {data.count if data.count is not None else 'unknown'}"]
+        counts = [
+            f"Historical sales: {data.count if data.count is not None else 'unknown'}"
+        ]
         for key, name in (("ebay", "eBay"), ("fanatics", "Fanatics")):
             if data.sources and key in data.sources:
                 counts.append(f"{name}: {data.sources[key]}")
         lines.append(" | ".join(counts))
     if data.daily_volume_7d is not None:
-        lines.append(f"Estimated sales in provider's last 7 days: {data.daily_volume_7d * 7:.0f}")
+        lines.append(
+            f"Estimated sales in provider's last 7 days: {data.daily_volume_7d * 7:.0f}"
+        )
     if data.last_sale:
         lines.append(f"Last sale: {data.last_sale:%Y-%m-%d}")
-    updated = data.updated_at.isoformat(timespec="minutes") if data.updated_at else "unknown"
-    lines.append(f"Updated: {updated} | Retrieved: {data.retrieved_at.isoformat(timespec='minutes')}")
+    updated = (
+        data.updated_at.isoformat(timespec="minutes") if data.updated_at else "unknown"
+    )
+    lines.append(
+        f"Updated: {updated} | Retrieved: {data.retrieved_at.isoformat(timespec='minutes')}"
+    )
     return lines
 
 
@@ -64,33 +66,58 @@ def format_opportunities(
     job_id: str,
     opportunities: list[Opportunity],
     config: NotificationConfig,
+    now: datetime | None = None,
+    *,
+    preview: bool = False,
 ) -> Notification:
-    lines = [
-        f"{job_id}: {len(opportunities)} new or repriced listings",
-        "Verify availability, value, fees, and liquidity before buying.",
-        "",
-    ]
+    eastern = (now or datetime.now(UTC)).astimezone(ZoneInfo("America/New_York"))
+    stamp = eastern.strftime("%b %d, %Y · %I:%M %p %Z").replace("· 0", "· ")
+    search = (
+        job_id.removeprefix("fanatics-")
+        .replace("-", " ")
+        .title()
+        .replace("Pokemon", "Pokémon")
+    )
+    count = len(opportunities)
+    new = sum(item.previous_notified_price is None for item in opportunities)
+    if new == count:
+        summary = f"{new} new {'opportunity' if new == 1 else 'opportunities'}"
+    elif new:
+        summary = f"{new} new · {count - new} repriced"
+    else:
+        summary = f"{count} repriced {'opportunity' if count == 1 else 'opportunities'}"
+    lines = ["Fanatics Collect Market Monitor", summary, f"{search} · {stamp}", ""]
+    if not count:
+        lines.append("No new or repriced listings qualified for an alert.")
+    cards = []
     for opportunity in opportunities:
         listing = opportunity.listing
-        cost = acquisition_cost(listing.price, config.acquisition_fee_rate)
-        target = (cost * (1 + config.target_markup)).quantize(CENT, rounding=ROUND_UP)
-        lines.extend([
-            listing.title,
-            f"Price: ${listing.price:.2f}",
-            f"Great Deal: {'yes' if listing.great_price is True else 'not confirmed'}",
-            f"Estimated all-in cost: ${cost:.2f}",
-            f"Target resale: ${target:.2f}",
-            f"Target gross profit (not guaranteed): ${target - cost:.2f}",
-        ])
+        trade = trade_summary(
+            listing.price, config.acquisition_fee_rate, config.target_markup
+        )
+        cards.append((opportunity, trade))
+        cost, target = trade.cost, trade.target
+        lines.append(listing.title)
+        if listing.great_price:
+            lines.append("Fanatics · Great Deal")
+        if cost != listing.price:
+            lines.append(f"Listed: ${listing.price:.2f}")
+        lines.extend(
+            [
+                f"Acquisition Price: ${cost:.2f} (estimated all-in)",
+                f"{(trade.markup * 100).normalize():f}% markup target: ${target:.2f}",
+                f"Target gross profit (not guaranteed): +${trade.gross_profit:.2f}",
+            ]
+        )
         if result := opportunity.analysis:
             if result.windows:
-                lines.append(
-                    f"Fanatics comparable sales | {(config.target_markup * 100).normalize():f}% markup target: ${target:.2f}"
-                )
+                lines.append("Fanatics comparable sales")
                 for window in result.windows:
                     high = window.high
                     if high is None:
-                        lines.append(f"{window.days} days: no comparable USD sales returned")
+                        lines.append(
+                            f"{window.days} days: no comparable USD sales returned"
+                        )
                         continue
                     price, date = high
                     hits = window.at_or_above(target)
@@ -98,25 +125,45 @@ def format_opportunities(
                         f"{window.days}-day high: ${price:.2f} on {date:%Y-%m-%d} | "
                         f"{hits} of {len(window.sales)} at or above target"
                     )
-            lines.append("Vault metadata: " + ("available" if result.vaulted else "unavailable"))
             if result.ladder is not None:
                 lines.append(f"Card Ladder: ${result.ladder:.2f}")
-            if result.vault_value is not None:
+            if result.vault_value is not None and result.vault_value != result.ladder:
                 lines.append(f"Vault market value: ${result.vault_value:.2f}")
-            lines.append(f"Comparable USD sales ({result.days} days): {result.sales}")
+            if result.sales:
+                lines.append(
+                    f"Comparable USD sales ({result.days} days): {result.sales}"
+                )
             if result.median_price is not None and result.latest:
-                lines.append(f"Median: ${result.median_price:.2f} | Latest: {result.latest:%Y-%m-%d}")
-            if result.discount is not None:
-                lines.append(f"All-in discount vs {result.source}: {result.discount:.1%}")
-            else:
+                lines.append(
+                    f"Median: ${result.median_price:.2f} | Latest: {result.latest:%Y-%m-%d}"
+                )
+            sample = window90(opportunity)
+            if sample and (rate := sample.hit_rate(target)) is not None:
+                lines.append(f"90-day hit rate: {rate:.0%}")
+            if result.discount is not None and result.discount >= 0:
+                lines.append(
+                    f"All-in discount vs {result.source}: {result.discount:.1%}"
+                )
+            elif result.discount is None:
                 lines.append("Valuation unavailable")
         if opportunity.market:
             lines.extend(market_lines(opportunity.market))
         if opportunity.previous_notified_price is not None:
-            lines.append(f"Previous alert price: ${opportunity.previous_notified_price:.2f}")
-        lines.extend([listing.url, ""])
-    lines.append("Target assumes a fee-free FanCash sale; taxes and cash-out costs excluded.")
+            lines.append(
+                f"Previous alert price: ${opportunity.previous_notified_price:.2f}"
+            )
+        lines.extend(
+            note for tone, note in indicators(opportunity, trade) if tone != "gain"
+        )
+        if url := public_listing_url(listing.url):
+            lines.append(f"View on Fanatics Collect: {url}")
+        lines.append("")
+    if cards:
+        lines.append(
+            "Targets assume fee-free FanCash resale. Taxes and cash-out costs excluded."
+        )
     return Notification(
-        subject=f"Fanatics | {job_id} | {len(opportunities)} opportunities",
+        subject=f"Fanatics Collect | {search} | {summary}",
         body="\n".join(lines),
+        html=render(cards, summary, search, stamp, preview),
     )

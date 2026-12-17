@@ -21,6 +21,8 @@ class EmailNotifier:
         message["To"] = self.recipient
         message["Subject"] = notification.subject
         message.set_content(notification.body)
+        if notification.html:
+            message.add_alternative(notification.html, subtype="html")
         try:
             with smtplib.SMTP_SSL(
                 "smtp.gmail.com", 465, timeout=30, context=ssl.create_default_context()

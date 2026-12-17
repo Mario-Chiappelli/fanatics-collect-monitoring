@@ -85,6 +85,7 @@ class DealMonitorJob:
             qualified = [item for item in qualified if item.id in verified]
             candidates = [item for item in candidates if item.id in verified]
 
+        originals = {item.id: item for item in batch.listings}
         opportunities: list[Opportunity] = []
         for item in candidates:
             result = analyses.get(item.id) if enrich_alerts else None
@@ -92,10 +93,14 @@ class DealMonitorJob:
                 continue
             alert = state.notification_history.get(item.id)
             previous_price = alert.last_notified_price if alert else None
-            opportunities.append(Opportunity(item, previous_price, result))
+            source = originals[item.id]
+            opportunities.append(Opportunity(
+                item, previous_price, result, grader=source.grading_service,
+                image_url=source.image_primary or source.image_secondary,
+            ))
 
         if self.market and self.config.notifications.enabled and opportunities:
-            opportunities = self._market_findings(context, opportunities, batch, now)
+            opportunities = self._market_findings(context, opportunities, now)
 
         events: list[PriceEvent] = []
         for listing in qualified:
@@ -138,21 +143,10 @@ class DealMonitorJob:
             context.logger.warning("Partial search coverage; missing IDs are not evidence of sale")
 
         if context.dry_run:
-            if context.preview_report is not None and self.config.notifications.enabled:
-                summary = (
-                    f"{context.job_id} | {timestamp}\n"
-                    f"Returned: {len(batch.listings)} | Matched: {len(qualified)} | "
-                    f"New or repriced alerts: {len(opportunities)}\n"
-                    "Preview only. Notification history is unchanged."
-                )
-                if not batch.complete:
-                    summary += "\nSearch coverage was partial."
-                findings = "No new or repriced listings qualified for an alert in this scan."
-                if opportunities:
-                    findings = format_opportunities(
-                        context.job_id, opportunities, self.config.notifications
-                    ).body
-                context.preview_report(f"{summary}\n\n{findings}")
+            if (context.preview_report or context.preview_notification) and self.config.notifications.enabled:
+                context.emit_preview(format_opportunities(
+                    context.job_id, opportunities, self.config.notifications, now, preview=True
+                ))
             context.logger.info("Preview only: no job state changes")
             return
 
@@ -171,7 +165,7 @@ class DealMonitorJob:
             if self.notifier is None:
                 raise RuntimeError("Notification transport was not configured")
             self.notifier.send(format_opportunities(
-                context.job_id, opportunities, self.config.notifications
+                context.job_id, opportunities, self.config.notifications, now
             ))
             for opportunity in opportunities:
                 item = opportunity.listing
@@ -184,17 +178,16 @@ class DealMonitorJob:
             context.logger.info("Email accepted; notification history updated")
 
     def _market_findings(
-        self, context: JobContext, opportunities: list[Opportunity], batch: SearchBatch, now: datetime
+        self, context: JobContext, opportunities: list[Opportunity], now: datetime
     ) -> list[Opportunity]:
         assert self.market is not None
         started = time.monotonic()
-        originals = {item.id: item for item in batch.listings}
         findings = []
         enriched = 0
         for opportunity in opportunities:
-            listing = originals[opportunity.listing.id]
+            listing = opportunity.listing
             result = MarketResult(provider=self.market.name)
-            if (listing.grade == 10 and (listing.grading_service or "").upper() == "PSA"
+            if (listing.grade == 10 and (opportunity.grader or "").upper() == "PSA"
                     and self.config.search.sub_category == "Pokémon (English)"):
                 try:
                     result = self.market.lookup(opportunity.listing.title, now)

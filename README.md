@@ -30,6 +30,28 @@ normal job behavior. Manual GitHub Actions previews default to emailing a
 separate [PREVIEW] report, including when no new alerts qualify. Uncheck
 **Email preview results** to skip it. Never run two processes against the same data directory.
 
+## Preview the email offline
+
+From the checkout root, run the following command after the Python 3.12 setup above.
+If your shell uses an older Python, the command automatically switches to the
+project’s `.venv` when available.
+
+```sh
+python -m tools.preview_email
+```
+
+Open `.local-data/email-previews/index.html` or add `--open` to launch the gallery automatically.
+Choose `single.html` for Dawn or `multiple.html`
+for a digest. The same directory includes `positive`, `negative`,
+`missing-market`, `unavailable-external` and `zero` examples. Each HTML file
+has a matching plain-text file. These use fixture sales, illustrative tracker
+data and placeholder listing paths. Generation uses no credentials, API
+requests, SMTP or job state. Scheduled runs still skip empty alerts.
+
+For a **live** dry run, use `--preview-report .local-data/live.html` for
+the HTML version or a `.txt` file for text. GitHub Actions uses a private
+JSON envelope containing both alternatives. Keep live reports private.
+
 ## Project layout
 
 ```text
@@ -140,7 +162,14 @@ to exclude fallback valuations. Require vault to demand vault metadata.
 The example requires at least a 15% discount and two comparable sales.
 Missing valuation fails any configured discount threshold.
 
-Preview and production emails show the highest returned comparable sale in
+HTML cards compare valuations against a shared zero-based scale per listing.
+The 90-day hit rate is the share of returned Fanatics comps at or above the
+target. Empty samples have no hit rate. One or fewer returned 30-day comps
+in a nonempty 90-day sample triggers a liquidity note. Independent checks
+never override the marketplace’s Great Deal designation or alert filters.
+The header uses Eastern time, with daylight saving changes applied.
+
+The plain-text alternative shows the highest returned comparable sale in
 the last 7, 30 and 90 days and its UTC date (latest date for ties). Each row
 counts how many returned sales reached or exceeded the target resale price,
 calculated from the rounded all-in cost and configured markup. These rolling

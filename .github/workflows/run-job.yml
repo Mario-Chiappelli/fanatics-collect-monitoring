@@ -161,7 +161,7 @@ jobs:
           SEND_REPORT: ${{ inputs.email_preview }}
         run: |
           args=(--config "$JOB_CONFIG" --data-dir ../snapshot/data --dry-run)
-          report="$RUNNER_TEMP/preview.txt"
+          report="$RUNNER_TEMP/preview.json"
           if [[ "$SEND_REPORT" == "true" ]]; then
             args+=(--preview-report "$report")
           fi
@@ -211,7 +211,7 @@ jobs:
           base64 -d <<<"$REPORT" | gpg --batch --pinentry-mode loopback \
             --passphrase-fd 3 --decrypt 3<<<"$CRAWLORA_API_KEY" > "$RUNNER_TEMP/report.txt"
           PYTHONPATH=src python3 - <<'PYTHON'
-          import os
+          import json, os
           from pathlib import Path
           from automation.notifications.email import EmailNotifier
           from automation.notifications.models import Notification
@@ -220,7 +220,15 @@ jobs:
                                  os.environ["EMAIL_RECIPIENT"])
           branch = os.environ["GITHUB_REF_NAME"]
           body = (Path(os.environ["RUNNER_TEMP"]) / "report.txt").read_text(encoding="utf-8")
-          sender.send(Notification(f"[PREVIEW] Fanatics | {branch}", body))
+          # Older branches may still produce plain text.
+          try:
+              report = json.loads(body)
+          except json.JSONDecodeError:
+              report = {"body": body}
+          # Before rollout, the trusted default branch may only support text.
+          subject = f"[PREVIEW] Fanatics | {branch}"
+          options = {"html": report.get("html")} if hasattr(Notification, "html") else {}
+          sender.send(Notification(subject, report["body"], **options))
           PYTHON
 
   record_preview_usage:
