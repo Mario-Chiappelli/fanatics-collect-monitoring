@@ -1664,5 +1664,47 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-17T01:51:09.142330+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "f537376c-d78b-4ba2-ab90-39ffa53c411b",
+      "price": "42",
+      "title": "2026 Pokemon Mega Evolution Perfect Order IR Aurorus #92 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/f537376c-d78b-4ba2-ab90-39ffa53c411b",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T04:21:16.667387+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "2b2ed1f0-bfcb-4083-8128-1d7d8929e157",
+      "price": "38",
+      "title": "2026 Pokemon Mega Promo First Partner Illustration S1 Full Art Turtwig #40 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/2b2ed1f0-bfcb-4083-8128-1d7d8929e157",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T04:21:16.667387+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "19a313b9-af9e-431f-b700-ee3db2a6e835",
+      "price": "35",
+      "title": "2020 Pokemon Sword & Shield Champion's Path Rainbow Rare Piers #78 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/19a313b9-af9e-431f-b700-ee3db2a6e835",
+      "year": 2020
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T04:21:16.667387+00:00"
   }
 ]
