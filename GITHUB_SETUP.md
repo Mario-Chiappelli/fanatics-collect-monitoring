@@ -228,8 +228,11 @@ consume a credit. The shared budget file
 `data/_shared/crawlora_usage.json` should be committed by the persistence step.
 A manual preview runs the selected commit with read-only repository access,
 without mail secrets, against a disposable snapshot of default-branch data.
-A read-only job uses the default branch mail transport to send the plain-text
-report with a [PREVIEW] subject. This does not advance notification history.
+A read-only job sends the HTML report with a plain-text alternative and a
+[PREVIEW] subject. If the default branch still has the older text-only
+mailer, the workflow builds the multipart message using Python's standard
+library on the isolated mail runner. Check for `Preview delivered as
+multipart/alternative` in the send step. This does not advance notification history.
 The job and its notifications must be enabled for a report to be produced.
 A separate runner checks out the default branch and records only the validated
 attempt count, even if the preview fails. It cannot push branch code or listing

@@ -161,7 +161,7 @@ jobs:
           SEND_REPORT: ${{ inputs.email_preview }}
         run: |
           args=(--config "$JOB_CONFIG" --data-dir ../snapshot/data --dry-run)
-          report="$RUNNER_TEMP/preview.txt"
+          report="$RUNNER_TEMP/preview.json"
           if [[ "$SEND_REPORT" == "true" ]]; then
             args+=(--preview-report "$report")
           fi
@@ -211,7 +211,7 @@ jobs:
           base64 -d <<<"$REPORT" | gpg --batch --pinentry-mode loopback \
             --passphrase-fd 3 --decrypt 3<<<"$CRAWLORA_API_KEY" > "$RUNNER_TEMP/report.txt"
           PYTHONPATH=src python3 - <<'PYTHON'
-          import os
+          import json, os
           from pathlib import Path
           from automation.notifications.email import EmailNotifier
           from automation.notifications.models import Notification
@@ -220,7 +220,38 @@ jobs:
                                  os.environ["EMAIL_RECIPIENT"])
           branch = os.environ["GITHUB_REF_NAME"]
           body = (Path(os.environ["RUNNER_TEMP"]) / "report.txt").read_text(encoding="utf-8")
-          sender.send(Notification(f"[PREVIEW] Fanatics | {branch}", body))
+          # Older branches may still produce plain text.
+          try:
+              report = json.loads(body)
+          except json.JSONDecodeError:
+              report = {"body": body}
+          subject = f"[PREVIEW] Fanatics | {branch}"
+          html = report.get("html")
+          if not html:
+              sender.send(Notification(subject, report["body"]))
+          elif hasattr(Notification, "html"):
+              sender.send(Notification(subject, report["body"], html=html))
+          else:
+              # During rollout main still has the text-only notifier. Keep the
+              # mail runner isolated from feature-branch Python and dependencies.
+              import smtplib, ssl
+              from email.message import EmailMessage
+
+              message = EmailMessage()
+              message["From"] = sender.sender
+              message["To"] = sender.recipient
+              message["Subject"] = subject
+              message.set_content(report["body"])
+              message.add_alternative(html, subtype="html")
+              try:
+                  with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30,
+                                        context=ssl.create_default_context()) as smtp:
+                      smtp.login(sender.sender, sender.password)
+                      if smtp.send_message(message):
+                          raise SystemExit("Preview recipient refused delivery")
+              except (OSError, smtplib.SMTPException):
+                  raise SystemExit("Preview email delivery failed") from None
+          print("Preview delivered as", "multipart/alternative" if html else "text/plain")
           PYTHON
 
   record_preview_usage:
