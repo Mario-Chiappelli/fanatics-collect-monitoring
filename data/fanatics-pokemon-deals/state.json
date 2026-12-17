@@ -1,24 +1,26 @@
 {
   "active_listing_ids": [
+    "286d5296-7b5e-4c28-a4a0-06bbf6af6283",
     "b231fe50-487a-4207-8711-e2c9ea94e516",
     "b981c5a3-0d6f-4e31-b533-acca293a6242",
     "b367ea74-65d5-4a84-b8d7-8e6d2c6746e3",
     "19321450-c224-4914-98b3-065387bcbc21",
-    "ee435b0f-9987-4265-9874-d5bb38871b04",
     "47998a37-1a51-4856-a8dd-471ffc78a0fd",
     "b26b4718-48de-4422-898f-94875f51b08f",
     "262f61a5-6222-48f0-8a53-738f75e81dc4",
     "9e55b162-91ed-4997-bed5-9a2cbd4b9ed3",
     "8cf4fb1c-e9b4-4bf3-8470-8f03d6bf865a",
-    "eba3ed99-dfdb-496b-bf3e-98234e84886b"
+    "eba3ed99-dfdb-496b-bf3e-98234e84886b",
+    "c4b50703-8670-4dc2-b384-4d789fd101dc",
+    "88730cb8-8e3f-416a-a480-6f0f63b0a369"
   ],
   "last_scan": {
     "complete": false,
-    "matching": 11,
+    "matching": 13,
     "pages_fetched": 1,
-    "provider_reported_total": 131,
+    "provider_reported_total": 129,
     "returned": 100,
-    "timestamp": "2026-12-17T01:17:58.987004+00:00"
+    "timestamp": "2026-12-17T01:51:09.142330+00:00"
   },
   "notification_history": {
     "052a74c0-a758-4108-b98d-30132082abda": {
@@ -100,6 +102,10 @@
     "262f61a5-6222-48f0-8a53-738f75e81dc4": {
       "last_notified_at": "2026-12-16T21:17:43.624262+00:00",
       "last_notified_price": "40"
+    },
+    "286d5296-7b5e-4c28-a4a0-06bbf6af6283": {
+      "last_notified_at": "2026-12-17T01:51:09.142330+00:00",
+      "last_notified_price": "55"
     },
     "29a52e4e-1e86-4742-89c3-17ae69688d9a": {
       "last_notified_at": "2026-12-16T17:19:44.329829+00:00",
@@ -261,6 +267,10 @@
       "last_notified_at": "2026-12-16T17:19:44.329829+00:00",
       "last_notified_price": "50"
     },
+    "88730cb8-8e3f-416a-a480-6f0f63b0a369": {
+      "last_notified_at": "2026-12-17T01:51:09.142330+00:00",
+      "last_notified_price": "55"
+    },
     "896a8ac3-9dd8-4652-898b-f0a08a451058": {
       "last_notified_at": "2026-12-16T17:19:44.329829+00:00",
       "last_notified_price": "55"
@@ -368,6 +378,10 @@
     "c1e1f4cd-4233-45bd-bbfb-d6653a3db2ef": {
       "last_notified_at": "2026-12-16T17:19:44.329829+00:00",
       "last_notified_price": "43"
+    },
+    "c4b50703-8670-4dc2-b384-4d789fd101dc": {
+      "last_notified_at": "2026-12-17T01:51:09.142330+00:00",
+      "last_notified_price": "36"
     },
     "c6ea0c59-7295-4e9b-bf5e-598c6cd086ed": {
       "last_notified_at": "2026-12-16T17:19:44.329829+00:00",
@@ -619,7 +633,7 @@
     },
     "19321450-c224-4914-98b3-065387bcbc21": {
       "first_seen": "2026-12-17T01:17:58.987004+00:00",
-      "last_seen": "2026-12-17T01:17:58.987004+00:00",
+      "last_seen": "2026-12-17T01:51:09.142330+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -736,7 +750,7 @@
     },
     "262f61a5-6222-48f0-8a53-738f75e81dc4": {
       "first_seen": "2026-12-16T21:17:43.624262+00:00",
-      "last_seen": "2026-12-17T01:17:58.987004+00:00",
+      "last_seen": "2026-12-17T01:51:09.142330+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -744,6 +758,19 @@
         "price": "40",
         "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Dreepy #247 PSA 10 GEM MINT",
         "url": "https://www.fanaticscollect.com/buy-now/262f61a5-6222-48f0-8a53-738f75e81dc4",
+        "year": 2026
+      }
+    },
+    "286d5296-7b5e-4c28-a4a0-06bbf6af6283": {
+      "first_seen": "2026-12-17T01:51:09.142330+00:00",
+      "last_seen": "2026-12-17T01:51:09.142330+00:00",
+      "listing": {
+        "grade": "10",
+        "great_price": true,
+        "id": "286d5296-7b5e-4c28-a4a0-06bbf6af6283",
+        "price": "55",
+        "title": "2026 Pokemon Mega Evolution Promo Tin Mega Charizard X Ex #29 PSA 10 GEM MINT",
+        "url": "https://www.fanaticscollect.com/buy-now/286d5296-7b5e-4c28-a4a0-06bbf6af6283",
         "year": 2026
       }
     },
@@ -879,7 +906,7 @@
     },
     "47998a37-1a51-4856-a8dd-471ffc78a0fd": {
       "first_seen": "2026-12-16T22:35:36.473741+00:00",
-      "last_seen": "2026-12-17T01:17:58.987004+00:00",
+      "last_seen": "2026-12-17T01:51:09.142330+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -1267,6 +1294,19 @@
         "year": 2026
       }
     },
+    "88730cb8-8e3f-416a-a480-6f0f63b0a369": {
+      "first_seen": "2026-12-17T01:51:09.142330+00:00",
+      "last_seen": "2026-12-17T01:51:09.142330+00:00",
+      "listing": {
+        "grade": "10",
+        "great_price": true,
+        "id": "88730cb8-8e3f-416a-a480-6f0f63b0a369",
+        "price": "55",
+        "title": "2026 Pokemon Mega Evolution Perfect Order IR Raticate #99 PSA 10 GEM MINT",
+        "url": "https://www.fanaticscollect.com/buy-now/88730cb8-8e3f-416a-a480-6f0f63b0a369",
+        "year": 2026
+      }
+    },
     "896a8ac3-9dd8-4652-898b-f0a08a451058": {
       "first_seen": "2026-12-16T17:19:44.329829+00:00",
       "last_seen": "2026-12-16T17:48:23.251376+00:00",
@@ -1282,7 +1322,7 @@
     },
     "8cf4fb1c-e9b4-4bf3-8470-8f03d6bf865a": {
       "first_seen": "2026-12-16T22:35:36.473741+00:00",
-      "last_seen": "2026-12-17T01:17:58.987004+00:00",
+      "last_seen": "2026-12-17T01:51:09.142330+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -1386,7 +1426,7 @@
     },
     "9e55b162-91ed-4997-bed5-9a2cbd4b9ed3": {
       "first_seen": "2026-12-17T01:17:58.987004+00:00",
-      "last_seen": "2026-12-17T01:17:58.987004+00:00",
+      "last_seen": "2026-12-17T01:51:09.142330+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -1490,7 +1530,7 @@
     },
     "b231fe50-487a-4207-8711-e2c9ea94e516": {
       "first_seen": "2026-12-17T00:28:29.225869+00:00",
-      "last_seen": "2026-12-17T01:17:58.987004+00:00",
+      "last_seen": "2026-12-17T01:51:09.142330+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -1503,7 +1543,7 @@
     },
     "b26b4718-48de-4422-898f-94875f51b08f": {
       "first_seen": "2026-12-16T21:17:43.624262+00:00",
-      "last_seen": "2026-12-17T01:17:58.987004+00:00",
+      "last_seen": "2026-12-17T01:51:09.142330+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -1516,7 +1556,7 @@
     },
     "b367ea74-65d5-4a84-b8d7-8e6d2c6746e3": {
       "first_seen": "2026-12-17T00:28:29.225869+00:00",
-      "last_seen": "2026-12-17T01:17:58.987004+00:00",
+      "last_seen": "2026-12-17T01:51:09.142330+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -1581,7 +1621,7 @@
     },
     "b981c5a3-0d6f-4e31-b533-acca293a6242": {
       "first_seen": "2026-12-17T00:28:29.225869+00:00",
-      "last_seen": "2026-12-17T01:17:58.987004+00:00",
+      "last_seen": "2026-12-17T01:51:09.142330+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,
@@ -1616,6 +1656,19 @@
         "title": "2020 Pokemon Sword & Shield Rebel Clash Boltund V #067 PSA 10 GEM MINT",
         "url": "https://www.fanaticscollect.com/buy-now/c1e1f4cd-4233-45bd-bbfb-d6653a3db2ef",
         "year": 2020
+      }
+    },
+    "c4b50703-8670-4dc2-b384-4d789fd101dc": {
+      "first_seen": "2026-12-17T01:51:09.142330+00:00",
+      "last_seen": "2026-12-17T01:51:09.142330+00:00",
+      "listing": {
+        "grade": "10",
+        "great_price": true,
+        "id": "c4b50703-8670-4dc2-b384-4d789fd101dc",
+        "price": "36",
+        "title": "2025 Pokemon Mega Evolution Phantasmal Flames Full Art Mega Heracross Ex #108 PSA 10 GEM MINT",
+        "url": "https://www.fanaticscollect.com/buy-now/c4b50703-8670-4dc2-b384-4d789fd101dc",
+        "year": 2025
       }
     },
     "c6ea0c59-7295-4e9b-bf5e-598c6cd086ed": {
@@ -1802,7 +1855,7 @@
     },
     "eba3ed99-dfdb-496b-bf3e-98234e84886b": {
       "first_seen": "2026-12-17T01:17:58.987004+00:00",
-      "last_seen": "2026-12-17T01:17:58.987004+00:00",
+      "last_seen": "2026-12-17T01:51:09.142330+00:00",
       "listing": {
         "grade": "10",
         "great_price": true,

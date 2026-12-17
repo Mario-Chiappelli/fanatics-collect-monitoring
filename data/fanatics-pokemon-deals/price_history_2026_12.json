@@ -1622,5 +1622,47 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-17T01:17:58.987004+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "286d5296-7b5e-4c28-a4a0-06bbf6af6283",
+      "price": "55",
+      "title": "2026 Pokemon Mega Evolution Promo Tin Mega Charizard X Ex #29 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/286d5296-7b5e-4c28-a4a0-06bbf6af6283",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T01:51:09.142330+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "c4b50703-8670-4dc2-b384-4d789fd101dc",
+      "price": "36",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames Full Art Mega Heracross Ex #108 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/c4b50703-8670-4dc2-b384-4d789fd101dc",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T01:51:09.142330+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "88730cb8-8e3f-416a-a480-6f0f63b0a369",
+      "price": "55",
+      "title": "2026 Pokemon Mega Evolution Perfect Order IR Raticate #99 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/88730cb8-8e3f-416a-a480-6f0f63b0a369",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-17T01:51:09.142330+00:00"
   }
 ]
