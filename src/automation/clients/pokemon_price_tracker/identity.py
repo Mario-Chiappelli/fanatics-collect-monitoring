@@ -18,6 +18,12 @@ VARIANTS = {
 VARIANT = "|".join(
     sorted(set(VARIANTS) | set(VARIANTS.values()), key=len, reverse=True)
 )
+# Packaging describes how a promo was distributed, not its numbered set.
+MEGA_PROMO = "mega evolution promo"
+PROMO_PREFIX = re.compile(
+    r"^mega (?:evolution )?promo(?:s)?"
+    r"(?: first partner illustration (?:s\d+|series \d+)| box)?(?= |$)"
+)
 NUMBER = r"[a-z]{0,4}\d+[a-z]?(?:/[a-z]{0,4}\d+)?"
 TITLE = re.compile(
     rf"(?P<before>.+?)\s+#(?P<number>{NUMBER})(?:\s+(?P<after>.+?))?"
@@ -47,6 +53,8 @@ def set_name(value: str) -> str:
             flags=re.IGNORECASE,
         )
     )
+    if PROMO_PREFIX.fullmatch(text):
+        return MEGA_PROMO
     return re.sub(r"^(?:mega evolution|scarlet and violet|sword and shield) ", "", text)
 
 
@@ -62,6 +70,9 @@ def parse_title(title: str) -> CardIdentity | None:
         r"\b(japanese|jpn|korean|chinese|german|french|spanish|italian)\b", before
     ):
         return None
+    promo = PROMO_PREFIX.match(before)
+    if promo:
+        before = MEGA_PROMO + before[promo.end():]
     if match["after"]:
         parts = re.fullmatch(rf"(.+?) ({VARIANT})", normalize(match["after"]))
         expansion = before
@@ -70,6 +81,9 @@ def parse_title(title: str) -> CardIdentity | None:
         parts = re.fullmatch(rf"(.+?) ({VARIANT}) (.+)", before)
         if parts:
             expansion, variant, name = parts.groups()
+        elif promo:
+            expansion, variant = MEGA_PROMO, "unspecified"
+            name = before.removeprefix(MEGA_PROMO).strip()
         else:
             # No rarity delimiter. Verify the combined text against the
             # provider's set and name instead of guessing where to split.
@@ -127,11 +141,14 @@ def matches(card: CardIdentity, row: dict) -> bool:
         return printing in {"holofoil", "normal"}
     if card.variant in {"reverse holofoil", "holofoil"}:
         return printing == card.variant
-    return VARIANTS.get(rarity, rarity) == card.variant and printing in {
-        "",
-        "holofoil",
-        "normal",
-    }
+    if printing not in {"", "holofoil", "normal"}:
+        return False
+    # Fanatics describes the artwork. The catalog classifies the rarity.
+    if card.variant == "full art":
+        if card.set_name == MEGA_PROMO:
+            return rarity in {"promo", "full art"}
+        return rarity in {"ultra rare", "full art"}
+    return VARIANTS.get(rarity, rarity) == card.variant
 
 
 def resolve(card: CardIdentity, rows: list[dict], expected: str | None) -> dict | None:

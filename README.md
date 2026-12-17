@@ -191,7 +191,13 @@ covers shared storage and feature previews.
 
 Text searches use the set, name and collector number, for example
 `Phantasmal Flames Mega Diancie Ex #41`. The monitor checks any supplied
-rarity locally. Without a rarity label it requires a verified set and name,
+rarity locally. Mega Promo First Partner Illustration series and Mega
+Evolution Promo Box titles use the Mega Evolution Promo set. For Full Art
+listings, the resolver also accepts the catalog rarity Ultra Rare for
+expansions or Promo for that promo set. A conflicting set still blocks a
+match, even if the name and number agree.
+
+Without a rarity label it requires a verified set and name,
 matching collector number and one normal or holofoil printing. Ungraded
 market prices never substitute for missing PSA 10 sales.
 

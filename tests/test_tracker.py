@@ -207,6 +207,51 @@ class TrackerTests(unittest.TestCase):
     def lookup(self):
         return self.provider().lookup(TITLE, self.now)
 
+    def test_packaging_and_full_art_searches(self):
+        cases = [
+            (
+                "2026 Pokemon Mega Promo First Partner Illustration S1 Full Art Popplio #45",
+                "Mega Evolution Promo Popplio #45",
+                "ME: Mega Evolution Promo", "Popplio", "045", "Promo", "684469",
+            ),
+            (
+                "2025 Pokemon Mega Evolution Phantasmal Flames Full Art Dawn #118",
+                "Phantasmal Flames Dawn #118",
+                "ME02: Phantasmal Flames", "Dawn", "118/094", "Ultra Rare", "662149",
+            ),
+            (
+                "2026 Pokemon Mega Evolution Promo Box Mega Emboar Ex #35",
+                "Mega Evolution Promo Mega Emboar Ex #35",
+                "ME: Mega Evolution Promo", "Mega Emboar ex", "035", "Promo", "692119",
+            ),
+        ]
+        for title, query, expansion, name, number, rarity, product in cases:
+            with self.subTest(title=title):
+                row = card(setName=expansion, name=f"{name} - {number}",
+                           cardNumber=number, rarity=rarity, tcgPlayerId=product)
+                self.handler.reset_mock()
+                self.handler.return_value = response([row])
+                result = self.provider().lookup(title + " PSA 10 GEM MINT", NOW)
+                self.handler.assert_called_once()
+                self.assertEqual(self.handler.call_args.args[0].url.params["search"], query)
+                self.assertEqual(result.data.tcgplayer_id, product)
+                self.assertEqual(result.data.card.name, name.lower())
+                self.assertEqual(result.data.median, Decimal("41.2345"))
+
+    def test_full_art_conflicting_set_or_rarity(self):
+        title = "2025 Pokemon Scarlet & Violet Perfect Order Full Art Empoleon EX #114 PSA 10 GEM MINT"
+        identity = parse_title(title)
+        self.assertEqual(identity.set_name, "perfect order")
+        self.assertEqual(identity.name, "empoleon ex")
+        self.assertEqual(identity.number, "114")
+        row = card(name="Empoleon ex - 114/094", cardNumber="114/094",
+                   setName="ME02: Phantasmal Flames", rarity="Ultra Rare")
+        self.assertIsNone(resolve(identity, [row], None))
+        corrected = parse_title(title.replace("Scarlet & Violet Perfect Order", "Phantasmal Flames"))
+        self.assertIsNotNone(resolve(corrected, [row], None))
+        for rarity in ("Special Illustration Rare", "Promo", "Double Rare"):
+            self.assertIsNone(resolve(corrected, [dict(row, rarity=rarity)], None))
+
     def test_diancie_without_rarity(self):
         title = "2025 Pokemon Mega Evolution Phantasmal Flames Mega Diancie Ex #41 PSA 10 GEM MINT"
         row = {
