@@ -1,7 +1,9 @@
 """Business logic: qualify, observe, deduplicate and notify."""
 
+import time
 from collections.abc import Callable
-from datetime import datetime, timezone
+from dataclasses import replace
+from datetime import UTC, datetime
 from typing import Protocol
 
 from pydantic import TypeAdapter
@@ -9,6 +11,7 @@ from pydantic import TypeAdapter
 from automation.clients.crawlora.fanatics.client import SearchBatch
 from automation.clients.crawlora.fanatics.queries import SearchQuery
 from automation.core.context import JobContext
+from automation.market import MarketProvider, MarketResult
 from automation.notifications.base import Notifier
 
 from .config import DealMonitorConfig
@@ -25,7 +28,7 @@ class SearchClient(Protocol):
 
 
 def utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class DealMonitorJob:
@@ -35,11 +38,13 @@ class DealMonitorJob:
         client: SearchClient,
         notifier: Notifier | None,
         clock: Callable[[], datetime] = utc_now,
+        *, market: MarketProvider | None = None,
     ):
         self.config = config
         self.client = client
         self.notifier = notifier
         self.clock = clock
+        self.market = market
 
     def execute(self, context: JobContext) -> None:
         state = DealState.model_validate(context.storage.read("state", default={}))
@@ -64,16 +69,16 @@ class DealMonitorJob:
         require_vault = self.config.search.require_vault
         enrich_alerts = self.config.enrichment.enabled and self.config.notifications.enabled
         lookups = list(candidates) if enrich_alerts or require_vault else []
+        actionable = {item.id for item in lookups}
         if require_vault:
-            # Spend the limited fresh lookups on potential alerts first.
-            priority = {item.id for item in candidates}
-            lookups.extend(item for item in qualified if item.id not in priority)
+            # Keep tracking previously alerted items only while evidence is fresh.
+            lookups = qualified
         analyses = {}
         if lookups:
             fetch = getattr(self.client, "get_listing", None)
             if not callable(fetch):
                 raise TypeError("Vault verification and enrichment require a detail client")
-            analyses = load_analyses(lookups, fetch, context, self.config, now)
+            analyses = load_analyses(lookups, fetch, context, self.config, now, actionable)
 
         if require_vault:
             verified = {key for key, result in analyses.items() if result.vaulted}
@@ -88,6 +93,9 @@ class DealMonitorJob:
             alert = state.notification_history.get(item.id)
             previous_price = alert.last_notified_price if alert else None
             opportunities.append(Opportunity(item, previous_price, result))
+
+        if self.market and self.config.notifications.enabled and opportunities:
+            opportunities = self._market_findings(context, opportunities, batch, now)
 
         events: list[PriceEvent] = []
         for listing in qualified:
@@ -174,3 +182,28 @@ class DealMonitorJob:
             # Only mark alerts delivered after SMTP accepts the message.
             context.storage.write("state", state.model_dump(mode="json"))
             context.logger.info("Email accepted; notification history updated")
+
+    def _market_findings(
+        self, context: JobContext, opportunities: list[Opportunity], batch: SearchBatch, now: datetime
+    ) -> list[Opportunity]:
+        assert self.market is not None
+        started = time.monotonic()
+        originals = {item.id: item for item in batch.listings}
+        findings = []
+        enriched = 0
+        for opportunity in opportunities:
+            listing = originals[opportunity.listing.id]
+            result = MarketResult(provider=self.market.name)
+            if (listing.grade == 10 and (listing.grading_service or "").upper() == "PSA"
+                    and self.config.search.sub_category == "Pokémon (English)"):
+                try:
+                    result = self.market.lookup(opportunity.listing.title, now)
+                except Exception as exc:  # noqa: BLE001 - optional provider boundary
+                    context.logger.warning("market event=failure reason=%s", type(exc).__name__)
+            enriched += int(result.data is not None)
+            findings.append(replace(opportunity, market=result))
+        context.logger.info(
+            "market enriched=%d unavailable=%d seconds=%.3f",
+            enriched, len(opportunities) - enriched, time.monotonic() - started,
+        )
+        return findings

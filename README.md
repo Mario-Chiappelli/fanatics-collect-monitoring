@@ -79,7 +79,27 @@ vault metadata via cached or fresh FIXED details before recording a match,
 price event or alert. Missing, empty or unavailable metadata excludes a card.
 Existing historical records remain intact. Verification runs even if email
 or enrichment is disabled and shares the enrichment cache and lookup cap.
-With a 24-hour cache, vault evidence can be up to 24 hours old.
+The Pokémon job reuses vault evidence and sales data for seven days. It
+uses the current search price on every scan. Once evidence expires, previously
+alerted listings drop out of vault tracking until a qualifying price drop
+triggers verification. The default drop threshold is 5% from the last alert.
+
+### Daily Crawlora allowance
+
+Each UTC day, the monitor sets aside 10% of the monthly attempt limit,
+subtracts attempts used before today from the remaining 90%, then divides
+by the days left including today, rounding down. It protects 17 searches
+per day for the scheduled job. With a 1,800 limit and a fresh 30-day month,
+that leaves 37 detail attempts on day one. Quiet days increase the amount
+available across the remaining days. A busy scan can use the entire daily
+allowance. The limit tracks local attempts and cannot see provider usage
+outside this ledger.
+
+Only new listings and qualifying price drops can trigger fresh detail calls.
+The job checks untried listings in search order before retrying failures.
+Retries count individually. Once the allowance runs out, the digest still
+includes all verified deals from completed calls and cache hits. Deferred
+listings must still appear in a later search to qualify.
 
 ### Optional listing enrichment
 
@@ -91,8 +111,8 @@ alert filters. The legacy `enrichment.require_vault` applies only to alerts.
 ```yaml
 enrichment:
   enabled: true
-  cache_hours: 24
-  max_requests_per_run: 3
+  cache_hours: 168
+  max_requests_per_run: 100
   lookback_days: 90
   require_card_ladder: false
   require_vault: false
@@ -132,6 +152,67 @@ comparables in the rolling window, including its endpoints. Dates without
 a timezone are treated as UTC. These observations may be incomplete.
 The listing’s own sales are kept separate. Neither the estimate nor the
 observed sales guarantee a resale price or time to sell.
+
+### Optional Pokémon Price Tracker
+
+The Pokémon job includes a disabled `pokemon_price_tracker` block. This
+integration adds English PSA 10 market context to notification candidates
+after Fanatics eligibility, vault checks and alert deduplication. A missing
+match, cache error or provider outage leaves the Fanatics alert eligible.
+Prices never change the monitor's filters or trigger a purchase.
+
+**Check licensing first.** The [provider terms, section 6](https://www.pokemonpricetracker.com/terms)
+allow private caching and personal, noncommercial use. Commercial decision
+support requires Business or Enterprise. Keep reports and cached data private.
+See the [API documentation](https://www.pokemonpricetracker.com/docs),
+[full reference](https://www.pokemonpricetracker.com/llms-full.txt) and
+[API reference](https://www.pokemonpricetracker.com/api-reference).
+
+**Offline test** with `python -m unittest discover -s tests -p 'test_tracker.py' -v`.
+To preview locally, add `POKEMON_PRICE_TRACKER_API_KEY` and `CRAWLORA_API_KEY`
+to the ignored `.env`. Run from the checkout root. Make an ignored copy
+of the job with only the tracker enabled for testing.
+
+```sh
+mkdir -p .local-data
+cp configs/jobs/fanatics-pokemon-deals.yaml .local-data/preview.yaml
+# Edit .local-data/preview.yaml to set pokemon_price_tracker.enabled to true.
+python -m automation --config .local-data/preview.yaml --validate
+python -m automation --config .local-data/preview.yaml --dry-run \
+  --preview-report .local-data/preview.txt
+```
+
+Validation is offline. A dry run spends real credits, reads existing state,
+and updates credit accounting only. If no new or repriced listings qualify,
+there are no tracker requests. To test as a new monitor, supply an empty,
+ignored `--data-dir .local-data/test-data` (this also separates Crawlora usage).
+The production job config is unchanged. [GitHub setup](GITHUB_SETUP.md#private-market-data)
+covers shared storage and feature previews.
+
+Each lookup requests only `includeEbay=true` and an explicit limit of one.
+The first verified search supplies both the TCGplayer ID and the graded
+snapshot for two expected credits. Subsequent refreshes use the ID directly.
+Only a truncated text search can trigger a second request, and only when
+`search_result_limit` is increased to 2–5. That request costs another two
+credits per requested result. No title parsing endpoint, raw history,
+Cardmarket, population or individual sales are requested.
+
+Historical counts span the provider's tracked PSA 10 sales across eBay and
+Fanatics. The seven-day frequency estimate uses grade-specific daily volume
+times seven, rounded to a whole sale. The smart estimate may include shipping
+and Best Offer adjustments. Historical medians exclude shipping. The provider
+update timestamp and local retrieval timestamp are independent. The default
+24-hour TTL governs refresh and flags older provider updates as stale.
+A failed refresh may return a clearly marked stale snapshot. Unknown provider
+update times are shown explicitly.
+
+Local private files live in `.local-data/ppt/`. To invalidate a mapping,
+remove its entry from `identities.json` while jobs are idle. The next
+eligible lookup repeats text resolution. To correct one, change its string
+`id` and remove any corresponding stale snapshot before retesting. Avoid
+editing `credits.json`. Local processes share the budget only when using
+the same store. Configure the same private repository locally and in Actions
+when using one account across machines.
 
 ### Add a new search without Python changes
 

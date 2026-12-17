@@ -1,0 +1,23 @@
+{
+  "count": 83,
+  "averagePrice": 41.123456789,
+  "medianPrice": 42,
+  "minPrice": 19,
+  "maxPrice": 79,
+  "marketPrice7Day": 37,
+  "marketPriceMedian7Day": 38,
+  "dailyVolume7Day": 0.2857142857142857,
+  "marketTrend": "down",
+  "lastMarketUpdate": "2026-12-15T15:00:00Z",
+  "lastSaleDate": "2026-12-11T11:00:00Z",
+  "smartMarketPrice": {
+    "price": 39,
+    "confidence": "high",
+    "method": "14day_filtered_weighted",
+    "daysUsed": 14
+  },
+  "salesBySource": {
+    "ebay": 76,
+    "fanatics": 7
+  }
+}

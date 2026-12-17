@@ -13,6 +13,10 @@ on:
         type: boolean
         default: false
     secrets:
+      POKEMON_PRICE_TRACKER_API_KEY:
+        required: false
+      PPT_STATE_TOKEN:
+        required: false
       CRAWLORA_API_KEY:
         required: false
       EMAIL_ADDRESS:
@@ -61,6 +65,9 @@ jobs:
         env:
           JOB_CONFIG: ${{ inputs.config }}
           DRY_RUN: ${{ inputs.dry_run }}
+          POKEMON_PRICE_TRACKER_API_KEY: ${{ secrets.POKEMON_PRICE_TRACKER_API_KEY }}
+          PPT_STATE_REPOSITORY: ${{ vars.PPT_STATE_REPOSITORY }}
+          PPT_STATE_TOKEN: ${{ secrets.PPT_STATE_TOKEN }}
           CRAWLORA_API_KEY: ${{ secrets.CRAWLORA_API_KEY }}
           EMAIL_ADDRESS: ${{ secrets.EMAIL_ADDRESS }}
           EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
@@ -146,6 +153,9 @@ jobs:
         working-directory: preview
         env:
           JOB_CONFIG: ${{ inputs.config }}
+          POKEMON_PRICE_TRACKER_API_KEY: ${{ secrets.POKEMON_PRICE_TRACKER_API_KEY }}
+          PPT_STATE_REPOSITORY: ${{ vars.PPT_STATE_REPOSITORY }}
+          PPT_STATE_TOKEN: ${{ secrets.PPT_STATE_TOKEN }}
           CRAWLORA_API_KEY: ${{ secrets.CRAWLORA_API_KEY }}
           CRAWLORA_MONTHLY_ATTEMPT_LIMIT: ${{ vars.CRAWLORA_MONTHLY_ATTEMPT_LIMIT }}
           SEND_REPORT: ${{ inputs.email_preview }}
@@ -157,7 +167,12 @@ jobs:
           fi
           python -m automation "${args[@]}"
           if [[ "$SEND_REPORT" == "true" && -s "$report" ]]; then
-            jq -Rs '"report=" + (@json)' -r "$report" >> "$GITHUB_OUTPUT"
+            # Step environments and job outputs may be visible in public logs.
+            set -o pipefail
+            sealed=$(gpg --batch --pinentry-mode loopback --passphrase-fd 3 \
+              --symmetric --cipher-algo AES256 --output - "$report" \
+              3<<<"$CRAWLORA_API_KEY" | base64 -w0)
+            echo "report=$sealed" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Report attempts even after a failed request
@@ -186,19 +201,26 @@ jobs:
       - name: Send preview to configured recipient
         env:
           REPORT: ${{ needs.branch_preview.outputs.report }}
+          CRAWLORA_API_KEY: ${{ secrets.CRAWLORA_API_KEY }}
           EMAIL_ADDRESS: ${{ secrets.EMAIL_ADDRESS }}
           EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
           EMAIL_RECIPIENT: ${{ secrets.EMAIL_RECIPIENT }}
         run: |
+          set -o pipefail
+          umask 077
+          base64 -d <<<"$REPORT" | gpg --batch --pinentry-mode loopback \
+            --passphrase-fd 3 --decrypt 3<<<"$CRAWLORA_API_KEY" > "$RUNNER_TEMP/report.txt"
           PYTHONPATH=src python3 - <<'PYTHON'
-          import json, os
+          import os
+          from pathlib import Path
           from automation.notifications.email import EmailNotifier
           from automation.notifications.models import Notification
 
           sender = EmailNotifier(os.environ["EMAIL_ADDRESS"], os.environ["EMAIL_APP_PASSWORD"],
                                  os.environ["EMAIL_RECIPIENT"])
           branch = os.environ["GITHUB_REF_NAME"]
-          sender.send(Notification(f"[PREVIEW] Fanatics | {branch}", json.loads(os.environ["REPORT"])))
+          body = (Path(os.environ["RUNNER_TEMP"]) / "report.txt").read_text(encoding="utf-8")
+          sender.send(Notification(f"[PREVIEW] Fanatics | {branch}", body))
           PYTHON
 
   record_preview_usage:
@@ -230,7 +252,8 @@ jobs:
           saved = json.loads(ledger.read_text()) if ledger.exists() else {}
           usage = json.loads(os.environ["USAGE"])
           count = usage["attempts"]
-          month = datetime.now(timezone.utc).strftime("%Y-%m")
+          today = datetime.now(timezone.utc).date()
+          month = today.strftime("%Y-%m")
           if type(count) is not int or not 0 <= count <= int(os.environ["LIMIT"]):
               raise SystemExit("Invalid preview attempt count")
           if usage["month"] != month:
@@ -240,7 +263,15 @@ jobs:
           if saved.get("month") == month and count <= saved["attempts"]:
               raise SystemExit(0)
           ledger.parent.mkdir(parents=True, exist_ok=True)
-          ledger.write_text(json.dumps({"attempts": count, "month": month}, indent=2) + "\n")
+          # Only trust the validated total from the preview branch. Charge
+          # its entire delta against details to protect scheduled searches.
+          previous = saved["attempts"] if saved.get("month") == month else 0
+          if saved.get("day") != today.isoformat():
+              saved = {"month": month, "day": today.isoformat(),
+                       "opening_attempts": previous, "detail_attempts": 0}
+          saved["detail_attempts"] += count - previous
+          saved["attempts"] = count
+          ledger.write_text(json.dumps(saved, indent=2) + "\n")
           PY
           ledger=data/_shared/crawlora_usage.json
           git add -- "$ledger"

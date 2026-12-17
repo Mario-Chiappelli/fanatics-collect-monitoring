@@ -18,9 +18,16 @@ search:
 
 enrichment:
   enabled: true
-  cache_hours: 24
-  max_requests_per_run: 3
+  cache_hours: 168
+  max_requests_per_run: 100  # Cover the full search page
   lookback_days: 90
+
+pokemon_price_tracker:
+  enabled: false
+  daily_credit_budget: 90
+  market_data_cache_ttl_hours: 24
+  request_timeout_seconds: 15
+  search_result_limit: 1
 
 execution:
   max_pages: 1

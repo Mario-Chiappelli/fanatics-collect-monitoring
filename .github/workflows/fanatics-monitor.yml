@@ -30,6 +30,8 @@ jobs:
       email_preview: ${{ github.event_name == 'workflow_dispatch' && inputs.email_preview }}
       dry_run: ${{ github.event_name == 'workflow_dispatch' && (github.ref_name != github.event.repository.default_branch || inputs.dry_run) }}
     secrets:
+      POKEMON_PRICE_TRACKER_API_KEY: ${{ secrets.POKEMON_PRICE_TRACKER_API_KEY }}
+      PPT_STATE_TOKEN: ${{ secrets.PPT_STATE_TOKEN }}
       CRAWLORA_API_KEY: ${{ secrets.CRAWLORA_API_KEY }}
       EMAIL_ADDRESS: ${{ secrets.EMAIL_ADDRESS }}
       EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}

@@ -23,7 +23,8 @@ def build_deal_monitor(config: JobConfig, services: Services, dry_run: bool) -> 
     notifier = (
         services.email() if config.notifications.enabled and not dry_run else None
     )
-    return DealMonitorJob(config, services.fanatics(), notifier)
+    market = services.tracker(config.pokemon_price_tracker, dry_run)
+    return DealMonitorJob(config, services.fanatics(), notifier, market=market)
 
 
 JOB_REGISTRY: dict[str, JobDefinition] = {

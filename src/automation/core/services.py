@@ -1,14 +1,26 @@
 """Composition root for shared dependencies; credentials are resolved lazily."""
 
+import logging
 import os
 from contextlib import ExitStack
 from pathlib import Path
 
+import httpx
+
 from automation.clients.crawlora.budget import AttemptBudget
 from automation.clients.crawlora.client import CrawloraClient
 from automation.clients.crawlora.fanatics.client import FanaticsClient
+from automation.clients.pokemon_price_tracker.budget import DailyBudget
+from automation.clients.pokemon_price_tracker.client import TrackerClient
+from automation.clients.pokemon_price_tracker.config import TrackerConfig
+from automation.clients.pokemon_price_tracker.provider import (
+    TrackerProvider,
+    UnavailableTracker,
+)
+from automation.market import MarketProvider
 from automation.notifications.email import EmailNotifier
 from automation.storage.json_store import JsonStateStore
+from automation.storage.private import LocalPrivateStore, PrivateRepoStore
 
 
 class Services:
@@ -22,12 +34,57 @@ class Services:
             limit = int(os.environ.get("CRAWLORA_MONTHLY_ATTEMPT_LIMIT") or "1800")
             budget = AttemptBudget(JsonStateStore(self.data_root / "_shared"), limit)
             self._crawlora = self.stack.enter_context(
-                CrawloraClient(os.environ["CRAWLORA_API_KEY"], budget.reserve)
+                CrawloraClient(
+                    os.environ["CRAWLORA_API_KEY"], budget.reserve,
+                    reserve_detail=budget.reserve_detail,
+                )
             )
         return self._crawlora
 
     def fanatics(self) -> FanaticsClient:
         return FanaticsClient(self.crawlora())
+
+    def tracker(self, config: TrackerConfig, dry_run: bool) -> MarketProvider | None:
+        if not config.enabled:
+            return None
+        key = os.getenv("POKEMON_PRICE_TRACKER_API_KEY", "").strip()
+        repo = os.getenv("PPT_STATE_REPOSITORY", "")
+        token = os.getenv("PPT_STATE_TOKEN", "")
+        if (
+            not key
+            or (repo and not token)
+            or (os.getenv("GITHUB_ACTIONS") and not repo)
+        ):
+            logging.getLogger(__name__).warning(
+                "ppt event=unavailable reason=missing_settings"
+            )
+            return UnavailableTracker()
+        try:
+
+            def session(**kwargs) -> httpx.Client:
+                return self.stack.enter_context(
+                    httpx.Client(
+                        timeout=config.request_timeout_seconds,
+                        trust_env=False,
+                        **kwargs,
+                    )
+                )
+
+            store: LocalPrivateStore | PrivateRepoStore
+            if repo:
+                private = session(headers={"Authorization": f"Bearer {token}"})
+                store = PrivateRepoStore(private, repo)
+            else:
+                store = LocalPrivateStore(Path(".local-data/ppt"))
+            client = TrackerClient(
+                session(), key, DailyBudget(store, config.daily_credit_budget)
+            )
+            return TrackerProvider(client, store, config, dry_run)
+        except (ValueError, OSError):
+            logging.getLogger(__name__).warning(
+                "ppt event=unavailable reason=configuration"
+            )
+            return UnavailableTracker()
 
     def email(self) -> EmailNotifier:
         return EmailNotifier(

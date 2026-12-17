@@ -48,14 +48,15 @@ excluded; malformed DTOs/envelopes fail the run rather than fabricating data.
 4. FanaticsClient retrieves at most max_pages and deduplicates IDs across pages.
 5. Job applies independent structured filters and a safe public URL policy.
 6. Job compares each current price against last notified price, not last seen.
-   The injected client prioritizes alert candidates for FIXED lookups.
+   Only alert candidates can trigger fresh FIXED lookups.
    With search.require_vault, all matches require vault evidence before
    observation. The job shares these lookups with alert enrichment.
    Filters under enrichment affect alerts only.
    Fresh detail availability and price must agree with search when supplied.
    Individual failures defer that candidate. Rate limits and provider outages
-   switch remaining candidates to cache-only processing. Shared budget
-   exhaustion stops the run. Completed cache entries survive either failure.
+   switch remaining candidates to cache-only processing. The daily detail
+   limit does the same, including during retries. Searches stop at the hard
+   monthly limit. Completed cache entries survive these failures.
 7. Price/sighting history and sampled active list are saved before email.
 8. After SMTP accepts the digest, alert records are updated atomically.
 9. Workflow commits only data/ even when execution fails; one rebase retry
@@ -64,6 +65,38 @@ excluded; malformed DTOs/envelopes fail the run rather than fabricating data.
 Preview scans skip production delivery and job-state writes. Manual Actions
 previews can export a text report for a separate read-only job using the
 default branch mail transport. Preview reports never advance alert history. Validation-only runs are offline and need neither API nor mail credentials.
+
+## Optional external graded market data
+
+The registry injects a `MarketProvider` through Services. Only notification
+candidates reach this stage, after Fanatics checks. The transient Opportunity
+holds a MarketResult. PublicListing, price history and Fanatics detail caches
+never contain third-party prices. The private provider normalizes only
+`ebay.salesByGrade.psa10` and grade-specific outlier flags. Both email paths
+use the same formatter. GnuPG encrypts the preview job output with the
+existing Crawlora secret before crossing runners, keeping the report out of
+public step environment logs. The mail runner reads the secret to decrypt it.
+
+The resolver supports English PSA 10 titles with a recognized variant
+before the name or after a number-first title. It normalizes punctuation,
+set prefixes, numbering and rarity aliases. The English request scope is
+used when a card omits language. Conflicting metadata, multiple printings,
+unresolved pagination and nonunique matches are rejected. Unknown formats
+remain unenriched. IDs are learned from verified responses. A contradictory
+ID refresh invalidates its mapping. Failed matches are memoized only for
+the current job.
+
+The private JSON store uses local file locks or the GitHub Contents API's
+conditional blob SHA. A reservation must commit before each outbound
+request, including the one permitted retry for connection failures.
+Transactions never hold a lock during tracker network I/O. Reconciliation
+uses the higher reported charge if metadata and headers disagree. Daily
+exhaustion and retry delays persist across executions. A lost response or
+a failed reconciliation leaves the reservation in place. Remote conflicts
+fail closed. GitHub Actions concurrency still serializes workflow writers.
+Private repository history contains market snapshots and should stay private.
+The Contents API backend targets modest volumes. Shard the identity index
+before it approaches the API's inline file size limit.
 
 ## Why these choices?
 
@@ -82,7 +115,8 @@ default branch mail transport. Preview reports never advance alert history. Vali
 
 ## Files generated over time
 
-- data/_shared/crawlora_usage.json: current UTC month and reserved attempts.
+- data/_shared/crawlora_usage.json: UTC month, total attempts, UTC day,
+  opening total and daily detail attempts.
 - data/{job-id}/listing_details.json (optional) stores public detail fields
   and fetch timestamps by listing ID. Enrichment prunes expired and future
   entries and recomputes metrics using current search prices and the job clock.

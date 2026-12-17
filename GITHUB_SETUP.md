@@ -160,6 +160,48 @@ If CI fails, open the failed step and resolve it before continuing. If the
 failure is an unavailable pinned package, see Troubleshooting. Do not
 automatically replace pins with unbounded versions.
 
+## Private market data
+
+Pokémon Price Tracker is optional and disabled in the shipped Pokémon job.
+Leave these settings unset when using only Fanatics. Read the
+[usage and licensing notes](README.md#optional-pokémon-price-tracker) first.
+
+1. Create a dedicated **private** GitHub repository initialized with a README.
+   Keep it private. Its default branch must allow direct writes to `ppt/`.
+2. Create a fine-grained token restricted to that repository with
+   **Contents → Read and write**. The monitor repository token cannot write
+   a different repository. Limit access to trusted workflow authors.
+3. In the monitor repository under **Settings → Secrets and variables →
+   Actions**, add secrets `POKEMON_PRICE_TRACKER_API_KEY` and `PPT_STATE_TOKEN`.
+   Set the repository **variable** `PPT_STATE_REPOSITORY` to `owner/repo`.
+   Missing credentials or inaccessible private storage disable enrichment
+   without preventing Fanatics alerts. The application never falls back to
+   the public checkout for tracker storage.
+4. On a trusted feature branch set `pokemon_price_tracker.enabled: true` in
+   the Pokémon YAML. Push the workflows and code with the branch. Select it
+   in **Actions → Fanatics Pokemon Monitor → Run workflow**, leaving both
+   preview options checked. The workflow must already exist on the default
+   branch. Confirm the run logs show credit and match events, and inspect
+   the private preview email. No production enablement is needed.
+5. A branch preview reads snapshots and updates the shared daily credit
+   ledger. It does not update identity mappings, market snapshots or listing
+   history. Branch code receives the API keys and private storage token, so
+   only run reviewed revisions. The storage token has write capability even
+   though the preview code restricts writes to the ledger. A separate runner
+   decrypts the preview report and sends it using the default branch email
+   transport. Never upload the decrypted report as a public artifact.
+6. With the integration enabled, scheduled runs persist verified identities
+   and normalized snapshots in the private repo. The first successful
+   production lookup populates the cache. Restore the disabled setting
+   before merging if you want testing only.
+
+The daily budget defaults to 90 credits at midnight UTC. Account-level
+remaining headers can reduce available capacity. Unreported charges and
+timeouts retain the full reservation. Each connection retry reserves again.
+Conflicts, unavailable storage or a denied reservation skip paid calls.
+Use a single shared store for concurrent jobs. Separate stores, other clients,
+or unexpectedly higher provider charges can affect account usage.
+
 ## 8. Manually preview the monitor
 
 1. Open **Actions → Fanatics Pokemon Monitor**.
@@ -181,7 +223,7 @@ INFO [fanatics-pokemon-deals] Preview only: no job state changes
 ```
 
 Numbers above are illustrative. Preview performs a real Crawlora search and up to
-three uncached detail lookups. Each request reserves an attempt and may
+100 uncached detail lookups subject to the daily allowance. Each request reserves an attempt and may
 consume a credit. The shared budget file
 `data/_shared/crawlora_usage.json` should be committed by the persistence step.
 A manual preview runs the selected commit with read-only repository access,
@@ -275,8 +317,12 @@ https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-t
 | Every 15 minutes | 2,880 | 2,976 |
 
 With 1,800 local attempts per UTC calendar month, the default schedule leaves
-about 1,290 spare attempts in 30 days or 1,273 in 31 days for enrichment, previews, retries,
-and additional jobs. The documented Free plan offers 2,000 credits/month.
+1,110 attempts in 30 days or 1,093 in 31 days for details after protecting
+10% for unexpected usage. Detail retries count toward the daily share.
+Searches can use the reserve up to the hard monthly limit. Branch previews
+conservatively charge their full attempt increase against daily details.
+If you change the schedule, update DAILY_SEARCHES in
+src/automation/clients/crawlora/budget.py to match the daily search volume. The documented Free plan offers 2,000 credits/month.
 Crawlora charges successful requests; the application conservatively reserves
 an attempt for **every actual outgoing call**, including retries.
 

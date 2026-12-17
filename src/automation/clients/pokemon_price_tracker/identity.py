@@ -1,0 +1,125 @@
+"""Accept only unambiguous English titles with explicit variant evidence."""
+
+import re
+import unicodedata
+
+from automation.market import CardIdentity
+
+VARIANTS = {
+    "ir": "illustration rare",
+    "sir": "special illustration rare",
+    "sar": "special art rare",
+    "full art": "full art",
+    "double rare": "double rare",
+    "ultra rare": "ultra rare",
+    "reverse holo": "reverse holofoil",
+    "holo": "holofoil",
+}
+VARIANT = "|".join(
+    sorted(set(VARIANTS) | set(VARIANTS.values()), key=len, reverse=True)
+)
+NUMBER = r"[a-z]{0,4}\d+[a-z]?(?:/[a-z]{0,4}\d+)?"
+TITLE = re.compile(
+    rf"(?P<before>.+?)\s+#(?P<number>{NUMBER})(?:\s+(?P<after>.+?))?"
+    r"\s+psa\s+10(?:\.0)?(?:\s+gem(?:\s+mint|\s+mt)?)?",
+    re.IGNORECASE,
+)
+
+
+def normalize(value: str) -> str:
+    text = unicodedata.normalize("NFKD", value.casefold()).replace("&", " and ")
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return " ".join(
+        re.sub(r"[^\w♀♂]+", " ", text.replace("’", "").replace("'", "")).split()
+    )
+
+
+def number(value: str) -> str:
+    return re.sub(r"(?<!\d)0+(?=\d)", "", value.strip().lower().lstrip("#"))
+
+
+def set_name(value: str) -> str:
+    text = normalize(
+        re.sub(
+            r"^(?:me|sv|swsh|sm|xy)(?:\d+[a-z]*)?\s*:\s*",
+            "",
+            value,
+            flags=re.IGNORECASE,
+        )
+    )
+    return re.sub(r"^(?:mega evolution|scarlet and violet|sword and shield) ", "", text)
+
+
+def parse_title(title: str) -> CardIdentity | None:
+    match = TITLE.fullmatch(title.strip())
+    if not match:
+        return None
+    before = normalize(match["before"])
+    if not re.match(r"^(?:\d{4} )?pokemon ", before):
+        return None
+    before = re.sub(r"^(?:\d{4} )?pokemon (?:english )?", "", before)
+    if re.search(
+        r"\b(japanese|jpn|korean|chinese|german|french|spanish|italian)\b", before
+    ):
+        return None
+    if match["after"]:
+        parts = re.fullmatch(rf"(.+?) ({VARIANT})", normalize(match["after"]))
+        if not parts:
+            return None
+        expansion, name, variant = before, *parts.groups()
+    else:
+        parts = re.fullmatch(rf"(.+?) ({VARIANT}) (.+)", before)
+        if not parts:
+            return None
+        expansion, variant, name = parts.groups()
+    return CardIdentity(
+        name=name,
+        set_name=set_name(expansion),
+        number=number(match["number"]),
+        language="english",
+        variant=VARIANTS.get(variant, variant),
+    )
+
+
+def matches(card: CardIdentity, row: dict) -> bool:
+    if normalize(row.get("language") or "english") not in {"english", "en"}:
+        return False
+    if set_name(row.get("setName") or "") != card.set_name:
+        return False
+    name = row.get("name") or ""
+    suffix = re.search(rf"\s+-\s+#?({NUMBER})$", name, re.IGNORECASE)
+    numbers = [number(str(row.get("cardNumber") or "")), card.number]
+    if suffix:
+        numbers.append(number(suffix[1]))
+        name = name[: suffix.start()]
+    if normalize(name) != card.name or len({n.split("/")[0] for n in numbers}) != 1:
+        return False
+    if len({n for n in numbers if "/" in n}) > 1:
+        return False
+    rarity = normalize(row.get("rarity") or "")
+    printing = normalize(
+        row.get("printing") or (row.get("prices") or {}).get("primaryPrinting") or ""
+    )
+    available = {normalize(v) for v in row.get("printingsAvailable") or []}
+    available.update(normalize(v) for v in row.get("variants") or {})
+    if len(available) > 1 or (printing and available and printing not in available):
+        return False  # Graded aggregates are per product, not per printing.
+    printing = printing or next(iter(available), "")
+    if card.variant in {"reverse holofoil", "holofoil"}:
+        return printing == card.variant
+    return VARIANTS.get(rarity, rarity) == card.variant and printing in {
+        "",
+        "holofoil",
+        "normal",
+    }
+
+
+def resolve(card: CardIdentity, rows: list[dict], expected: str | None) -> dict | None:
+    candidates = [row for row in rows if matches(card, row)]
+    if len(candidates) != 1:
+        return None
+    row = candidates[0]
+    product = str(row.get("tcgPlayerId"))
+    if not re.fullmatch(r"[1-9]\d*", product) or (expected and product != expected):
+        return None
+    return row
