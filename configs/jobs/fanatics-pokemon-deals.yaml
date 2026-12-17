@@ -23,7 +23,7 @@ enrichment:
   lookback_days: 90
 
 pokemon_price_tracker:
-  enabled: false
+  enabled: true
   daily_credit_budget: 90
   market_data_cache_ttl_hours: 24
   request_timeout_seconds: 15
