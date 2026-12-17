@@ -174,7 +174,8 @@ class ParsingTests(unittest.TestCase):
             )
 
     def test_configuration(self):
-        self.assertFalse(config().pokemon_price_tracker.enabled)
+        self.assertFalse(TrackerConfig().enabled)
+        self.assertTrue(TrackerConfig(enabled=True).enabled)
         for invalid in (
             {"daily_credit_budget": -1},
             {"market_data_cache_ttl_hours": 0},
