@@ -281,6 +281,9 @@ def render(scan: Scan, cfg: AuctionConfig, preview: bool = False) -> Notificatio
     body = [title, summary, subtitle, notice]
     html = f'<tr><td class="sub" style="padding:12px 6px;color:{INK};font-size:13px">{escape(events)} · {scan.examined} examined · {scan.details} checked · {status}</td></tr>'
     diagnostics = [*sorted(scan.partial)]
+    if scan.unchecked and not scan.details and diagnostics:
+        reason = escape(" · ".join(diagnostics))
+        html += f'<tr><td style="padding:10px;background:#fff3d6;color:#854500;font-size:13px"><b>No live lot checks</b><br>{reason}</td></tr>'
     empty_preview = preview and not scan.ranked and not scan.uncertain
     if empty_preview:
         stats = f"Returned {scan.discovered} · Evaluated {scan.evaluated}"

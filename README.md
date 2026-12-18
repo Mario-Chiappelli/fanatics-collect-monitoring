@@ -107,7 +107,7 @@ with no confirmed next bid, the lot is also held for review. Set `notify: false`
 | `search_terms` | [IR, SIR, ALT ART] | Any matching title term. Accepts spelled-out aliases and other literal keywords |
 | `auction_selection` | next_closing | Also accepts closing_soon (default 48 hours) or all_live |
 | `benchmark` | ladder | Card Ladder. Alternatives are smart_price, median_7d, median or fanatics (90-day comparable median) |
-| `max_crawlora_requests`, `max_details` | 125, 100 | All HTTP attempts including retries, and distinct fresh detail requests |
+| `max_crawlora_requests`, `max_details` | 0 manual / 125 local, 100 | Optional run cap including retries (0 disables it), and distinct fresh detail requests |
 | `max_new_lookups` | 5 | Uncached tracker resolutions. Zero permits cache hits only. Shared credit limits still apply per attempt |
 | `max_listings`, `max_results` | 2400, 100 | Search rows examined and maximum lots shown, ranked first |
 
@@ -147,6 +147,12 @@ and below-target lots only use cached tracker data. When the tracker is
 unavailable, the scanner still evaluates Card Ladder prices. An absent
 benchmark leaves the listing available for review. Quotes older than the
 five-minute threshold retain their reference data and lose the bid estimate.
+
+Manual GitHub auction runs, including previews, skip the local daily detail
+allowance. There is no weekly quota. Every attempt still counts toward
+`CRAWLORA_MONTHLY_ATTEMPT_LIMIT` (default 1,800) and can reduce capacity
+for scheduled scans. This ledger cannot read the account balance. Provider
+limits and the separate Pokémon Price Tracker budget still apply.
 
 Auction requests start at least 12.5 seconds apart, including retries.
 This targets the [five requests per minute tier](https://crawlora.net/pricing).

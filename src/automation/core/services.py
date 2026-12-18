@@ -28,23 +28,21 @@ class Services:
     def __init__(self, data_root: Path, stack: ExitStack):
         self.data_root = data_root
         self.stack = stack
-        self._crawlora: CrawloraClient | None = None
 
-    def crawlora(self) -> CrawloraClient:
-        if self._crawlora is None:
-            limit = int(os.environ.get("CRAWLORA_MONTHLY_ATTEMPT_LIMIT") or "1800")
-            budget = AttemptBudget(JsonStateStore(self.data_root / "_shared"), limit)
-            self._crawlora = self.stack.enter_context(
-                CrawloraClient(
-                    os.environ["CRAWLORA_API_KEY"], budget.reserve,
-                    reserve_detail=budget.reserve_detail,
-                    remaining_budget=lambda: budget.remaining,
-                )
+    def fanatics(self, *, manual_auction: bool = False) -> FanaticsClient:
+        limit = int(os.environ.get("CRAWLORA_MONTHLY_ATTEMPT_LIMIT") or "1800")
+        budget = AttemptBudget(
+            JsonStateStore(self.data_root / "_shared"), limit,
+            enforce_daily_limit=not manual_auction,
+        )
+        transport = self.stack.enter_context(
+            CrawloraClient(
+                os.environ["CRAWLORA_API_KEY"], budget.reserve,
+                reserve_detail=budget.reserve_detail,
+                remaining_budget=lambda: budget.remaining,
             )
-        return self._crawlora
-
-    def fanatics(self) -> FanaticsClient:
-        return FanaticsClient(self.crawlora())
+        )
+        return FanaticsClient(transport)
 
     def ladder(self, dry_run: bool) -> LadderCache:
         repo = os.getenv("PPT_STATE_REPOSITORY")

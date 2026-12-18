@@ -30,13 +30,19 @@ def utc_today() -> date:
 
 class AttemptBudget:
     def __init__(
-        self, store: JsonStateStore, limit: int, today: Callable[[], date] = utc_today
+        self,
+        store: JsonStateStore,
+        limit: int,
+        today: Callable[[], date] = utc_today,
+        *,
+        enforce_daily_limit: bool = True,
     ):
         if limit < 1:
             raise ValueError("Monthly attempt limit must be positive")
         self.store = store
         self.limit = limit
         self.today = today
+        self.enforce_daily_limit = enforce_daily_limit
         self.remaining: int | None = None
 
     def reserve(self) -> None:
@@ -72,7 +78,11 @@ class AttemptBudget:
             raise ValueError("Inconsistent Crawlora daily usage")
 
         self.remaining = max(0, self.limit - usage.attempts)
-        if detail:
+        if not self.remaining:
+            raise BudgetExceeded(
+                f"Monthly Crawlora attempt limit reached ({self.limit})"
+            )
+        if detail and self.enforce_daily_limit:
             days = monthrange(today.year, today.month)[1] - today.day + 1
             usable = self.limit * (100 - RESERVE_PERCENT) // 100
             daily = (usable - usage.opening_attempts) // days
@@ -82,16 +92,13 @@ class AttemptBudget:
             allowance = max(0, daily - max(DAILY_SEARCHES, searches))
             if usage.detail_attempts >= allowance:
                 raise DetailBudgetExceeded("Daily listing allowance exhausted")
-            usage.detail_attempts += 1
             LOG.info(
                 "Crawlora detail attempts today=%d allowance=%d",
-                usage.detail_attempts,
+                usage.detail_attempts + 1,
                 allowance,
             )
 
-        if usage.attempts >= self.limit:
-            raise BudgetExceeded(
-                f"Monthly Crawlora attempt limit reached ({self.limit})"
-            )
+        if detail:
+            usage.detail_attempts += 1
         usage.attempts += 1
         return usage
