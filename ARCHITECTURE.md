@@ -228,12 +228,19 @@ and inbox rendering of real auction results remain outstanding.
    before detail calls. No seller or Great Deal restriction applies.
 3. Require a current same-event detail and corroborate USD bid fields.
    Vault data is optional and supplies comparable sales when available.
+   The private ladder_english_psa10 document stores only hashed card keys,
+   amounts and observation times. Both jobs contribute original observations.
+   Prices expire after 24 hours and never replace active lot checks.
+   Collect details first, then allocate tracker refreshes by Card Ladder markup.
+   Search-only matches may display cached references without bid guidance.
    Apply the all-in cap to the current or opening price and any higher known
    next minimum before calling the tracker. Unverified or incomplete scans
    surface coverage warnings. See README for live verification limitations.
 4. Round estimated invoices and target proceeds up to cents. Round net resale
    proceeds and affordable all-in cost down. Subtract fixed acquisition costs
    before dividing by one plus premium and flooring hammer ceilings to cents.
+   The email shows the markup-based ceiling separately from the budget ceiling.
+   Eligibility still enforces both limits.
    A missing primary, stale primary or flagged smart-price outlier cannot
    enter the ranking. Compare references independently and flag a spread of
    20% or more relative to the lowest positive reference.

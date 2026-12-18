@@ -32,7 +32,11 @@ class Candidate:
     estimate: Estimate | None
     flags: tuple[str, ...]
     bid_source: str | None
-    effective_bid: Decimal | None
+
+    @property
+    def effective_bid(self) -> Decimal | None:
+        """Displayed hammer ceiling for the target markup, independent of capital."""
+        return self.ceilings[self.bid_source] if self.bid_source else None
 
     def sort_key(self) -> tuple:
         data = self.item.market.data if self.item.market else None
@@ -76,6 +80,8 @@ class Scan:
     uncertain: list[Candidate] = field(default_factory=list)
     partial: set[str] = field(default_factory=set)
 
+    ladder_prices: dict[str, Decimal] = field(default_factory=dict)
+    cached_ladder: set[str] = field(default_factory=set)
     unchecked: list[WeeklyLot] = field(default_factory=list)
     samples: list[tuple[str, Decimal | None, str]] = field(default_factory=list)
     reasons: dict[str, int] = field(default_factory=dict)
@@ -129,7 +135,9 @@ class Scan:
         }
         flags: list[str] = []
         unsupported: set[str] = set()
-        if not data and cfg.pokemon_price_tracker.enabled:
+        if item.listing.id in self.cached_ladder:
+            flags.append("Card Ladder · cached")
+        if not data and cfg.pokemon_price_tracker.enabled and cfg.benchmark != "ladder":
             self.partial.add("Tracker coverage incomplete")
         if data:
             if item.market and item.market.stale:
@@ -154,8 +162,7 @@ class Scan:
         source = next(
             (key for key in (cfg.benchmark, "ladder") if key in ceilings), None
         )
-        effective = min(capital_limit(cfg), ceilings[source]) if source else None
-        if effective is not None and bids.basis > effective:
+        if source and bids.basis > ceilings[source]:
             flags.append("Above effective max bid")
         trade = None
         if not status_confirmed:
@@ -172,7 +179,11 @@ class Scan:
         if bids.minimum is None and bids.current is not None:
             flags.append("Next bid unknown")
             if trade and bids.current >= trade.effective:
-                flags.append("At ceiling · no room for a higher bid")
+                flags.append(
+                    "At budget ceiling"
+                    if trade.capital < trade.valuation
+                    else "At markup ceiling"
+                )
                 uncertain = True
         candidate = Candidate(
             event,
@@ -184,7 +195,6 @@ class Scan:
             trade,
             tuple(flags),
             source,
-            effective,
         )
         (self.uncertain if uncertain else self.ranked).append(candidate)
 
@@ -209,7 +219,6 @@ class Scan:
                             row,
                             estimate=None,
                             bid_source=None,
-                            effective_bid=None,
                             flags=(*row.flags, "Stale bid · recheck lot"),
                         )
                     )

@@ -88,6 +88,7 @@ def fixture(case: str = "multiple") -> Notification:
         "success": (1,),
         "photo": (1,),
         "ladder": (1,),
+        "palkia": (1,),
         "missing": (2,),
         "zero": (),
         "rejected": (4,),
@@ -117,6 +118,8 @@ def fixture(case: str = "multiple") -> Notification:
                 image_url = "https://cdn-vault.fanaticscollect.com/preview/189.png"
         if case == "ladder":
             title = "2025 Pokemon Scarlet & Violet Journey Together IR Lillie's Ribombee #164 PSA 10"
+        if case == "palkia":
+            title = "2022 Pokemon Sword & Shield Astral Radiance Alt Art Origin Forme Palkia V #167 PSA 10"
         key = str(UUID(int=i))
         hammer = Decimal(40 if i == 4 else 20 + i)
         listing = sample.listing.model_copy(
@@ -144,7 +147,7 @@ def fixture(case: str = "multiple") -> Notification:
             market=market,
         )
         bids = Bids(hammer, Decimal(5), hammer + 1, hammer + 1, NOW)
-        if case == "ladder":
+        if case in {"ladder", "palkia"}:
             assert sample.analysis
             item = replace(
                 item,
@@ -152,14 +155,19 @@ def fixture(case: str = "multiple") -> Notification:
                 market=None,
                 analysis=replace(
                     sample.analysis,
-                    ladder=Decimal("91.35"),
-                    median_price=Decimal(66),
-                    sales=6,
+                    ladder=Decimal(240) if case == "palkia" else Decimal("91.35"),
+                    median_price=Decimal(264 if case == "palkia" else 66),
+                    sales=5 if case == "palkia" else 6,
                 ),
             )
             bids = Bids(Decimal(27), Decimal(5), None, Decimal(27), NOW)
         scan.evaluate(
-            event, ("IR",), item, bids, cfg, status_confirmed=case != "ladder"
+            event,
+            ("ALT ART" if case == "palkia" else "IR",),
+            item,
+            bids,
+            cfg,
+            status_confirmed=case not in {"ladder", "palkia"},
         )
     scan.finalize(NOW, cfg)
     return render(scan, cfg, True)
@@ -177,6 +185,7 @@ if __name__ == "__main__":
         "limited",
         "photo",
         "ladder",
+        "palkia",
     ):
         output = directory / (
             "auction.html" if name == "multiple" else f"auction-{name}.html"
@@ -191,6 +200,10 @@ if __name__ == "__main__":
         if name == "ladder" and (directory / "auction-art/164.png").is_file():
             html = html.replace(
                 "https://images.pokemontcg.io/sv9/164.png", "auction-art/164.png"
+            )
+        if name == "palkia" and (directory / "auction-art/167.png").is_file():
+            html = html.replace(
+                "https://images.pokemontcg.io/swsh10/167.png", "auction-art/167.png"
             )
         output.write_text(html, encoding="utf-8")
         output.with_suffix(".txt").write_text(report.body, encoding="utf-8")

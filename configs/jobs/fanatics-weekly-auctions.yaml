@@ -10,10 +10,10 @@ minimum_markup: "0.20"
 resale_fee_rate: "0.00"
 resale_costs: "0.00"
 verified_search_price: unverified
-benchmark: smart_price
+benchmark: ladder
 max_results: 100
-max_crawlora_requests: 35
-max_details: 10
+max_crawlora_requests: 125
+max_details: 100
 max_new_lookups: 5
 max_listings: 2400
 bid_freshness_seconds: 300

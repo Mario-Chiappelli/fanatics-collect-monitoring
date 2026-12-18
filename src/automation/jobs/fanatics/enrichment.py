@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 
 from pydantic import AwareDatetime, BaseModel, TypeAdapter, ValidationError
 
+from automation.clients.crawlora.fanatics.ladder import LadderCache
 from automation.clients.crawlora.fanatics.models import ListingDetail
 from automation.core.context import JobContext
 from automation.core.exceptions import (
@@ -44,6 +45,7 @@ def load_analyses(
     config: DealMonitorConfig,
     now: datetime,
     actionable: set[str],
+    ladder: LadderCache | None = None,
 ) -> dict[str, Analysis]:
     settings = config.enrichment
     ttl = timedelta(hours=settings.cache_hours)
@@ -100,7 +102,14 @@ def load_analyses(
                 cache[item.id] = CachedDetail(fetched_at=now, detail=detail)
             cost = acquisition_cost(item.price, config.notifications.acquisition_fee_rate)
             results[item.id] = analyze(detail, cost, now, settings.lookback_days)
+            if (ladder and not context.dry_run and item.grade == 10
+                and config.search.grading_service == "PSA"
+                and config.search.sub_category == "Pokémon (English)"):
+                # Reusing a seven-day detail must not renew a 24-hour quote.
+                ladder.record(item.title, results[item.id].ladder, cache[item.id].fetched_at)
     finally:
+        if ladder and not context.dry_run:
+            ladder.flush(now)
         # Keep successful lookups even if the shared attempt budget runs out.
         if not context.dry_run and cache != stored:
             context.storage.write("listing_details", CACHE.dump_python(cache, mode="json"))

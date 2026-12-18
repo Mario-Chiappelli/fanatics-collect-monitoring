@@ -21,6 +21,7 @@ from automation.clients.crawlora.fanatics.auctions import (
     WeeklyLot,
 )
 from automation.clients.crawlora.fanatics.client import FanaticsClient
+from automation.clients.crawlora.fanatics.ladder import LadderCache
 from automation.clients.pokemon_price_tracker.budget import DailyBudget
 from automation.clients.pokemon_price_tracker.client import TrackerClient
 from automation.clients.pokemon_price_tracker.identity import parse_title
@@ -400,13 +401,13 @@ class ScanTests(unittest.TestCase):
         self.pages[0][0] = lot(2, bid=126)
         self.details[2] = detail(2, bid=126)
         self.details[3]["next_minimum_bid"] = money(125)
-        scan = self.job().scan()
+        scan = self.job(benchmark="smart_price").scan()
         self.assertEqual((scan.examined, scan.details, scan.evaluated), (4, 3, 1))
         self.market.lookup.assert_called_once()
         self.assertEqual(scan.ranked[0].estimate.effective, 125)
         self.assertEqual(scan.ranked[0].estimate.cost, 150)
         self.market.reset_mock()
-        scan = self.job(additional_costs="0.01").scan()
+        scan = self.job(benchmark="smart_price", additional_costs="0.01").scan()
         self.market.lookup.assert_not_called()
         self.assertFalse(scan.ranked)
 
@@ -452,7 +453,7 @@ class ScanTests(unittest.TestCase):
             )
             for price, volume in [(200, 100), (300, 1), (300, 2)]
         ]
-        scan = self.job().scan()
+        scan = self.job(benchmark="smart_price").scan()
         self.assertEqual(
             [c.item.listing.id for c in scan.ranked], [lot(n)["id"] for n in (3, 2, 1)]
         )
@@ -499,7 +500,7 @@ class ScanTests(unittest.TestCase):
         handler.assert_called_once()
 
     def test_ranking_and_uncertainty(self):
-        scan = self.job().scan()
+        scan = self.job(benchmark="smart_price").scan()
         self.assertEqual(
             [row.item.listing.id for row in scan.ranked],
             [lot(n)["id"] for n in (1, 2, 3)],
@@ -507,11 +508,11 @@ class ScanTests(unittest.TestCase):
         self.market.lookup.return_value = MarketResult(
             provider="test", data=self.snapshot, stale=True
         )
-        scan = self.job().scan()
+        scan = self.job(benchmark="smart_price").scan()
         self.assertFalse(scan.ranked)
         self.assertEqual(len(scan.uncertain), 3)
         self.market.lookup.return_value = MarketResult(provider="test")
-        scan = self.job().scan()
+        scan = self.job(benchmark="smart_price").scan()
         self.assertTrue(scan.partial)
         self.assertIsNone(scan.uncertain[0].estimate)
         self.assertEqual(len(self.job(benchmark="ladder").scan().ranked), 3)
@@ -590,7 +591,7 @@ class ScanTests(unittest.TestCase):
                     provider="test",
                     data=self.snapshot.model_copy(update={"smart_price": D(resale)}),
                 )
-                scan = self.job().scan()
+                scan = self.job(benchmark="smart_price").scan()
                 self.assertEqual(bool(scan.uncertain), uncertain)
                 self.assertEqual(bool(scan.ranked), limit is not None and not uncertain)
                 if limit:
@@ -624,7 +625,7 @@ class ScanTests(unittest.TestCase):
 
     def test_expired_or_unreliable(self):
         self.pages = [[lot()]]
-        job = self.job()
+        job = self.job(benchmark="smart_price")
         job.clock = Mock(side_effect=[NOW, NOW, NOW + timedelta(seconds=301)])
         scan = job.scan()
         self.assertFalse(scan.ranked)
@@ -633,7 +634,9 @@ class ScanTests(unittest.TestCase):
             self.market.lookup.return_value = MarketResult(
                 provider="test", data=self.snapshot.model_copy(update=change)
             )
-            self.assertIsNone(self.job().scan().uncertain[0].estimate)
+            self.assertIsNone(
+                self.job(benchmark="smart_price").scan().uncertain[0].estimate
+            )
 
     def test_malformed_sibling_and_silent_zero(self):
         self.pages = [[{}, lot()]]
@@ -726,19 +729,19 @@ class ScanTests(unittest.TestCase):
             [lot(page * 100 + i) for i in range(1, 101)] for page in range(24)
         ]
         self.pages[-1][-1] = lot(2400, 30)
-        self.details = {i: detail(i) for i in range(1, 10)}
+        self.details = {i: detail(i) for i in range(1, 100)}
         self.details[2400] = detail(2400, 30)
         self.client.remaining_requests = CFG.max_crawlora_requests
         scan = self.job().scan()
         self.assertEqual(
-            (scan.examined, scan.matched_lots, scan.details), (2400, 2400, 10)
+            (scan.examined, scan.matched_lots, scan.details), (2400, 2400, 100)
         )
         self.assertEqual(
             [int(r.url.params["page"]) for r in self.calls[1:25]], list(range(1, 25))
         )
         self.assertTrue(self.calls[25].url.path.endswith(lot(2400)["id"]))
-        self.assertEqual(len(self.calls), 35)
-        self.assertEqual(len(scan.ranked), 10)
+        self.assertEqual(len(self.calls), 125)
+        self.assertEqual(len(scan.ranked), 100)
         self.assertIn("Detail limit", scan.partial)
         self.assertNotIn("Pagination limit", scan.partial)
 
@@ -808,7 +811,7 @@ class ScanTests(unittest.TestCase):
         context = JobContext(
             "test", JsonStateStore(self.root), logging.getLogger("test"), False
         )
-        self.job().execute(context)
+        self.job(benchmark="smart_price").execute(context)
         report = self.mail.send.call_args.args[0]
         self.assertIn("Matching lots", report.html)
         self.assertIn("Unknown", report.body)
@@ -817,7 +820,7 @@ class ScanTests(unittest.TestCase):
         self.details[1] = detail()
         self.pages = [[lot()]]
         self.market.lookup.return_value = MarketResult(provider="test")
-        self.job().execute(context)
+        self.job(benchmark="smart_price").execute(context)
         self.assertEqual(self.mail.send.call_count, 2)
         self.assertIn(
             "Primary price unavailable", self.mail.send.call_args.args[0].body
@@ -864,7 +867,7 @@ class ScanTests(unittest.TestCase):
         ]
         self.pages = [lots]
         self.details = {n: detail(n, status="STATUS_OTHER") for n in range(1, 11)}
-        scan = self.job().scan()
+        scan = self.job(max_details=10).scan()
         self.assertEqual(
             (scan.evaluated, scan.enriched, len(scan.uncertain), len(scan.unchecked)),
             (10, 10, 10, 34),
@@ -946,12 +949,14 @@ class ScanTests(unittest.TestCase):
             card_ladder={"estimated_value": money("91.35")},
         )
         self.market.lookup.return_value = MarketResult(provider="test")
-        scan = self.job().scan()
+        scan = self.job(benchmark="smart_price").scan()
         self.assertFalse(scan.ranked)
         self.assertEqual(scan.uncertain[0].effective_bid, D("63.43"))
         self.assertIsNone(scan.uncertain[0].estimate)
         for preview in (True, False):
-            report = render(scan, CFG, preview)
+            report = render(
+                scan, CFG.model_copy(update={"benchmark": "smart_price"}), preview
+            )
             self.assertIn("https://images.pokemontcg.io/sv9/164.png", report.html)
             self.assertIn("Catalog art", report.html)
             for part in (report.body, report.html):
@@ -961,7 +966,9 @@ class ScanTests(unittest.TestCase):
                 self.assertNotIn("Potential profit", part)
         self.assertEqual(len(self.calls), 3)
         self.details[1]["card_ladder"] = None
-        self.assertIsNone(self.job().scan().uncertain[0].effective_bid)
+        self.assertIsNone(
+            self.job(benchmark="smart_price").scan().uncertain[0].effective_bid
+        )
 
     def test_bid_source_precedence_and_cap(self):
         self.pages = [[lot()]]
@@ -970,15 +977,15 @@ class ScanTests(unittest.TestCase):
             provider="test",
             data=self.snapshot.model_copy(update={"smart_price": D(150)}),
         )
-        row = self.job().scan().ranked[0]
+        row = self.job(benchmark="smart_price").scan().ranked[0]
         self.assertEqual(
             (row.bid_source, row.effective_bid), ("smart_price", D("104.16"))
         )
         self.market.lookup.return_value = MarketResult(
             provider="test", data=self.snapshot, stale=True
         )
-        row = self.job(additional_costs=6).scan().uncertain[0]
-        self.assertEqual((row.bid_source, row.effective_bid), ("ladder", D(120)))
+        row = self.job(benchmark="smart_price", additional_costs=6).scan().uncertain[0]
+        self.assertEqual((row.bid_source, row.effective_bid), ("ladder", D("550.55")))
 
     def test_catalog_safety_and_photo_precedence(self):
         from automation.jobs.auction.art import catalog_art
@@ -992,3 +999,136 @@ class ScanTests(unittest.TestCase):
         report = render(self.job().scan(), CFG)
         self.assertIn("images.fanaticscollect.com/card.jpg", report.html)
         self.assertNotIn("Catalog art", report.html)
+
+    def test_palkia_display_ignores_budget_but_eligibility_does_not(self):
+        self.pages = [[lot(1, 27)]]
+        self.details[1] = detail(
+            1, 27, status="STATUS_OTHER", card_ladder={"estimated_value": money(240)}
+        )
+        self.market.lookup.return_value = MarketResult(provider="test")
+        for budget in (60, 150, 300):
+            job = self.job(maximum_acquisition_cost=budget)
+            scan = job.scan()
+            self.assertEqual(scan.uncertain[0].effective_bid, D("166.66"))
+            report = render(scan, job.cfg, True)
+            self.assertIn("Effective max bid $166.66", report.body)
+            self.assertIn(f"Budget ceiling ${budget // 6 * 5}.00", report.html)
+            self.assertIn("Bid basis · Card Ladder", report.html)
+            self.assertIn("Verify lot status", report.html)
+        self.market.reset_mock()
+        self.details[1]["next_bid"] = money("125.01")
+        self.assertEqual(self.job().scan().reportable, 0)
+        self.market.lookup.assert_not_called()
+
+    def test_primary_display_and_room_use_valuation(self):
+        self.pages = [[lot()]]
+        scan = self.job(benchmark="smart_price").scan()
+        row = scan.ranked[0]
+        self.assertEqual(row.estimate.effective, 125)
+        self.assertEqual(row.effective_bid, D("208.33"))
+        report = render(scan, CFG)
+        self.assertIn("Effective max bid $208.33", report.body)
+        self.assertIn("Room to markup limit $108.33", report.html)
+
+    def test_production_ladder_coverage_and_tracker_priority(self):
+        self.assertEqual(
+            (
+                CFG.benchmark,
+                CFG.max_crawlora_requests,
+                CFG.max_details,
+                CFG.max_new_lookups,
+            ),
+            ("ladder", 125, 100, 5),
+        )
+        rows = [lot(i, title="Unrelated PSA 10") for i in range(1000, 1467)]
+        rows += [lot(i, title=TITLE.replace("#144", f"#{i}")) for i in range(1, 45)]
+        self.pages = [rows[i : i + 100] for i in range(0, len(rows), 100)]
+        self.details = {
+            i: detail(i, card_ladder={"estimated_value": money(150 + i)})
+            for i in range(1, 45)
+        }
+        client = Mock()
+        client.cards.return_value = ([], False)
+        store = LocalPrivateStore(self.root / "private")
+        self.market = TrackerProvider(client, store, CFG.pokemon_price_tracker, False)
+        self.market.remaining_lookups = CFG.max_new_lookups
+        job = self.job()
+        job.ladder = LadderCache(store)
+        scan = job.scan()
+        self.assertEqual(
+            (scan.examined, scan.details, len(scan.ranked), len(scan.ladder_prices)),
+            (511, 44, 44, 44),
+        )
+        self.assertEqual(len(self.calls), 51)
+        self.assertEqual(
+            [c.args[0].split("#")[-1] for c in client.cards.call_args_list],
+            ["44", "43", "42", "41", "40"],
+        )
+        self.assertEqual(scan.ranked[0].bid_source, "ladder")
+        self.assertEqual(render(scan, job.cfg).body.count("Card Ladder $"), 44)
+        self.assertEqual(
+            LadderCache(store).read(TITLE.replace("#144", "#44"), NOW), 194
+        )
+
+    def test_ladder_cache_reuse_on_missing_price_only(self):
+        store = LocalPrivateStore(self.root / "private")
+        cache = LadderCache(store)
+        cache.record(TITLE, D(220), NOW - timedelta(hours=23))
+        cache.flush(NOW)
+        self.pages = [[lot(2)]]
+        self.details[2]["card_ladder"] = None
+        job = self.job()
+        job.ladder = LadderCache(store)
+        scan = job.scan()
+        self.assertEqual(scan.ranked[0].prices["ladder"], 220)
+        self.assertIn("Card Ladder · cached", render(scan, job.cfg).html)
+        self.assertEqual(scan.details, 1)
+        self.assertEqual(scan.ranked[0].bids.current, 100)
+        self.details[2] = detail(2)
+        job.ladder = LadderCache(store, dry_run=True)
+        self.assertEqual(job.scan().ranked[0].prices["ladder"], 150)
+        self.assertEqual(LadderCache(store).read(TITLE, NOW), 220)
+        self.assertIsNone(LadderCache(store).read(TITLE, NOW + timedelta(hours=1)))
+        self.assertIsNone(LadderCache(store).read(TITLE.replace(" IR ", " SIR "), NOW))
+        self.assertIsNone(LadderCache(store).read(TITLE.replace("10", "9"), NOW))
+
+    def test_partial_results_keep_ladder_without_unverified_bid(self):
+        store = LocalPrivateStore(self.root / "private")
+        cache = LadderCache(store)
+        cache.record(TITLE, D(220), NOW)
+        cache.flush(NOW)
+        job = self.job(max_details=0)
+        job.ladder = LadderCache(store)
+        scan = job.scan()
+        self.assertEqual(len(scan.cached_ladder), 3)
+        report = render(scan, job.cfg)
+        self.assertIn("Card Ladder · cached $220.00", report.html)
+        self.assertNotIn("Effective max bid", report.html)
+        self.market.lookup.assert_not_called()
+
+    def test_later_copy_supplies_missing_ladder_price(self):
+        self.pages = [[lot(1, 20), lot(2, 25)]]
+        self.details[1] = detail(1, 20, card_ladder=None)
+        self.details[2] = detail(2, 25)
+        scan = self.job().scan()
+        self.assertEqual(scan.cached_ladder, {lot(1)["id"]})
+        self.assertEqual(len(scan.ranked), 2)
+        self.assertEqual(scan.ranked[0].prices["ladder"], 150)
+        self.assertEqual(scan.ranked[0].bids.current, 20)
+
+    def test_long_scan_keeps_card_ladder_after_bid_expiration(self):
+        self.pages = [[lot(i) for i in range(1, 45)]]
+        self.details = {i: detail(i) for i in range(1, 45)}
+        job = self.job()
+        job.clock = Mock(
+            side_effect=[NOW]
+            + [NOW + timedelta(seconds=12.5 * i) for i in range(2, 47)]
+        )
+        scan = job.scan()
+        self.assertEqual(scan.reportable, 44)
+        self.assertIn("Stale bids", scan.partial)
+        self.assertTrue(scan.ranked and scan.uncertain)
+        self.assertTrue(all(row.estimate is None for row in scan.uncertain))
+        report = render(scan, job.cfg)
+        self.assertEqual(report.html.count("Card Ladder $150.00"), 44)
+        self.assertLess(len(report.html.encode()), 100000)

@@ -32,10 +32,10 @@ on:
         default: 100
       max_crawlora_requests:
         type: number
-        default: 35
+        default: 125
       max_details:
         type: number
-        default: 10
+        default: 100
       max_new_lookups:
         type: number
         default: 5

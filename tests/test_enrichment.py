@@ -13,6 +13,7 @@ from test_automation import config, priced, sample_listing
 
 from automation.clients.crawlora.client import CrawloraClient
 from automation.clients.crawlora.fanatics.client import FanaticsClient, SearchBatch
+from automation.clients.crawlora.fanatics.ladder import LadderCache
 from automation.clients.crawlora.fanatics.models import ListingDetail
 from automation.core.context import JobContext
 from automation.core.exceptions import (
@@ -25,6 +26,7 @@ from automation.jobs.fanatics.analysis import analyze
 from automation.jobs.fanatics.config import EnrichmentConfig
 from automation.jobs.fanatics.deal_monitor import DealMonitorJob
 from automation.storage.json_store import JsonStateStore
+from automation.storage.private import LocalPrivateStore
 
 NOW = datetime(2026, 12, 15, tzinfo=UTC)
 
@@ -145,6 +147,20 @@ class EnrichmentTests(unittest.TestCase):
         self.client.collect.return_value = SearchBatch(items, 1, len(items), True)
         job = DealMonitorJob(self.cfg, self.client, self.mail, clock=lambda: now)
         job.execute(replace(self.context, dry_run=dry))
+
+    def test_buy_now_seeds_private_ladder_without_resetting_age(self):
+        title = "2025 Pokemon Mega Evolution IR Shedinja #144 PSA 10"
+        listing = sample_listing(title=title)
+        self.client.collect.return_value = SearchBatch((listing,), 1, 1, True)
+        store = LocalPrivateStore(self.root / "private")
+        self.cfg.search.require_vault = True
+        for now in (NOW, NOW + timedelta(hours=20)):
+            job = DealMonitorJob(self.cfg, self.client, self.mail, clock=lambda now=now: now,
+                                 ladder=LadderCache(store))
+            job.execute(self.context)
+        self.client.get_listing.assert_called_once()
+        self.assertEqual(LadderCache(store).read(title, NOW + timedelta(hours=23)), 60)
+        self.assertIsNone(LadderCache(store).read(title, NOW + timedelta(hours=24)))
 
     def test_filters_recomputed_on_price_change_and_expiry(self):
         self.cfg.enrichment.min_discount = Decimal("0.30")

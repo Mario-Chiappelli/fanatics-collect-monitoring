@@ -9,6 +9,7 @@ from typing import Protocol
 from pydantic import TypeAdapter
 
 from automation.clients.crawlora.fanatics.client import SearchBatch
+from automation.clients.crawlora.fanatics.ladder import LadderCache
 from automation.clients.crawlora.fanatics.queries import SearchQuery
 from automation.core.context import JobContext
 from automation.market import MarketProvider, MarketResult
@@ -38,13 +39,14 @@ class DealMonitorJob:
         client: SearchClient,
         notifier: Notifier | None,
         clock: Callable[[], datetime] = utc_now,
-        *, market: MarketProvider | None = None,
+        *, market: MarketProvider | None = None, ladder: LadderCache | None = None,
     ):
         self.config = config
         self.client = client
         self.notifier = notifier
         self.clock = clock
         self.market = market
+        self.ladder = ladder
 
     def execute(self, context: JobContext) -> None:
         state = DealState.model_validate(context.storage.read("state", default={}))
@@ -78,7 +80,7 @@ class DealMonitorJob:
             fetch = getattr(self.client, "get_listing", None)
             if not callable(fetch):
                 raise TypeError("Vault verification and enrichment require a detail client")
-            analyses = load_analyses(lookups, fetch, context, self.config, now, actionable)
+            analyses = load_analyses(lookups, fetch, context, self.config, now, actionable, self.ladder)
 
         if require_vault:
             verified = {key for key, result in analyses.items() if result.vaulted}

@@ -1,14 +1,15 @@
 import logging
 import time
 from collections.abc import Callable
-from dataclasses import replace
-from datetime import UTC, datetime
+from dataclasses import dataclass, replace
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal, DecimalException
 
 from pydantic import ValidationError
 
 from automation.clients.crawlora.fanatics.auctions import Auction, WeeklyLot, WeeklyPage
 from automation.clients.crawlora.fanatics.client import FanaticsClient
+from automation.clients.crawlora.fanatics.ladder import LadderCache
 from automation.clients.pokemon_price_tracker.provider import TrackerProvider
 from automation.core.context import JobContext
 from automation.core.exceptions import (
@@ -24,6 +25,7 @@ from automation.notifications.base import Notifier
 
 from .config import AuctionConfig
 from .discovery import (
+    Bids,
     UnverifiedLot,
     check_bids,
     exclusion_reason,
@@ -31,7 +33,7 @@ from .discovery import (
     query,
     select,
 )
-from .economics import acquisition, capital_limit
+from .economics import acquisition, capital_limit, estimate
 from .ranking import Scan
 from .report import render
 
@@ -50,6 +52,21 @@ def detail_priority(match: Match) -> Decimal:
     return minimum or usd(lot.current_price) or Decimal("Infinity")
 
 
+@dataclass(frozen=True)
+class CheckedLot:
+    event: Auction
+    terms: tuple[str, ...]
+    item: Opportunity
+    bids: Bids
+    confirmed: bool
+
+    def priority(self, cfg: AuctionConfig) -> Decimal:
+        price = self.item.analysis.ladder if self.item.analysis else None
+        if price and price < Decimal("1e12"):
+            return estimate(self.bids.basis, price, cfg).markup
+        return Decimal("-Infinity")
+
+
 class AuctionJob:
     def __init__(
         self,
@@ -58,12 +75,15 @@ class AuctionJob:
         market: MarketProvider | None,
         notifier: Notifier | None,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        *,
+        ladder: LadderCache | None = None,
     ):
         self.cfg = config
         self.client = client
         self.market = market
         self.notifier = notifier
         self.clock = clock
+        self.ladder = ladder or LadderCache()
 
     def execute(self, context: JobContext) -> None:
         start = time.monotonic()
@@ -94,7 +114,7 @@ class AuctionJob:
             "auction run=%s utc=%s outcome=%s seconds=%.3f events=%r discovered=%d "
             "examined=%d duplicates=%d excluded_search=%d excluded_budget=%d invalid=%d "
             "matched_lots=%d details=%d evaluated=%d enriched=%d excluded_valuation=%d qualified=%d uncertain=%d "
-            "crawlora_attempts=%d crawlora_estimated_credits=%d monthly_remaining=%s partial=%r",
+            "ladder_prices=%d ladder_cache_hits=%d crawlora_attempts=%d crawlora_estimated_credits=%d monthly_remaining=%s partial=%r",
             scan.execution_id,
             scan.now.isoformat(),
             outcome,
@@ -113,6 +133,8 @@ class AuctionJob:
             scan.excluded_valuation,
             len(scan.ranked),
             len(scan.uncertain),
+            len(scan.ladder_prices),
+            len(scan.cached_ladder),
             transport.attempts,
             transport.successes,
             transport.remaining_budget(),
@@ -152,6 +174,7 @@ class AuctionJob:
             scan.partial.add("Budget cannot cover a positive bid")
             return scan
         matches: dict[str, Match] = {}
+        checked: list[CheckedLot] = []
         try:
             events = []
             for row in self.client.auctions():
@@ -171,7 +194,7 @@ class AuctionJob:
             if scan.events and self.cfg.verified_search_price == "unverified":
                 scan.partial.add("Price basis pending live verification")
             self._search(scan, matches)
-            self._enrich(scan, matches)
+            self._enrich(scan, matches, checked)
         except BudgetExceeded:
             scan.partial.add("Request budget reached")
         except CrawloraError as exc:
@@ -179,7 +202,9 @@ class AuctionJob:
             scan.partial.add(f"{stage} · {exc}")
         except ValidationError:
             scan.partial.add("Invalid auction response")
+        self._value(scan, checked)
         now = self.clock()
+        self.ladder.flush(now)
         # Preserve unresolved matches even if the provider stopped during pagination.
         for event, lot, _ in sorted(matches.values(), key=detail_priority):
             price = usd(lot.current_price)
@@ -189,6 +214,11 @@ class AuctionJob:
             if price is not None and price > self.cfg.maximum_acquisition_cost:
                 continue
             scan.unchecked.append(lot)
+            if lot.id not in scan.ladder_prices:
+                cached = self.ladder.read(lot.title, now)
+                if cached:
+                    scan.ladder_prices[lot.id] = cached
+                    scan.cached_ladder.add(lot.id)
         scan.finalize(now, self.cfg)
         return scan
 
@@ -277,14 +307,18 @@ class AuctionJob:
                 return
         scan.partial.add("Pagination limit")
 
-    def _enrich(self, scan: Scan, matches: dict[str, Match]) -> None:
+    def _enrich(
+        self, scan: Scan, matches: dict[str, Match], checked: list[CheckedLot]
+    ) -> None:
         ordered = sorted(matches.values(), key=detail_priority)
         if len(ordered) > self.cfg.max_details:
             scan.partial.add("Detail limit")
         for event, lot, terms in ordered[: self.cfg.max_details]:
             attempts = self.client.client.attempts
             try:
-                self._lot(scan, event, lot, terms)
+                result = self._lot(scan, event, lot, terms)
+                if result:
+                    checked.append(result)
                 del matches[lot.id]
             except CrawloraUnavailable:
                 raise
@@ -305,7 +339,7 @@ class AuctionJob:
 
     def _lot(
         self, scan: Scan, event: Auction, lot: WeeklyLot, terms: tuple[str, ...]
-    ) -> None:
+    ) -> CheckedLot | None:
         detail = self.client.weekly_detail(lot.id)
         # Keep the photo even if a later bid check leaves this lot unverified.
         for source in detail.images:
@@ -316,7 +350,7 @@ class AuctionJob:
         if detail.is_closed or detail.sold_for:
             scan.rejected(lot.title, usd(lot.current_price), "Lot closed or inactive")
             scan.excluded_search += 1
-            return
+            return None
         # A failed secondary check must never restore an unaffordable lot.
         quotes = (detail.current_bid, detail.starting_price, *detail.quotes())
         if any(
@@ -325,7 +359,7 @@ class AuctionJob:
         ):
             scan.rejected(lot.title, usd(lot.current_price), "Over acquisition cap")
             scan.excluded_budget += 1
-            return
+            return None
         status = (detail.status or "").strip().upper().removeprefix("STATUS_")
         if status in {
             "CLOSED",
@@ -346,7 +380,7 @@ class AuctionJob:
         }:
             scan.rejected(lot.title, usd(lot.current_price), "Lot closed or inactive")
             scan.excluded_search += 1
-            return
+            return None
         confirmed = status in {"LIVE", "LISTED", "ACTIVE", "OPEN"}
         if not confirmed:
             # A live search and explicit open flag allow comparisons only.
@@ -366,7 +400,7 @@ class AuctionJob:
             or detail.auction.status in {"CLOSED", "SOLD", "CANCELLED", "PREVIEW"}
         ):
             scan.excluded_search += 1
-            return
+            return None
         if not detail.auction or not detail.auction.closing(observed):
             raise UnverifiedLot("Cannot confirm active auction")
         if (
@@ -376,15 +410,19 @@ class AuctionJob:
             raise UnverifiedLot("Event window changed")
         if detail.title and detail.title.strip() != lot.title.strip():
             scan.excluded_search += 1
-            return
+            return None
+        fresh = usd(detail.card_ladder.estimated_value) if detail.card_ladder else None
+        if fresh and fresh < Decimal("1e12"):
+            scan.ladder_prices[lot.id] = fresh
+            self.ladder.record(lot.title, fresh, observed)
         bids = check_bids(lot, detail, self.cfg)
         if not bids:
             scan.rejected(lot.title, usd(lot.current_price), "Over acquisition cap")
             scan.excluded_budget += 1
-            return
+            return None
         bids = replace(bids, observed_at=observed)
         cost = acquisition(bids.basis, self.cfg)
-        analysis = analyze(detail, cost, scan.now, 90)
+        analysis = analyze(detail, cost, observed, 90)
         listing = PublicListing(
             id=lot.id,
             title=lot.title,
@@ -393,20 +431,65 @@ class AuctionJob:
             grade=lot.grade,
             year=lot.year,
         )
-        market = None
-        if self.market:
-            try:
-                market = self.market.lookup(lot.title, scan.now)
-            except Exception as exc:  # noqa: BLE001 - optional provider isolation
-                LOG.warning("Auction tracker unavailable (%s)", type(exc).__name__)
-                scan.partial.add("Tracker unavailable")
         item = Opportunity(
             listing,
             analysis=analysis,
-            market=market,
             grader=lot.grading_service,
             image_url=thumbnail(lot.image_primary) or thumbnail(lot.image_secondary),
         )
-        scan.evaluate(
-            detail.auction, terms, item, bids, self.cfg, status_confirmed=confirmed
+        return CheckedLot(detail.auction, terms, item, bids, confirmed)
+
+    def _value(self, scan: Scan, checked: list[CheckedLot]) -> None:
+        # Resolve missing references after the last detail. A later copy of the
+        # same card can supply a fresh price even for an earlier listing.
+        now = max(
+            (row.bids.observed_at or scan.now for row in checked), default=scan.now
         )
+        for index, row in enumerate(checked):
+            listing = row.item.listing
+            analysis = row.item.analysis
+            if analysis is None or listing.id in scan.ladder_prices:
+                continue
+            cached = self.ladder.read(listing.title, now)
+            if cached is not None:
+                scan.ladder_prices[listing.id] = cached
+                scan.cached_ladder.add(listing.id)
+                item = replace(row.item, analysis=replace(analysis, ladder=cached))
+                checked[index] = replace(row, item=item)
+        # Complete discovery before committing scarce tracker lookups.
+        if self.cfg.benchmark == "ladder":
+            checked.sort(key=lambda row: row.priority(self.cfg), reverse=True)
+        for row in checked:
+            item = row.item
+            if self.market:
+                try:
+                    provider = self.market
+                    title = item.listing.title
+                    if isinstance(provider, TrackerProvider):
+                        now = self.clock()
+                        stale = now - (row.bids.observed_at or scan.now) >= timedelta(
+                            seconds=self.cfg.bid_freshness_seconds
+                        )
+                        cache_only = (
+                            not row.event.closing(now)
+                            or stale
+                            or (
+                                self.cfg.benchmark == "ladder"
+                                and row.priority(self.cfg) < self.cfg.minimum_markup
+                            )
+                        )
+                        market = provider.lookup(title, now, cache_only=cache_only)
+                    else:
+                        market = provider.lookup(title, scan.now)
+                    item = replace(item, market=market)
+                except Exception as exc:  # noqa: BLE001 - optional provider isolation
+                    LOG.warning("Auction tracker unavailable (%s)", type(exc).__name__)
+                    scan.partial.add("Tracker unavailable")
+            scan.evaluate(
+                row.event,
+                row.terms,
+                item,
+                row.bids,
+                self.cfg,
+                status_confirmed=row.confirmed,
+            )

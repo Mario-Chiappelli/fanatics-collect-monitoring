@@ -106,8 +106,8 @@ with no confirmed next bid, the lot is also held for review. Set `notify: false`
 | `resale_fee_rate`, `resale_costs` | 0, 0 | Fraction of resale and fixed USD selling costs |
 | `search_terms` | [IR, SIR, ALT ART] | Any matching title term. Accepts spelled-out aliases and other literal keywords |
 | `auction_selection` | next_closing | Also accepts closing_soon (default 48 hours) or all_live |
-| `benchmark` | smart_price | Alternatives are median_7d, median, ladder or fanatics (90-day comparable median) |
-| `max_crawlora_requests`, `max_details` | 35, 10 | All HTTP attempts including retries, and distinct fresh detail requests |
+| `benchmark` | ladder | Card Ladder. Alternatives are smart_price, median_7d, median or fanatics (90-day comparable median) |
+| `max_crawlora_requests`, `max_details` | 125, 100 | All HTTP attempts including retries, and distinct fresh detail requests |
 | `max_new_lookups` | 5 | Uncached tracker resolutions. Zero permits cache hits only. Shared credit limits still apply per attempt |
 | `max_listings`, `max_results` | 2400, 100 | Search rows examined and maximum lots shown, ranked first |
 
@@ -126,14 +126,33 @@ open flag, matching active auction and consistent affordable
 quotes can receive reference prices. These lots remain outside ranking
 and have no profit estimate. Their effective maximum is a theoretical ceiling.
 If the configured benchmark is missing or unusable, a positive Card Ladder
-valuation can supply that ceiling, subject to the same acquisition cap, fees
+valuation can supply that ceiling, subject to the same expenses, fees
 and markup. This fallback alone never promotes a lot to the ranked list.
 See `auction-ladder.html` for a sample. The report includes the
 status code for troubleshooting. Closed or cancelled lots remain excluded.
 
+Card Ladder is the primary auction benchmark. Both jobs contribute prices to
+a private 24-hour cache for identifiable English PSA 10 cards, keyed by name,
+set, full number and printing. A Buy Now detail retains its original observation
+time even when the seven-day listing cache supplies it. Dry runs read this
+cache without persisting new prices. Fresh auction details take precedence.
+A missing price can use a cached reference, never a cached bid. Unchecked
+lots with a cached reference stay outside ranking. The cache uses the existing
+private tracker store and works without a tracker API key. Without private
+storage in Actions it is limited to the current run.
+
+The scanner sorts checked lots by estimated Card Ladder markup before spending
+up to five new tracker lookups. In ladder mode, stale bids, missing valuations
+and below-target lots only use cached tracker data. When the tracker is
+unavailable, the scanner still evaluates Card Ladder prices. An absent
+benchmark leaves the listing available for review. Quotes older than the
+five-minute threshold retain their reference data and lose the bid estimate.
+
 Auction requests start at least 12.5 seconds apart, including retries.
 This targets the [five requests per minute tier](https://crawlora.net/pricing).
-Ten attempts take at least 113 seconds and 35 take about seven minutes.
+A 511-row scan with 44 detail requests uses 51 attempts without retries
+and takes at least 10 minutes 25 seconds. At 125 attempts the pacing alone
+takes about 26 minutes. Auction jobs have a 35-minute timeout.
 Other consumers of the same key can still trigger throttling. Both live and preview emails fill remaining slots after ranked and uncertain
 lots with unverified matches, even if every detail request fails. A missing
 price is shown as unknown. Known over-budget lots are excluded. Search prices do not
@@ -141,7 +160,7 @@ establish all-in affordability. No extra requests are made for this list.
 
 Discovery visits up to 24 pages per event and examines up to 2,400 rows
 across selected events before requesting details. A full single-event scan
-uses one discovery call, up to 24 searches and up to 10 details. Retries,
+uses one discovery call, up to 24 searches and up to 100 details. Retries,
 multiple events and shared allowances can reduce coverage. Set max_details
 to zero for discovery only. Search matches are unique eligible lots that
 pass title and preliminary budget filters. The lowest indicated next bids
@@ -150,8 +169,10 @@ prices sort last. Unverified search prices alone never disqualify a lot.
 The final ranking uses verified detail checks and the selected valuation.
 
 At the defaults a $125 hammer costs $150. With $5 extra expenses the
-capital ceiling falls to $120.83. The report uses the lower of the
-capital ceiling and the primary valuation ceiling. Alternative reference
+capital ceiling falls to $120.83. The displayed **Effective max bid** uses the resale
+valuation and required markup, independent of the budget. At $240 resale with
+20% markup and 20% premium it shows $166.66. The $125 budget ceiling still
+limits eligibility for a $150 all-in budget. See `auction-palkia.html`. Alternative reference
 ceilings are comparisons only. If a next bid is unavailable, current-bid
 economics can overstate the remaining opportunity. Verify the actual next
 increment, expenses and closing window on the lot.

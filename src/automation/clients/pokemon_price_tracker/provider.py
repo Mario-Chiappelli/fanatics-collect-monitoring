@@ -40,7 +40,9 @@ class TrackerProvider:
         self.matched = self.unmatched = 0
         self.seen: dict[str, MarketResult] = {}
 
-    def lookup(self, title: str, now: datetime) -> MarketResult:
+    def lookup(
+        self, title: str, now: datetime, *, cache_only: bool = False
+    ) -> MarketResult:
         card = parse_title(title)
         if not card:
             self.unmatched += 1
@@ -53,13 +55,16 @@ class TrackerProvider:
             LOG.info("ppt event=cache status=duplicate")
             return previous
         before = self.matched
-        result = self._lookup(card, now)
+        result = self._lookup(card, now, cache_only)
         if before == self.matched:
             self.unmatched += 1
-        self.seen[key] = result
+        if not cache_only or result.data:
+            self.seen[key] = result
         return result
 
-    def _lookup(self, card: CardIdentity, now: datetime) -> MarketResult:
+    def _lookup(
+        self, card: CardIdentity, now: datetime, cache_only: bool
+    ) -> MarketResult:
         start = time.monotonic()
         cached = None
         try:
@@ -79,9 +84,11 @@ class TrackerProvider:
                 self.cache_misses += 1
                 LOG.info("ppt event=cache status=miss mapped=%s", bool(product))
 
+            if cache_only or self.remaining_lookups == 0:
+                return MarketResult(
+                    provider=NAME, data=cached, stale=cached is not None
+                )
             if self.remaining_lookups is not None:
-                if self.remaining_lookups <= 0:
-                    raise RuntimeError("Run lookup limit reached")
                 self.remaining_lookups -= 1
             search = search_query(card)
             rows, more = self.client.cards(search, product)

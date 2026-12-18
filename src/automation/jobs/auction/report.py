@@ -69,7 +69,7 @@ def listing(
     if trade:
         info += [
             f"Resale estimate {money(row.prices[cfg.benchmark])}",
-            f"Bid room {money(trade.effective - bids.basis)}",
+            f"Room to markup limit {money(trade.valuation - bids.basis)}",
             f"Est. proceeds {money(trade.net)}",
             f"Potential profit {money(trade.profit)} ({trade.markup:.1%})",
             f"Target net {money(trade.target)}",
@@ -124,6 +124,7 @@ def listing(
             highlights.append(f"Next {money(bids.minimum)}")
         if row.effective_bid is not None:
             highlights.append(f"Max bid {money(row.effective_bid)} · {source_label}")
+            highlights.append(f"Budget ceiling {money(capital_limit(cfg))}")
         if trade:
             highlights.extend(
                 [
@@ -188,7 +189,7 @@ def listing(
     return html, text
 
 
-def search_card(lot: WeeklyLot, index: int) -> tuple[str, str]:
+def search_card(lot: WeeklyLot, index: int, scan: Scan) -> tuple[str, str]:
     url = f"https://www.fanaticscollect.com/weekly/{UUID(lot.id)}"
     amount = money(usd(lot.current_price))
     card = parse_title(lot.title)
@@ -198,6 +199,9 @@ def search_card(lot: WeeklyLot, index: int) -> tuple[str, str]:
         title = f"{card.name.title()} #{card.number.upper()}"
         meta += f" · {card.set_name.title()}"
     src = thumbnail(lot.image_primary) or thumbnail(lot.image_secondary)
+    price = scan.ladder_prices.get(lot.id)
+    label = "Card Ladder · cached" if lot.id in scan.cached_ladder else "Card Ladder"
+    extra = f"{label} {money(price)}" if price else ""
     return compact_card(
         url,
         title,
@@ -206,8 +210,9 @@ def search_card(lot: WeeklyLot, index: int) -> tuple[str, str]:
         index,
         "Search price",
         amount,
+        extra,
         catalog=None if src else catalog_art(lot.title),
-    ), f"{lot.title} · {amount} · {url}"
+    ), f"{lot.title} · {amount} · {extra} · {url}"
 
 
 def compact_card(
@@ -320,15 +325,15 @@ def render(scan: Scan, cfg: AuctionConfig, preview: bool = False) -> Notificatio
         html += f'<tr><td>{heading(label)}</td></tr><tr><td class="sub" style="padding:8px;font-size:13px;color:#506480">{note}</td></tr>'
         for lot in scan.unchecked[:remaining]:
             shown += 1
-            card, text = search_card(lot, shown)
+            card, text = search_card(lot, shown, scan)
             html += card
             body.append(text)
     footer = (
-        f"Showing {shown} of {scan.reportable}. Only the effective max bid applies both ceilings. "
+        f"Showing {shown} of {scan.reportable}. The highlighted bid targets your markup and may exceed your budget. "
         "Estimates use the next bid when known, otherwise the current or opening bid. "
         "Ceilings are theoretical. Verify increments, expenses and lot close before bidding."
     )
-    if not scan.ranked:
+    if not scan.ranked and not scan.uncertain:
         footer = f"Showing {shown} of {scan.reportable}. Check live bids and all expenses before bidding."
     if diagnostics:
         html += f'<tr><td class="sub" style="font-size:12px;padding:14px;color:#526580">{escape(" · ".join(diagnostics))}</td></tr>'
