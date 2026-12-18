@@ -2,7 +2,7 @@ import json
 import logging
 import tempfile
 import unittest
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -18,7 +18,7 @@ from automation.clients.crawlora.fanatics.models import Listing, Money, SearchRe
 from automation.clients.crawlora.fanatics.queries import SearchQuery
 from automation.core.config import read_config
 from automation.core.context import JobContext
-from automation.core.exceptions import BudgetExceeded, CrawloraError, AutomationError
+from automation.core.exceptions import AutomationError, BudgetExceeded, CrawloraError
 from automation.jobs.fanatics.config import DealMonitorConfig
 from automation.jobs.fanatics.deal_monitor import DealMonitorJob
 from automation.jobs.fanatics.filters import matches, public_listing_url
@@ -187,9 +187,11 @@ class ApiTests(unittest.TestCase):
                 self.assertEqual(handler.call_count, 1)
 
     def test_invalid_envelope(self):
-        with self.client(lambda _: httpx.Response(200, json={"code": 500})) as client:
-            with self.assertRaises(CrawloraError):
-                client.get("fanaticscollect/search")
+        with (
+            self.client(lambda _: httpx.Response(200, json={"code": 500})) as client,
+            self.assertRaises(CrawloraError),
+        ):
+            client.get("fanaticscollect/search")
 
     def test_network_retry_exhaustion(self):
         handler = Mock(side_effect=httpx.ReadTimeout("simulated timeout"))
@@ -251,7 +253,7 @@ class DealJobTests(unittest.TestCase):
         raw["search"].pop("require_vault", None)
         self.job = DealMonitorJob(
             DealMonitorConfig.model_validate(raw), self.client, self.notifier,
-            clock=lambda: datetime(2026, 12, 15, tzinfo=timezone.utc),
+            clock=lambda: datetime(2026, 12, 15, tzinfo=UTC),
         )
 
     def run_listings(self, *listings: Listing, context=None):

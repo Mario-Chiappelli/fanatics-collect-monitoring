@@ -53,7 +53,7 @@ def main() -> int:
     except AutomationError as error:
         logger.error("%s", error)
         return 1
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001 - sanitize failures at the CLI boundary
         # Intentionally omit exception text from public Actions logs.
         logger.error("Job failed (%s); inspect configuration and persisted state locally",
                      type(error).__name__)

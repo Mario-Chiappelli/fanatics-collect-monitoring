@@ -1,9 +1,9 @@
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
-from decimal import Decimal, ROUND_UP
+from datetime import UTC, datetime, timedelta
+from decimal import ROUND_UP, Decimal
 from statistics import median
 
-from automation.clients.crawlora.fanatics.models import ListingDetail, Money
+from automation.clients.crawlora.fanatics.models import DetailBase, Money
 
 from .config import EnrichmentConfig
 
@@ -73,7 +73,7 @@ class Analysis:
         )
 
 
-def analyze(detail: ListingDetail, cost: Decimal, now: datetime, days: int) -> Analysis:
+def analyze(detail: DetailBase, cost: Decimal, now: datetime, days: int) -> Analysis:
     ladder = usd(detail.card_ladder.estimated_value) if detail.card_ladder else None
     vault = detail.vault_item
     safe = usd(vault.safe_market_value) if vault else None
@@ -85,8 +85,8 @@ def analyze(detail: ListingDetail, cost: Decimal, now: datetime, days: int) -> A
         if date is None or price is None:
             continue
         if date.tzinfo is None:
-            date = date.replace(tzinfo=timezone.utc)
-        date = date.astimezone(timezone.utc)
+            date = date.replace(tzinfo=UTC)
+        date = date.astimezone(UTC)
         if date <= now:
             comparables.append((price, date))
 

@@ -3,12 +3,12 @@
 import logging
 from calendar import monthrange
 from collections.abc import Callable
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from pydantic import BaseModel, Field
 
 from automation.core.exceptions import BudgetExceeded, DetailBudgetExceeded
-from automation.storage.base import StateStore
+from automation.storage.json_store import JsonStateStore
 
 # One search per hourly run, 07:30–23:30 in fanatics-monitor.yml.
 DAILY_SEARCHES = 17
@@ -25,18 +25,19 @@ class Usage(BaseModel):
 
 
 def utc_today() -> date:
-    return datetime.now(timezone.utc).date()
+    return datetime.now(UTC).date()
 
 
 class AttemptBudget:
     def __init__(
-        self, store: StateStore, limit: int, today: Callable[[], date] = utc_today
+        self, store: JsonStateStore, limit: int, today: Callable[[], date] = utc_today
     ):
         if limit < 1:
             raise ValueError("Monthly attempt limit must be positive")
         self.store = store
         self.limit = limit
         self.today = today
+        self.remaining: int | None = None
 
     def reserve(self) -> None:
         self._reserve(detail=False)
@@ -45,12 +46,19 @@ class AttemptBudget:
         self._reserve(detail=True)
 
     def _reserve(self, *, detail: bool) -> None:
+        with self.store.transaction("crawlora_usage") as raw:
+            usage = self._next(raw, detail)
+            raw.update(usage.model_dump(mode="json"))
+        self.remaining = self.limit - usage.attempts
+
+    def _next(self, previous: dict, detail: bool) -> Usage:
         today = self.today()
         month = today.strftime("%Y-%m")
-        previous = self.store.read("crawlora_usage")
         usage = Usage(month=month, attempts=0)
-        if previous is not None:
+        if previous:
             saved = Usage.model_validate(previous)
+            if saved.month > month or (saved.day and saved.day > today):
+                raise BudgetExceeded("Crawlora ledger is ahead of UTC clock")
             if saved.month == month:
                 usage = saved
 
@@ -63,6 +71,7 @@ class AttemptBudget:
         if spent < usage.detail_attempts:
             raise ValueError("Inconsistent Crawlora daily usage")
 
+        self.remaining = max(0, self.limit - usage.attempts)
         if detail:
             days = monthrange(today.year, today.month)[1] - today.day + 1
             usable = self.limit * (100 - RESERVE_PERCENT) // 100
@@ -74,10 +83,15 @@ class AttemptBudget:
             if usage.detail_attempts >= allowance:
                 raise DetailBudgetExceeded("Daily listing allowance exhausted")
             usage.detail_attempts += 1
-            LOG.info("Crawlora detail attempts today=%d allowance=%d",
-                     usage.detail_attempts, allowance)
+            LOG.info(
+                "Crawlora detail attempts today=%d allowance=%d",
+                usage.detail_attempts,
+                allowance,
+            )
 
         if usage.attempts >= self.limit:
-            raise BudgetExceeded(f"Monthly Crawlora attempt limit reached ({self.limit})")
+            raise BudgetExceeded(
+                f"Monthly Crawlora attempt limit reached ({self.limit})"
+            )
         usage.attempts += 1
-        self.store.write("crawlora_usage", usage.model_dump(mode="json"))
+        return usage

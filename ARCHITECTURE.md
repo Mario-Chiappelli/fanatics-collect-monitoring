@@ -107,8 +107,7 @@ before it approaches the API's inline file size limit.
 - One generic Crawlora HTTP client can support future marketplace client modules
   or separate jobs. Credentials are lazy, so unrelated jobs don't require them.
 - The search model covers all documented query fields; fixed-price alerting
-  intentionally restricts marketplace and status. Auction bid economics need
-  their own job/formatter.
+  intentionally restricts marketplace and status. The auction scanner owns its bid economics and report.
 - The registry is explicit and intentionally small. A strategy change is a YAML
   change; a genuinely different workflow is a separate job type.
 - SQLite is unnecessary for a handful of jobs and would add binary Git churn.
@@ -149,9 +148,10 @@ observations, Git history and state may become too large for efficient use.
 - Atomic replacement protects each JSON file, not an entire history+state
   transaction. A process interruption may duplicate or omit a history event.
   Notification history is not advanced until SMTP acceptance.
-- Shared Actions concurrency serializes repository writers, but GitHub may
-  replace pending executions. This is not a FIFO queue. Local processes are not
-  protected by this Actions lock.
+- Shared Actions concurrency serializes repository writers with
+  [queue: max](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)
+  and up to 100 pending runs. Local reservations lock each shared ledger
+  across processes on the same filesystem. Independent copies can diverge.
 - The local monthly budget can drift from the account budget and is conservative.
   It counts attempts including nonbillable failures and does not know provider
   renewal dates or calls made outside the repository. Losing a state push or
@@ -204,7 +204,46 @@ calls or real emails were sent during testing.
    or add a slower reconciliation job.
 4. For research, add sold-item client/model and a separate analysis job.
    Sold Items uses a different category vocabulary than Search; check its docs.
-5. For auctions, add a separate auction analysis job accounting for buyer
-   premiums. Reuse HTTP, Decimal, notification and persistence.
+5. Validate auction quote semantics against paired live weekly lots, including
+   no-bid and extended windows, before enabling API-side price filtering.
 6. When Git commits or shared serial execution become limiting, swap storage
    for a database and use durable queue/outbox semantics.
+
+
+## Weekly auction scanner status
+
+Implemented as `fanatics.auction_scanner` in the shared registry. This job
+has no scheduler, bid submission, Buy Now history writes or alert suppression.
+The manual workflow calls the same serialized runner and private tracker
+store as Buy Now. Usage persists across previews. Every Crawlora attempt,
+including retries, checks the per-run and shared limits. The tracker checks
+its fresh cache before consuming a new lookup slot. Live data validation
+and inbox rendering of real auction results remain outstanding.
+
+1. Select UTC live weekly events. A past scheduled end requires an active
+   extension window. Event deadlines are never promises about individual lots.
+2. Page by URN in lot order, up to 100 rows per page and 24 pages per event.
+   Local title matching avoids relying on undocumented OR syntax. Filter
+   marketplace, UUID, English taxonomy, PSA 10 and listing status. Deduplicate
+   before detail calls. No seller or Great Deal restriction applies.
+3. Require a current same-event detail and corroborate USD bid fields.
+   Vault data is optional and supplies comparable sales when available.
+   The private ladder_english_psa10 document stores only hashed card keys,
+   amounts and observation times. Both jobs contribute original observations.
+   Prices expire after 24 hours and never replace active lot checks.
+   Collect details first, then allocate tracker refreshes by Card Ladder markup.
+   Search-only matches may display cached references without bid guidance.
+   Apply the all-in cap to the current or opening price and any higher known
+   next minimum before calling the tracker. Unverified or incomplete scans
+   surface coverage warnings. See README for live verification limitations.
+4. Round estimated invoices and target proceeds up to cents. Round net resale
+   proceeds and affordable all-in cost down. Subtract fixed acquisition costs
+   before dividing by one plus premium and flooring hammer ceilings to cents.
+   The email shows the markup-based ceiling separately from the budget ceiling.
+   Eligibility still enforces both limits.
+   A missing primary, stale primary or flagged smart-price outlier cannot
+   enter the ranking. Compare references independently and flag a spread of
+   20% or more relative to the lowest positive reference.
+5. Sort by descending potential markup, daily PSA sales over seven days,
+   confidence and freshness, then ascending lot UUID. Render ranked lots
+   before uncertain lots through the existing multipart transport.

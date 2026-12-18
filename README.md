@@ -52,6 +52,157 @@ For a **live** dry run, use `--preview-report .local-data/live.html` for
 the HTML version or a `.txt` file for text. GitHub Actions uses a private
 JSON envelope containing both alternatives. Keep live reports private.
 
+## Weekly auction scanner
+
+The manual scanner is independent of scheduled Buy Now alerts. It reports
+estimates and never places bids. Each run evaluates current lots again.
+The auction price filter and capital limit live only in
+[fanatics-weekly-auctions.yaml](configs/jobs/fanatics-weekly-auctions.yaml).
+
+### Offline checks
+
+From the project root with the Python 3.12 environment installed, run
+
+```sh
+python -m tools.preview_auction
+python -m automation --config configs/jobs/fanatics-weekly-auctions.yaml --validate
+python -m unittest discover -s tests -p 'test_auction.py'
+```
+
+Open `.local-data/email-previews/auction.html`. The companion text report and
+HTML use synthetic prices and placeholder links. No credentials are needed.
+
+### Live scans
+
+Use the existing Crawlora and Pokémon Price Tracker credentials. Start with
+a local copy of the auction YAML to change terms, budget or auction selection.
+
+```sh
+mkdir -p .local-data
+cp configs/jobs/fanatics-weekly-auctions.yaml .local-data/auction.yaml
+python -m automation --config .local-data/auction.yaml --dry-run \
+  --preview-report .local-data/weekly.html
+```
+
+Live previews consume credits and update usage ledgers. They read cached
+prices and skip snapshot, identity and alert writes. Use the same data
+directory for both jobs, serialize local runs and avoid running locally
+against an account in use by Actions. Local Crawlora ledgers cannot see
+pending GitHub runs. To send a real report, configure email and omit both
+`--dry-run` and `--preview-report`. Real reports include ranked opportunities, uncertain valuations and unverified search matches. Empty reports stay silent.
+Explicit previews can show zero matches. The offline command also generates
+`auction-success`, `auction-rejected`, `auction-missing`, `auction-limited` and `auction-zero` examples.
+Live event scans show partial coverage until price semantics are verified.
+A quote aged at least `bid_freshness_seconds` (300 by default) since retrieval
+moves to review. This cannot detect provider-side lag. At the bid ceiling
+with no confirmed next bid, the lot is also held for review. Set `notify: false` to suppress reports.
+
+| Auction setting | Default | Meaning |
+|---|---|---|
+| `maximum_acquisition_cost` | 150.00 | Hard USD ceiling per card, including premium and expenses |
+| `buyer_premium` | 0.20 | Fraction of hammer |
+| `additional_costs` | 0.00 | All other acquisition expenses per card in USD. Include applicable taxes and fees conservatively |
+| `minimum_markup` | 0.20 | Required profit divided by estimated all-in cost |
+| `resale_fee_rate`, `resale_costs` | 0, 0 | Fraction of resale and fixed USD selling costs |
+| `search_terms` | [IR, SIR, ALT ART] | Any matching title term. Accepts spelled-out aliases and other literal keywords |
+| `auction_selection` | next_closing | Also accepts closing_soon (default 48 hours) or all_live |
+| `benchmark` | ladder | Card Ladder. Alternatives are smart_price, median_7d, median or fanatics (90-day comparable median) |
+| `max_crawlora_requests`, `max_details` | 125, 100 | All HTTP attempts including retries, and distinct fresh detail requests |
+| `max_new_lookups` | 5 | Uncached tracker resolutions. Zero permits cache hits only. Shared credit limits still apply per attempt |
+| `max_listings`, `max_results` | 2400, 100 | Search rows examined and maximum lots shown, ranked first |
+
+Auction emails show up to 100 lots by default, with a compact layout above
+ten displayed lots. Temporary feature-branch previews show five results
+and use the full financial layout for evaluated lots. Images come from the
+first trusted photo in the listing details or either search thumbnail.
+When a photo is unavailable, the report labels reference images as Catalog art.
+Supported English sets use [Pokémon TCG set IDs](https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/sets/en.json)
+and the printed card number. External images load when the email is opened.
+Missing or unsupported identities retain the numbered graphic.
+The display limit does not increase provider request budgets.
+
+When the detail status is unfamiliar, a live search match with an explicit
+open flag, matching active auction and consistent affordable
+quotes can receive reference prices. These lots remain outside ranking
+and have no profit estimate. Their effective maximum is a theoretical ceiling.
+If the configured benchmark is missing or unusable, a positive Card Ladder
+valuation can supply that ceiling, subject to the same expenses, fees
+and markup. This fallback alone never promotes a lot to the ranked list.
+See `auction-ladder.html` for a sample. The report includes the
+status code for troubleshooting. Closed or cancelled lots remain excluded.
+
+Card Ladder is the primary auction benchmark. Both jobs contribute prices to
+a private 24-hour cache for identifiable English PSA 10 cards, keyed by name,
+set, full number and printing. A Buy Now detail retains its original observation
+time even when the seven-day listing cache supplies it. Dry runs read this
+cache without persisting new prices. Fresh auction details take precedence.
+A missing price can use a cached reference, never a cached bid. Unchecked
+lots with a cached reference stay outside ranking. The cache uses the existing
+private tracker store and works without a tracker API key. Without private
+storage in Actions it is limited to the current run.
+
+The scanner sorts checked lots by estimated Card Ladder markup before spending
+up to five new tracker lookups. In ladder mode, stale bids, missing valuations
+and below-target lots only use cached tracker data. When the tracker is
+unavailable, the scanner still evaluates Card Ladder prices. An absent
+benchmark leaves the listing available for review. Quotes older than the
+five-minute threshold retain their reference data and lose the bid estimate.
+
+Auction requests start at least 12.5 seconds apart, including retries.
+This targets the [five requests per minute tier](https://crawlora.net/pricing).
+A 511-row scan with 44 detail requests uses 51 attempts without retries
+and takes at least 10 minutes 25 seconds. At 125 attempts the pacing alone
+takes about 26 minutes. Auction jobs have a 35-minute timeout.
+Other consumers of the same key can still trigger throttling. Both live and preview emails fill remaining slots after ranked and uncertain
+lots with unverified matches, even if every detail request fails. A missing
+price is shown as unknown. Known over-budget lots are excluded. Search prices do not
+establish all-in affordability. No extra requests are made for this list.
+
+Discovery visits up to 24 pages per event and examines up to 2,400 rows
+across selected events before requesting details. A full single-event scan
+uses one discovery call, up to 24 searches and up to 100 details. Retries,
+multiple events and shared allowances can reduce coverage. Set max_details
+to zero for discovery only. Search matches are unique eligible lots that
+pass title and preliminary budget filters. The lowest indicated next bids
+(or search prices when unavailable) receive detail checks first. Unknown
+prices sort last. Unverified search prices alone never disqualify a lot.
+The final ranking uses verified detail checks and the selected valuation.
+
+At the defaults a $125 hammer costs $150. With $5 extra expenses the
+capital ceiling falls to $120.83. The displayed **Effective max bid** uses the resale
+valuation and required markup, independent of the budget. At $240 resale with
+20% markup and 20% premium it shows $166.66. The $125 budget ceiling still
+limits eligibility for a $150 all-in budget. See `auction-palkia.html`. Alternative reference
+ceilings are comparisons only. If a next bid is unavailable, current-bid
+economics can overstate the remaining opportunity. Verify the actual next
+increment, expenses and closing window on the lot.
+
+### Price verification and coverage
+
+[Crawlora Auctions](https://crawlora.net/docs/fanatics-collect/fanaticscollect-auctions)
+provides event windows. [Search](https://crawlora.net/docs/fanatics-collect/fanaticscollect-search)
+documents an inclusive price range. Its weekly premium treatment is
+unspecified. The [Listing example](https://crawlora.net/docs/fanatics-collect/fanaticscollect-listing)
+shows an $11 bid and $13.20 completed sale. This agrees with the
+[Fanatics premium policy](https://support.fanaticscollect.com/frequently-asked-questions-r1I0QA7plg).
+A paired authenticated live weekly sample was unavailable during development.
+
+Leave `verified_search_price: unverified` until comparing same-lot live search
+and detail responses against the marketplace. The scanner omits API
+`max_price` in this mode. It uses the detail bid as hammer and requires the
+search price to agree either directly or after one premium. It rejects
+conflicts before tracker calls. With explicitly zero bids it uses the
+starting price. The scanner recognizes explicit USD next-bid objects when
+present. Field availability and actual bid increments remain unverified.
+
+After verification, `hammer` sends the capital hammer ceiling to Search.
+`premium_included` sends the cap less additional expenses. Both enforce
+the selected interpretation and recheck affordability locally. The budget
+covers configured expenses only. No taxes or shipping charges are inferred.
+Weekly auctions have no seller certification or vault metadata requirement.
+When present, vault transactions supply comparable sales. The Buy Now job
+retains its separate vault filter.
+
 ## Project layout
 
 ```text
@@ -261,8 +412,7 @@ Copy the disabled Charizard example, give it a **unique** ID, set enabled=true,
 modify its filters, validate it, and create a small scheduled caller workflow
 pointing to it. The generic `SearchQuery` supports the documented search fields,
 including `q` for free text. The current **deal monitor job** deliberately only
-accepts live FIXED listings; the lower-level client also supports auction and
-sold searches for future jobs. The current filter independently checks the
+accepts live FIXED listings; the weekly scanner handles auction lots separately. The current filter independently checks the
 structured fields, but trusts Crawlora for free-text matching.
 
 ### Add a new job type

@@ -10,6 +10,7 @@ import httpx
 from automation.clients.crawlora.budget import AttemptBudget
 from automation.clients.crawlora.client import CrawloraClient
 from automation.clients.crawlora.fanatics.client import FanaticsClient
+from automation.clients.crawlora.fanatics.ladder import LadderCache
 from automation.clients.pokemon_price_tracker.budget import DailyBudget
 from automation.clients.pokemon_price_tracker.client import TrackerClient
 from automation.clients.pokemon_price_tracker.config import TrackerConfig
@@ -37,12 +38,27 @@ class Services:
                 CrawloraClient(
                     os.environ["CRAWLORA_API_KEY"], budget.reserve,
                     reserve_detail=budget.reserve_detail,
+                    remaining_budget=lambda: budget.remaining,
                 )
             )
         return self._crawlora
 
     def fanatics(self) -> FanaticsClient:
         return FanaticsClient(self.crawlora())
+
+    def ladder(self, dry_run: bool) -> LadderCache:
+        repo = os.getenv("PPT_STATE_REPOSITORY")
+        token = os.getenv("PPT_STATE_TOKEN")
+        if repo and token:
+            try:
+                http = self.stack.enter_context(httpx.Client(
+                    headers={"Authorization": f"Bearer {token}"},timeout=15,trust_env=False))
+                return LadderCache(PrivateRepoStore(http,repo),dry_run=dry_run)
+            except ValueError:
+                logging.getLogger(__name__).warning("Invalid private cache configuration")
+        if repo or os.getenv("GITHUB_ACTIONS"):
+            return LadderCache()
+        return LadderCache(LocalPrivateStore(Path(".local-data/ppt")),dry_run=dry_run)
 
     def tracker(self, config: TrackerConfig, dry_run: bool) -> MarketProvider | None:
         if not config.enabled:

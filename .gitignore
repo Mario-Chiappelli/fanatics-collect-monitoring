@@ -18,3 +18,5 @@ dist/
 .vscode/
 
 .local-data/
+
+/data/_shared/*.lock
