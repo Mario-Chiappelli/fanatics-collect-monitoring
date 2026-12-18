@@ -14,11 +14,12 @@ from automation.jobs.fanatics.email_html import (
     card_art,
     card_header,
     comparison_bars,
+    comparison_button,
     heading,
     layout,
     tracker,
 )
-from automation.jobs.fanatics.report import thumbnail
+from automation.jobs.fanatics.report import comparison_url, thumbnail
 from automation.notifications.models import Notification
 
 from .art import catalog_art
@@ -117,6 +118,9 @@ def listing(
             url,
         ]
     )
+    comparison = comparison_url(item.listing.title)
+    if comparison:
+        text += f"\nCompare Buy Now listings: {comparison}"
     cells = ""
     for label, value in metrics:
         emphasis = (
@@ -159,6 +163,7 @@ def listing(
 <table {TABLE} style="margin-top:10px;font-size:12px">{"".join(lines)}</table>{bars}{ceilings}{tracker(item)}
 <div style="margin:10px 0">{flags}</div>
 <a class="action" href="{escape(url)}" style="display:block;background:{INK};padding:12px;text-align:center;color:white;text-decoration:none;border-radius:8px;font-weight:bold">View auction lot ↗</a>
+{comparison_button(comparison)}
 </td></tr></table></td></tr>"""
     return html, text
 
@@ -172,10 +177,14 @@ def search_card(lot: WeeklyLot, index: int, scan: Scan) -> tuple[str, str]:
     if card and card.set_name:
         title = f"{card.name.title()} #{card.number.upper()}"
         meta += f" · {card.set_name.title()}"
-    src = thumbnail(lot.image_primary) or thumbnail(lot.image_secondary)
+    src = thumbnail(lot.image_primary)
     price = scan.ladder_prices.get(lot.id)
     label = "Card Ladder · cached" if lot.id in scan.cached_ladder else "Card Ladder"
     extra = f"{label} {money(price)}" if price else ""
+    comparison = comparison_url(lot.title)
+    text = f"{lot.title} · {amount} · {extra} · {url}"
+    if comparison:
+        text += f"\nCompare Buy Now listings: {comparison}"
     return compact_card(
         url,
         title,
@@ -185,8 +194,9 @@ def search_card(lot: WeeklyLot, index: int, scan: Scan) -> tuple[str, str]:
         "Search price",
         amount,
         extra,
+        comparison=comparison,
         catalog=None if src else catalog_art(lot.title),
-    ), f"{lot.title} · {amount} · {extra} · {url}"
+    ), text
 
 
 def compact_card(
@@ -199,6 +209,7 @@ def compact_card(
     amount: str,
     extra: str = "",
     *,
+    comparison: str | None,
     catalog: str | None = None,
 ) -> str:
     more = (
@@ -216,7 +227,7 @@ def compact_card(
 <div class="sub" style="font-size:12px;color:#526580;margin:4px 0 10px">{escape(meta)}</div>
 <table {TABLE}><tr><td><small class="sub">{label}</small><br><b style="font-size:21px">{amount}</b></td>
 <td align="right"><a class="action" style="display:inline-block;background:#23458a;color:white;border-radius:8px;padding:10px;font-size:13px;text-decoration:none" href="{url}">View lot ↗</a></td></tr></table>
-</td></tr></table>{more}</td></tr>"""
+</td></tr></table>{more}{comparison_button(comparison)}</td></tr>"""
 
 
 def render(scan: Scan, cfg: AuctionConfig, preview: bool = False) -> Notification:

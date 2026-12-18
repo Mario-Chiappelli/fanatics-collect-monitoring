@@ -935,6 +935,8 @@ class ScanTests(unittest.TestCase):
                 report.body.index("Ranked opportunities"),
                 report.body.index("Matching lots"),
             )
+            self.assertEqual(report.html.count("Compare Buy Now listings"), 2)
+            self.assertEqual(report.body.count("Compare Buy Now listings"), 2)
             self.assertEqual(report.body.count("/weekly/"), 2)
             self.assertEqual(report.body.count(lot(2)["url"]), 1)
 
@@ -1086,6 +1088,37 @@ class ScanTests(unittest.TestCase):
         )
         row = self.job(benchmark="smart_price", additional_costs=6).scan().uncertain[0]
         self.assertEqual((row.bid_source, row.effective_bid), ("ladder", D("550.55")))
+
+    def test_auction_uses_catalog_front_instead_of_secondary_photos(self):
+        back = "https://images.fanaticscollect.com/back.jpg"
+        self.pages = [
+            [
+                lot(
+                    1,
+                    title="2026 Pokemon Ascended Heroes #226/217 Psyduck Illustration Rare PSA 10",
+                    image_secondary=back,
+                ),
+                lot(
+                    2,
+                    title="2025 Pokemon Mega Evolution Phantasmal Flames IR Mega Diancie Ex #41 PSA 10",
+                    image_secondary=back,
+                ),
+            ]
+        ]
+        self.details[1]["images"] = [
+            {"small": "https://unsafe.invalid/front.jpg"},
+            {"small": back},
+        ]
+        self.details[2]["images"] = [{"side": "back", "small": back}]
+        for limit in (0, 2):
+            report = render(self.job(max_details=limit).scan(), CFG)
+            self.assertNotIn("back.jpg", report.html)
+            self.assertIn(
+                "https://assets.tcgdex.net/en/me/me02.5/226/low.png", report.html
+            )
+            self.assertIn(
+                "https://assets.tcgdex.net/en/me/me02/041/low.png", report.html
+            )
 
     def test_catalog_safety_and_photo_precedence(self):
         from automation.jobs.auction.art import catalog_art

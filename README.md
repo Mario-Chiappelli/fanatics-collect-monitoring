@@ -114,9 +114,11 @@ with no confirmed next bid, the lot is also held for review. Set `notify: false`
 Auction emails show up to 100 lots by default. Every evaluated lot uses
 the full financial layout. Search-only matches show unverified prices.
 Temporary feature-branch previews show five results. Images come from the
-first trusted photo in the listing details or either search thumbnail.
+first listing photo or the primary search thumbnail. Secondary photos are
+skipped because they may show the card back.
 When a photo is unavailable, the report labels reference images as Catalog art.
-Supported English sets use [Pokémon TCG set IDs](https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/sets/en.json)
+Mega Evolution sets use [TCGdex](https://tcgdex.dev/) front artwork.
+Other supported English sets use [Pokémon TCG set IDs](https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/sets/en.json)
 and the printed card number. External images load when the email is opened.
 Missing or unsupported identities retain the numbered graphic.
 The display limit does not increase provider request budgets.

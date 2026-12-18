@@ -8,7 +8,7 @@ from .analysis import trade_summary
 from .config import NotificationConfig
 from .email_html import render
 from .filters import public_listing_url
-from .report import Opportunity, indicators, window90
+from .report import Opportunity, comparison_url, indicators, window90
 
 __all__ = ["Opportunity", "format_opportunities", "market_lines"]
 
@@ -157,6 +157,8 @@ def format_opportunities(
         )
         if url := public_listing_url(listing.url):
             lines.append(f"View on Fanatics Collect: {url}")
+        if comparison := comparison_url(listing.title):
+            lines.append(f"Compare Buy Now listings: {comparison}")
         lines.append("")
     if cards:
         lines.append(

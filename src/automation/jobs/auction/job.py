@@ -449,7 +449,7 @@ class AuctionJob:
             listing,
             analysis=analysis,
             grader=lot.grading_service,
-            image_url=thumbnail(lot.image_primary) or thumbnail(lot.image_secondary),
+            image_url=thumbnail(lot.image_primary),
         )
         return CheckedLot(detail.auction, terms, item, bids, confirmed)
 

@@ -3,9 +3,9 @@
 import re
 from dataclasses import dataclass
 from decimal import Decimal
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import urlencode, urlsplit, urlunsplit
 
-from automation.clients.pokemon_price_tracker.identity import parse_title
+from automation.clients.pokemon_price_tracker.identity import parse_title, search_query
 from automation.market import MarketResult
 
 from .analysis import Analysis, SalesWindow, Trade
@@ -20,6 +20,21 @@ class Opportunity:
     market: MarketResult | None = None
     grader: str | None = None
     image_url: str | None = None
+
+
+def comparison_url(title: str) -> str | None:
+    """Generate an on-demand search without making a provider request."""
+    card = parse_title(title)
+    if card is None:
+        return None
+    params = urlencode(
+        {
+            "type": "FIXED",
+            "q": f"{search_query(card)} PSA 10",
+            "sortBy": "prod_item_state_v1_price_asc",
+        }
+    )
+    return f"https://www.fanaticscollect.com/marketplace?{params}"
 
 
 def thumbnail(url: str | None) -> str | None:

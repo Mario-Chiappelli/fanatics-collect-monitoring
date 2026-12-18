@@ -5,12 +5,14 @@ import unittest
 from dataclasses import replace
 from datetime import UTC, datetime
 from decimal import Decimal
+from html import escape
 from pathlib import Path
 from unittest.mock import patch
 
 from automation.__main__ import main
 from automation.jobs.fanatics.config import NotificationConfig
 from automation.jobs.fanatics.formatter import format_opportunities
+from automation.jobs.fanatics.report import comparison_url
 from automation.notifications.email import EmailNotifier
 from tools.preview_email import NOW, examples
 
@@ -27,6 +29,22 @@ class ReportTests(unittest.TestCase):
             NotificationConfig(**options),
             NOW,
         )
+
+    def test_comparison_search_in_both_email_formats(self):
+        link = comparison_url(self.dawn.listing.title)
+        self.assertIsNotNone(link)
+        self.assertIn(f'href="{escape(link)}"', self.mail().html)
+        self.assertIn(f"Compare Buy Now listings: {link}", self.mail().body)
+        self.assertIsNone(comparison_url("Unidentified card"))
+        expected = (
+            "https://www.fanaticscollect.com/marketplace?type=FIXED"
+            "&q=Ascended+Heroes+Psyduck+%23226+PSA+10&sortBy=prod_item_state_v1_price_asc"
+        )
+        for title in (
+            "2026 Pokemon Ascended Heroes #226/217 Psyduck Illustration Rare PSA 10",
+            "2026 Pokemon Ascended Heroes IR Psyduck #226 PSA 10 GEM MINT",
+        ):
+            self.assertEqual(comparison_url(title), expected)
 
     def test_dawn_and_common_scale(self):
         report = self.mail()

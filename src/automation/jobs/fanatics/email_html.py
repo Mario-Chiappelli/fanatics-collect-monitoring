@@ -6,7 +6,14 @@ from html import escape
 
 from .analysis import Trade
 from .filters import public_listing_url
-from .report import Opportunity, identity, indicators, thumbnail, window90
+from .report import (
+    Opportunity,
+    comparison_url,
+    identity,
+    indicators,
+    thumbnail,
+    window90,
+)
 
 INK = "#122343"
 MUTED = "#51667b"
@@ -55,7 +62,11 @@ def heading(text: str) -> str:
 
 def card_art(image_url: str | None, title: str, index: int, width: int = 44, *, catalog: str | None = None) -> str:
     src = thumbnail(image_url)
-    if not src and catalog and re.fullmatch(r"https://images[.]pokemontcg[.]io/[a-z0-9]+/[0-9]+[.]png",catalog):
+    if not src and catalog and re.fullmatch(
+        r"https://(?:images[.]pokemontcg[.]io/[a-z0-9]+/[0-9]+"
+        r"|assets[.]tcgdex[.]net/en/me/me0(?:[1-5]|2[.]5)/[0-9]{3}/low)[.]png",
+        catalog,
+    ):
         src = catalog
     if src:
         art = (
@@ -269,6 +280,17 @@ def signals(item: Opportunity, trade: Trade) -> str:
     return f'<div style="margin-top:10px">{"".join(badges)}</div>' if badges else ""
 
 
+def comparison_button(url: str | None) -> str:
+    if not url:
+        return ""
+    return (
+        f'<a href="{escape(url)}" style="display:block;margin-top:9px;padding:11px;'
+        'border:1px solid #b3c8eb;border-radius:8px;background:#eaf2fc;color:#23458a;'
+        'font-size:14px;font-weight:bold;text-decoration:none;text-align:center">'
+        'Compare Buy Now listings ↗</a>'
+    )
+
+
 def render_card(item: Opportunity, trade: Trade, index: int) -> str:
     notes = signals(item, trade)
     button = ""
@@ -279,7 +301,7 @@ font-size:15px;font-weight:bold;text-decoration:none;line-height:46px">View on F
     return f"""<tr><td style="padding-top:14px"><table {TABLE}><tr>
 <td class="pad panel" bgcolor="#ffffff" style="padding:22px;border:1px solid #dbe3ec;border-radius:14px;color:{INK}">
 {card_header(item, index)}{financials(item, trade)}{valuations(item, trade)}
-{sales(item, trade)}{tracker(item)}{notes}{button}</td></tr></table></td></tr>"""
+{sales(item, trade)}{tracker(item)}{notes}{button}{comparison_button(comparison_url(item.listing.title))}</td></tr></table></td></tr>"""
 
 
 def render(
