@@ -40,6 +40,8 @@ class CrawloraClient:
         self.reserve_detail = reserve_detail or reserve_attempt
         self.sleep = sleep
         self.max_attempts = max_attempts
+        self.min_interval_seconds = 0.0
+        self._next_request = 0.0
         self.attempts = 0
         self.successes = 0
         self.remaining_requests: int | None = None
@@ -66,7 +68,13 @@ class CrawloraClient:
                 if self.remaining_requests <= 0:
                     raise BudgetExceeded("Run request limit reached")
                 self.remaining_requests -= 1
+            if self.min_interval_seconds:
+                wait = self._next_request - time.monotonic()
+                if wait > 0:
+                    self.sleep(wait)
             reserve()
+            if self.min_interval_seconds:
+                self._next_request = time.monotonic() + self.min_interval_seconds
             self.attempts += 1
             delay = 2 ** (attempt - 1)
             try:

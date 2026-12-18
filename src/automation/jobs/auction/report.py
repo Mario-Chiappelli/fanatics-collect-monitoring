@@ -155,6 +155,10 @@ def render(scan: Scan, cfg: AuctionConfig, preview: bool = False) -> Notificatio
     title = "Fanatics Collect · Weekly Auctions"
     status = "Partial" if scan.partial else "Complete"
     summary = f"{len(scan.ranked)} {'candidate' if len(scan.ranked) == 1 else 'candidates'} · {scan.evaluated} evaluated"
+    if scan.matched_lots and not scan.evaluated:
+        summary = f"{scan.matched_lots} search {'match' if scan.matched_lots == 1 else 'matches'} · 0 evaluated"
+    if not scan.ranked and scan.reportable:
+        summary = f"{scan.reportable} {'lot' if scan.reportable == 1 else 'lots'} to review · 0 ranked"
     subtitle = f"{eastern(scan.now)} · {', '.join(cfg.search_terms)}"
     subtitle += (
         f" · Cap {money(cfg.maximum_acquisition_cost)} · Premium {cfg.buyer_premium:.2%}"
@@ -178,19 +182,19 @@ def render(scan: Scan, cfg: AuctionConfig, preview: bool = False) -> Notificatio
     )
     body = [title, summary, subtitle, notice]
     html = f'<tr><td class="sub" style="padding:12px 6px;color:{INK};font-size:13px">{escape(notice)}</td></tr>'
-    if preview and not scan.ranked and not scan.uncertain:
+    empty_preview = preview and not scan.ranked and not scan.uncertain
+    if empty_preview:
         stats = f"Returned {scan.discovered} · Evaluated {scan.evaluated}"
         reasons = [f"{count} × {reason}" for reason, count in scan.reasons.items()]
-        if scan.invalid:
-            reasons.append(f"{scan.invalid} invalid rows or details")
+
         if scan.duplicates:
             reasons.append(f"{scan.duplicates} duplicates")
         if not scan.discovered:
             reasons.append("No search rows available for this preview")
         for line in [stats, *reasons]:
             body.append(line)
-            html += f'<tr><td style="padding:5px 12px;font-size:13px;color:{INK}">{escape(line)}</td></tr>'
-        if scan.samples:
+            html += f'<tr><td class="panel" bgcolor="#ffffff" style="padding:5px 12px;font-size:13px;color:{INK}">{escape(line)}</td></tr>'
+        if scan.samples and not scan.unchecked:
             label = "Excluded lots · not recommendations"
             body.append(label)
             html += f"<tr><td>{heading(label)}</td></tr>"
@@ -215,11 +219,24 @@ def render(scan: Scan, cfg: AuctionConfig, preview: bool = False) -> Notificatio
             card, text = listing(row, shown, cfg, scan)
             html += card
             body.append(text)
+    remaining = cfg.max_results - shown
+    if scan.unchecked and remaining:
+        label = "Matching lots · prices unverified"
+        note = "Search prices only. Verify the next bid, all-in cost and vault eligibility."
+        body.extend([label, note])
+        html += f'<tr><td>{heading(label)}</td></tr><tr><td class="sub" style="padding:8px;font-size:13px;color:#506480">{note}</td></tr>'
+        for key, name, amount in scan.unchecked[:remaining]:
+            shown += 1
+            url = f"https://www.fanaticscollect.com/weekly/{UUID(key)}"
+            body.append(f"{name} · {money(amount)} · {url}")
+            html += f'<tr><td class="panel" bgcolor="#ffffff" style="padding:12px;border-bottom:4px solid #edf2fa;font-size:14px;color:{INK}"><b>{escape(name)}</b><br><b>{money(amount)}</b> · Search price · <a class="sub" style="color:#2453ad" href="{url}">View lot</a></td></tr>'
     footer = (
-        f"Showing {shown} of {len(scan.ranked) + len(scan.uncertain)}. Only the effective max bid applies both ceilings. "
+        f"Showing {shown} of {scan.reportable}. Only the effective max bid applies both ceilings. "
         "Estimates use the next bid when known, otherwise the current or opening bid. "
         "Ceilings are theoretical. Verify increments, expenses, vault delivery and lot close before bidding."
     )
+    if not scan.ranked:
+        footer = f"Showing {shown} of {scan.reportable}. Check live bids and all expenses before bidding."
     return Notification(
         f"Weekly auctions | {summary} | {status}",
         "\n\n".join([*body, footer]),

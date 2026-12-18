@@ -105,5 +105,19 @@ class WeeklyDetail(DetailBase, NextBid):
     starting_price: Money | None = None
 
     bid_count: int | None = Field(default=None, ge=0)
+
+    @field_validator("auction", mode="before")
+    @classmethod
+    def weekly_event(cls, value: object) -> object:
+        # The documented detail example omits fields present in event discovery.
+        # Never overwrite contradictory fields. The job also checks the selected URN.
+        if (
+            isinstance(value, dict)
+            and value.get("type") == "CollectWeeklyAuction"
+            and value.get("id")
+        ):
+            return {"marketplace": "WEEKLY", "urn": f"WEEKLY:{value['id']}", **value}
+        return value
+
     auction: Auction | None = None
     title: str | None = None

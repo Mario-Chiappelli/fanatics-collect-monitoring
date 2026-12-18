@@ -89,9 +89,9 @@ prices and skip snapshot, identity and alert writes. Use the same data
 directory for both jobs, serialize local runs and avoid running locally
 against an account in use by Actions. Local Crawlora ledgers cannot see
 pending GitHub runs. To send a real report, configure email and omit both
-`--dry-run` and `--preview-report`. A real scan sends only when at least one lot qualifies.
+`--dry-run` and `--preview-report`. Real reports include ranked opportunities, uncertain valuations and unverified search matches. Empty reports stay silent.
 Explicit previews can show zero matches. The offline command also generates
-`auction-success`, `auction-rejected`, `auction-missing` and `auction-zero` examples.
+`auction-success`, `auction-rejected`, `auction-missing`, `auction-limited` and `auction-zero` examples.
 Live event scans show partial coverage until price semantics are verified.
 A quote aged at least `bid_freshness_seconds` (300 by default) since retrieval
 moves to review. This cannot detect provider-side lag. At the bid ceiling
@@ -110,6 +110,14 @@ with no confirmed next bid, the lot is also held for review. Set `notify: false`
 | `max_crawlora_requests`, `max_details` | 35, 10 | All HTTP attempts including retries, and distinct fresh detail requests |
 | `max_new_lookups` | 5 | Uncached tracker resolutions. Zero permits cache hits only. Shared credit limits still apply per attempt |
 | `max_listings`, `max_results` | 2400, 25 | Search rows examined and maximum lots shown, ranked first |
+
+Auction requests start at least 12.5 seconds apart, including retries.
+This targets the [five requests per minute tier](https://crawlora.net/pricing).
+Ten attempts take at least 113 seconds and 35 take about seven minutes.
+Other consumers of the same key can still trigger throttling. Both live and preview emails fill remaining slots after ranked and uncertain
+lots with unverified matches, even if every detail request fails. A missing
+price is shown as unknown. Known over-budget lots are excluded. Search prices do not
+establish all-in affordability. No extra requests are made for this list.
 
 Discovery visits up to 24 pages per event and examines up to 2,400 rows
 across selected events before requesting details. A full single-event scan

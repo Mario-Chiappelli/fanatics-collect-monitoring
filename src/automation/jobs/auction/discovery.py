@@ -129,6 +129,10 @@ class Bids:
     observed_at: datetime | None = None
 
 
+class UnverifiedLot(ValueError):
+    """A fixed, safe explanation for a failed lot check."""
+
+
 def check_bids(lot: WeeklyLot, detail: WeeklyDetail, cfg: AuctionConfig) -> Bids | None:
     """Return None for over-budget lots. Uncorroborated quotes cannot be valued."""
     current, start = usd(detail.current_bid), usd(detail.starting_price)
@@ -137,16 +141,16 @@ def check_bids(lot: WeeklyLot, detail: WeeklyDetail, cfg: AuctionConfig) -> Bids
             field.currency.upper() != "USD"
             or field.amount != field.amount.quantize(Decimal(".01"))
         ):
-            raise ValueError("Currency mismatch")
+            raise UnverifiedLot("Currency mismatch")
     if detail.bid_count == 0:
         if current is not None and current != start:
-            raise ValueError("Conflicting opening bid")
+            raise UnverifiedLot("Conflicting opening bid")
         current = None
         hammer = start
     else:
         hammer = current
     if not hammer or (start and hammer < start):
-        raise ValueError("Missing or inconsistent hammer")
+        raise UnverifiedLot("Missing or inconsistent hammer")
     if hammer > capital_limit(cfg):
         return None
     price = usd(lot.current_price)
@@ -158,12 +162,12 @@ def check_bids(lot: WeeklyLot, detail: WeeklyDetail, cfg: AuctionConfig) -> Bids
             "unverified": (hammer, with_premium),
         }
         if price not in allowed[cfg.verified_search_price]:
-            raise ValueError("Search and detail disagree")
+            raise UnverifiedLot("Search and detail disagree")
     elif current is not None or (
         lot.current_price
         and (lot.current_price.currency != "USD" or lot.current_price.amount != 0)
     ):
-        raise ValueError("No matching USD price")
+        raise UnverifiedLot("No matching USD price")
     minimum = None
     for quote in (*lot.quotes(), *detail.quotes()):
         if quote is not None:
@@ -174,7 +178,7 @@ def check_bids(lot: WeeklyLot, detail: WeeklyDetail, cfg: AuctionConfig) -> Bids
                 or value < hammer
                 or (current and value == current)
             ):
-                raise ValueError("Invalid next bid")
+                raise UnverifiedLot("Invalid next bid")
             minimum = max(minimum or value, value)
     basis = minimum or hammer
     if (

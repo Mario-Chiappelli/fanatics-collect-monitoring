@@ -74,12 +74,17 @@ class Scan:
     uncertain: list[Candidate] = field(default_factory=list)
     partial: set[str] = field(default_factory=set)
 
+    unchecked: list[tuple[str, str, Decimal | None]] = field(default_factory=list)
     samples: list[tuple[str, Decimal | None, str]] = field(default_factory=list)
     reasons: dict[str, int] = field(default_factory=dict)
 
+    @property
+    def reportable(self) -> int:
+        return len(self.ranked) + len(self.uncertain) + len(self.unchecked)
+
     def rejected(self, title: str, price: Decimal | None, reason: str) -> None:
         self.reasons[reason] = self.reasons.get(reason, 0) + 1
-        if len(self.samples) < 5:
+        if reason != "No matching title term" and len(self.samples) < 5:
             self.samples.append((" ".join(title.split())[:160], price, reason))
 
     def evaluate(

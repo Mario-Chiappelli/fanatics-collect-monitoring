@@ -34,7 +34,9 @@ def build_deal_monitor(config: JobConfig, services: Services, dry_run: bool) -> 
 def build_auction(config: JobConfig, services: Services, dry_run: bool) -> Job:
     if not isinstance(config, AuctionConfig):
         raise TypeError("Wrong configuration for auction scanner")
-    services.crawlora().remaining_requests = config.max_crawlora_requests
+    transport = services.crawlora()
+    transport.remaining_requests = config.max_crawlora_requests
+    transport.min_interval_seconds = 12.5  # Keep auction traffic below five starts per minute.
     market = services.tracker(config.pokemon_price_tracker, dry_run)
     if isinstance(market, TrackerProvider):
         market.remaining_lookups = config.max_new_lookups

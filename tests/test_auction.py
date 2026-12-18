@@ -627,7 +627,7 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(len(scan.ranked), 1)
         self.assertIn("Malformed search rows", scan.partial)
         self.pages = [[lot()]]
-        self.details[1] = detail(current_bid=None)
+        self.details[1] = detail(is_closed=True)
         self.job().execute(
             JobContext(
                 "test", JsonStateStore(self.root), logging.getLogger("test"), False
@@ -702,7 +702,7 @@ class ScanTests(unittest.TestCase):
         self.assertIn("Returned 2 · Evaluated 0", preview.body)
         self.assertIn("No matching title term", preview.html)
         self.assertIn("Over acquisition cap", preview.html)
-        self.assertIn("Pikachu &lt;b&gt;", preview.html)
+        self.assertNotIn("Pikachu", preview.html)
         self.assertNotIn("Pikachu", render(scan, job.cfg).html)
         self.assertEqual(len(self.calls), 3)
         self.market.lookup.assert_not_called()
@@ -735,4 +735,106 @@ class ScanTests(unittest.TestCase):
             (4, 1, 3, 0),
         )
         self.assertEqual(len(self.calls), 3)
+        self.market.lookup.assert_not_called()
+
+    def test_compact_weekly_event_must_still_match(self):
+        self.pages = [[lot()]]
+        event = self.details[1]["auction"]
+        event.pop("urn")
+        event.pop("marketplace")
+        event["type"] = "CollectWeeklyAuction"
+        self.assertEqual(len(self.job().scan().ranked), 1)
+        event["id"] = "another"
+        self.assertFalse(self.job().scan().ranked)
+        self.market.lookup.assert_called_once()
+
+    def test_rate_limited_preview_preserves_search_matches(self):
+        rows = [lot(n, title="Unrelated PSA 10") for n in range(1000, 1455)]
+        rows += [lot(n, bid=20 + n, title=TITLE + " <Rare>") for n in range(1, 57)]
+        self.pages = [rows[i : i + 100] for i in range(0, len(rows), 100)]
+        self.details[1] = detail(1, 21)
+        del self.details[1]["auction"]["status"]
+        self.details[2] = detail(2, 25)
+
+        def limited(request):
+            if request.url.path.endswith(lot(3)["id"]):
+                return httpx.Response(429)
+            return self.request(request)
+
+        with CrawloraClient(
+            "mock", self.reserve, transport=httpx.MockTransport(limited), sleep=Mock()
+        ) as client:
+            client.min_interval_seconds = 12.5
+            self.client = client
+            job = self.job(max_results=5)
+            scan = job.scan()
+            self.assertEqual(
+                (scan.examined, scan.matched_lots, scan.details, scan.evaluated),
+                (511, 56, 3, 0),
+            )
+            self.assertEqual(client.attempts, 10)
+            self.assertEqual(client.sleep.call_count, 9)
+            report = render(scan, job.cfg, True)
+            for phrase in (
+                "Crawlora rate limit reached",
+                "auction.status",
+                "Search and detail disagree",
+                "$23.00",
+                "&lt;Rare&gt;",
+            ):
+                self.assertIn(phrase, report.html)
+            self.assertNotIn("Unrelated", report.html)
+            self.assertEqual(report.html.count("View lot"), 5)
+            self.assertIn("Matching lots", render(scan, job.cfg).html)
+            self.market.lookup.assert_not_called()
+
+    def test_live_fallback_without_detail_or_market_price(self):
+        self.pages = [[lot(1, current_price=None)]]
+        self.details[1] = detail(current_bid=None)
+        context = JobContext(
+            "test", JsonStateStore(self.root), logging.getLogger("test"), False
+        )
+        self.job().execute(context)
+        report = self.mail.send.call_args.args[0]
+        self.assertIn("Matching lots", report.html)
+        self.assertIn("Unknown", report.body)
+        self.assertIn(lot(1)["url"], report.body)
+        self.assertNotIn("Potential profit", report.html)
+        self.details[1] = detail()
+        self.pages = [[lot()]]
+        self.market.lookup.return_value = MarketResult(provider="test")
+        self.job().execute(context)
+        self.assertEqual(self.mail.send.call_count, 2)
+        self.assertIn(
+            "Primary price unavailable", self.mail.send.call_args.args[0].body
+        )
+
+    def test_mixed_report_fills_slots_without_duplicates(self):
+        cfg = AuctionConfig(id="test", max_details=1, max_results=2)
+        scan = self.job(max_details=1, max_results=2).scan()
+        for preview in (True, False):
+            report = render(scan, cfg, preview)
+            self.assertIn("Showing 2 of 3", report.body)
+            self.assertLess(
+                report.body.index("Ranked opportunities"),
+                report.body.index("Matching lots"),
+            )
+            self.assertEqual(report.body.count("/weekly/"), 2)
+            self.assertEqual(report.body.count(lot(2)["url"]), 1)
+
+    def test_search_interruption_preserves_first_page(self):
+        self.client.remaining_requests = 2
+        scan = self.job().scan()
+        self.assertEqual(len(scan.unchecked), 2)
+        self.assertEqual(scan.details, 0)
+        self.market.lookup.assert_not_called()
+
+    def test_unverified_excludes_confirmed_failures(self):
+        self.details[1]["vault_item"] = None
+        self.details[2]["is_closed"] = True
+        self.details[3]["next_bid"] = money("125.01")
+        self.details[3]["status"] = "UNKNOWN"
+        scan = self.job().scan()
+        self.assertEqual([key for key, _, _ in scan.unchecked], [lot(1)["id"]])
+        self.assertEqual(scan.excluded_budget, 1)
         self.market.lookup.assert_not_called()

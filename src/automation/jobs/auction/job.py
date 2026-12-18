@@ -23,7 +23,14 @@ from automation.market import MarketProvider
 from automation.notifications.base import Notifier
 
 from .config import AuctionConfig
-from .discovery import check_bids, exclusion_reason, match_terms, query, select
+from .discovery import (
+    UnverifiedLot,
+    check_bids,
+    exclusion_reason,
+    match_terms,
+    query,
+    select,
+)
 from .economics import acquisition, capital_limit
 from .ranking import Scan
 from .report import render
@@ -64,7 +71,7 @@ class AuctionJob:
         outcome = "failed"
         try:
             self._scan(scan)
-            if not self.cfg.notify or (not context.dry_run and not scan.ranked):
+            if not self.cfg.notify or (not context.dry_run and not scan.reportable):
                 outcome = "skipped_mail"
                 return
             report = render(scan, self.cfg, context.dry_run)
@@ -144,6 +151,7 @@ class AuctionJob:
         if capital_limit(self.cfg) <= 0:
             scan.partial.add("Budget cannot cover a positive bid")
             return scan
+        matches: dict[str, Match] = {}
         try:
             events = []
             for row in self.client.auctions():
@@ -162,7 +170,6 @@ class AuctionJob:
             scan.events = select(events, now, self.cfg)
             if scan.events and self.cfg.verified_search_price == "unverified":
                 scan.partial.add("Price basis pending live verification")
-            matches: list[Match] = []
             self._search(scan, matches)
             self._enrich(scan, matches)
         except BudgetExceeded:
@@ -172,10 +179,20 @@ class AuctionJob:
             scan.partial.add(f"{stage} · {exc}")
         except ValidationError:
             scan.partial.add("Invalid auction response")
-        scan.finalize(self.clock(), self.cfg)
+        now = self.clock()
+        # Preserve unresolved matches even if the provider stopped during pagination.
+        for event, lot, _ in sorted(matches.values(), key=detail_priority):
+            price = usd(lot.current_price)
+            if not event.closing(now):
+                scan.partial.add("Event window expired during scan")
+                continue
+            if price is not None and price > self.cfg.maximum_acquisition_cost:
+                continue
+            scan.unchecked.append((lot.id, lot.title[:160], price))
+        scan.finalize(now, self.cfg)
         return scan
 
-    def _search(self, scan: Scan, matches: list[Match]) -> None:
+    def _search(self, scan: Scan, matches: dict[str, Match]) -> None:
         seen = set()
         cfg = self.cfg
         pending = list(scan.events)
@@ -254,33 +271,35 @@ class AuctionJob:
                         )
                         scan.excluded_budget += 1
                         continue
-                    matches.append((event, lot, terms))
+                    matches[lot.id] = (event, lot, terms)
                     scan.matched_lots += 1
             if not pending:
                 return
         scan.partial.add("Pagination limit")
 
-    def _enrich(self, scan: Scan, matches: list[Match]) -> None:
-        if len(matches) > self.cfg.max_details:
+    def _enrich(self, scan: Scan, matches: dict[str, Match]) -> None:
+        ordered = sorted(matches.values(), key=detail_priority)
+        if len(ordered) > self.cfg.max_details:
             scan.partial.add("Detail limit")
-        for event, lot, terms in sorted(matches, key=detail_priority)[
-            : self.cfg.max_details
-        ]:
+        for event, lot, terms in ordered[: self.cfg.max_details]:
             attempts = self.client.client.attempts
             try:
                 self._lot(scan, event, lot, terms)
+                del matches[lot.id]
             except CrawloraUnavailable:
                 raise
-            except (CrawloraError, ValueError, DecimalException):
-                scan.rejected(
-                    lot.title,
-                    usd(lot.current_price),
-                    "Unverified details or bid",
-                )
+            except (CrawloraError, ValueError, DecimalException) as exc:
+                reason = "Invalid lot details"
+                if isinstance(exc, ValidationError):
+                    error = exc.errors(include_input=False, include_url=False)[0]
+                    field = ".".join(map(str, error["loc"]))
+                    reason = f"Invalid detail field · {field}"
+                elif isinstance(exc, (UnverifiedLot, CrawloraError)):
+                    reason = str(exc)
+                scan.rejected(lot.title, usd(lot.current_price), reason)
                 scan.invalid += 1
-                scan.partial.add("Unverified lot details or prices")
+                scan.partial.add("Unverified rows or details")
             finally:
-                # A denied reservation never reached the provider. Count retries once per lot.
                 if self.client.client.attempts > attempts:
                     scan.details += 1
 
@@ -293,8 +312,17 @@ class AuctionJob:
             scan.rejected(lot.title, usd(lot.current_price), "Lot closed or inactive")
             scan.excluded_search += 1
             return
+        # A failed secondary check must never restore an unaffordable lot.
+        quotes = (detail.current_bid, detail.starting_price, *detail.quotes())
+        if any(
+            quote and usd(quote) and quote.amount > capital_limit(self.cfg)
+            for quote in quotes
+        ):
+            scan.rejected(lot.title, usd(lot.current_price), "Over acquisition cap")
+            scan.excluded_budget += 1
+            return
         if detail.is_closed is None and not detail.status:
-            raise ValueError("Missing lot status")
+            raise UnverifiedLot("Missing lot status")
         if detail.status and detail.status.upper() in {
             "CLOSED",
             "STATUS_CLOSED",
@@ -316,25 +344,26 @@ class AuctionJob:
             "OPEN",
             "STATUS_OPEN",
         }:
-            raise ValueError("Unconfirmed lot status")
-        if (
-            not detail.auction
-            or detail.auction.urn != event.urn
-            or not detail.auction.closing(observed)
+            raise UnverifiedLot("Unconfirmed lot status")
+        if detail.auction and (
+            detail.auction.urn != event.urn
+            or detail.auction.status in {"CLOSED", "SOLD", "CANCELLED", "PREVIEW"}
         ):
-            raise ValueError("Cannot confirm active auction")
+            scan.excluded_search += 1
+            return
+        if not detail.auction or not detail.auction.closing(observed):
+            raise UnverifiedLot("Cannot confirm active auction")
         if (
             detail.auction.starts_at != event.starts_at
             or detail.auction.ends_at != event.ends_at
         ):
-            raise ValueError("Event window changed")
+            raise UnverifiedLot("Event window changed")
         if detail.title and detail.title.strip() != lot.title.strip():
-            raise ValueError("Lot changed")
-        vault = detail.vault_item
-        if not vault or not any(vault.model_dump(exclude_none=True).values()):
-            scan.rejected(lot.title, usd(lot.current_price), "Vault status unconfirmed")
             scan.excluded_search += 1
             return
+        vault = detail.vault_item
+        if not vault or not any(vault.model_dump(exclude_none=True).values()):
+            raise UnverifiedLot("Vault status unconfirmed")
         bids = check_bids(lot, detail, self.cfg)
         if not bids:
             scan.rejected(lot.title, usd(lot.current_price), "Over acquisition cap")

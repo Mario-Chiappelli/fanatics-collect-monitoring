@@ -42,6 +42,23 @@ def fixture(case: str = "multiple") -> Notification:
         starts_at=NOW - timedelta(days=5),
         ends_at=NOW + timedelta(hours=8),
     )
+    if case == "limited":
+        scan = Scan(NOW, examined=511, discovered=511, matched_lots=56, details=3)
+        scan.partial.add("Crawlora rate limit reached")
+        scan.reasons = {"No matching title term": 455, "Unverified details": 2}
+        scan.unchecked = [
+            (
+                str(UUID(int=i)),
+                f"Sample · Mega Evolution IR {name} PSA 10",
+                Decimal(20 + i),
+            )
+            for i, name in enumerate(
+                ("Shedinja #144", "Helioptile #143", "Weavile #228"), 1
+            )
+        ]
+
+        scan.events = [event]
+        return render(scan, cfg, True)
     sample = examples()["positive"][0]
     cases = {
         "multiple": (1, 2, 3),
@@ -100,7 +117,7 @@ def fixture(case: str = "multiple") -> Notification:
 if __name__ == "__main__":
     directory = Path(".local-data/email-previews")
     directory.mkdir(parents=True, exist_ok=True)
-    for name in ("multiple", "success", "missing", "rejected", "zero"):
+    for name in ("multiple", "success", "missing", "rejected", "zero", "limited"):
         output = directory / (
             "auction.html" if name == "multiple" else f"auction-{name}.html"
         )
