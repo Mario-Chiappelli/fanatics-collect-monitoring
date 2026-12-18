@@ -103,13 +103,14 @@ class WeeklyDetail(DetailBase, NextBid):
     @field_validator("images", mode="before")
     @classmethod
     def photo_urls(cls, value: object) -> tuple[str, ...]:
-        # Preserve front-before-back ordering and ignore malformed optional photos.
+        # Try alternate sizes of the first photo only. Later photos may be backs.
         if not isinstance(value, list):
+            return ()
+        photo = next((entry for entry in value if isinstance(entry, dict)), {})
+        if str(photo.get("side", "")).lower() in {"back", "reverse"}:
             return ()
         return tuple(
             url
-            for photo in value
-            if isinstance(photo, dict)
             for size in ("small", "medium", "thumbnail", "large")
             if isinstance(url := photo.get(size), str)
         )

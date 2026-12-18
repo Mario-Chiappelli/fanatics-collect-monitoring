@@ -3,6 +3,7 @@
 from automation.clients.pokemon_price_tracker.identity import parse_title
 
 # English expansion ID, printed size and total including secret cards.
+# Mega Evolution uses TCGdex set IDs and three-digit collector numbers.
 # https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/sets/en.json
 SETS = {
     "battle styles": ("swsh5", 163, 183),
@@ -30,12 +31,12 @@ SETS = {
     "destined rivals": ("sv10", 182, 244),
     "black bolt": ("zsv10pt5", 86, 172),
     "white flare": ("rsv10pt5", 86, 173),
-    "mega evolution": ("me1", 132, 188),
-    "phantasmal flames": ("me2", 94, 130),
-    "ascended heroes": ("me2pt5", 217, 295),
-    "perfect order": ("me3", 88, 124),
-    "chaos rising": ("me4", 86, 122),
-    "pitch black": ("me5", 84, 120),
+    "mega evolution": ("me01", 132, 188),
+    "phantasmal flames": ("me02", 94, 130),
+    "ascended heroes": ("me02.5", 217, 295),
+    "perfect order": ("me03", 88, 124),
+    "chaos rising": ("me04", 86, 122),
+    "pitch black": ("me05", 84, 120),
 }
 
 
@@ -49,4 +50,6 @@ def catalog_art(title: str) -> str | None:
         return None
     if not number.isascii() or not number.isdecimal() or not 1 <= int(number) <= total:
         return None
+    if code.startswith("me"):
+        return f"https://assets.tcgdex.net/en/me/{code}/{int(number):03d}/low.png"
     return f"https://images.pokemontcg.io/{code}/{int(number)}.png"

@@ -3,9 +3,9 @@
 import re
 from dataclasses import dataclass
 from decimal import Decimal
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import urlencode, urlsplit, urlunsplit
 
-from automation.clients.pokemon_price_tracker.identity import parse_title
+from automation.clients.pokemon_price_tracker.identity import parse_title, search_query
 from automation.market import MarketResult
 
 from .analysis import Analysis, SalesWindow, Trade
@@ -20,6 +20,49 @@ class Opportunity:
     market: MarketResult | None = None
     grader: str | None = None
     image_url: str | None = None
+
+
+def comparison_url(title: str) -> str | None:
+    """Generate an on-demand search without making a provider request."""
+    card = parse_title(title)
+    if card:
+        query = f"{search_query(card)} PSA 10"
+    else:
+        # A browsing link can use seller wording even when pricing needs a verified identity.
+        grade = re.search(r"\bPSA\s*10(?:\.0)?\b(?!\.\d)", title, re.IGNORECASE)
+        if not grade:
+            return None
+        terms = title[: grade.start()] + " " + title[grade.end() :]
+        # Name-first sellers put the set and packaging between Pokémon and #.
+        seller = re.fullmatch(
+            r"([^#]+?)\s+Pok[eé]mon\b[^#]*#([a-z]{0,4}\d+[a-z]?)(?:/[a-z]*\d+)?",
+            terms.strip(),
+            re.IGNORECASE,
+        )
+        if seller and re.search(r"[a-z]", seller[1], re.IGNORECASE):
+            terms = f"{seller[1]} #{seller[2].upper()}"
+        terms = re.sub(
+            r"\b(?:19|20)\d{2}\b|\bPok[eé]mon\b|\bGEM\s+(?:MINT|MT)\b|\b\d{8,}\b",
+            " ",
+            terms,
+            flags=re.IGNORECASE,
+        )
+        terms = re.sub(r"\[\w+\s*:\s*", " ", terms)
+        terms = re.sub(
+            r"(?<!\w)#?([A-Za-z]{0,4}\d+[A-Za-z]?)/[A-Za-z]*\d+\b", r"#\1", terms
+        )
+        terms = " ".join(re.sub(r"[^\w#'’♀♂]+", " ", terms).split())
+        if not terms:
+            return None
+        query = f"{terms} PSA 10"
+    params = urlencode(
+        {
+            "type": "FIXED",
+            "q": query,
+            "sortBy": "prod_item_state_v1_price_asc",
+        }
+    )
+    return f"https://www.fanaticscollect.com/marketplace?{params}"
 
 
 def thumbnail(url: str | None) -> str | None:

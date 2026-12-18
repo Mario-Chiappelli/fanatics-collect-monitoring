@@ -3,6 +3,9 @@ name: Run automation job
 on:
   workflow_call:
     inputs:
+      buy_now_max_price:
+        type: string
+        default: ''
       auction_inputs:
         type: string
         default: ''
@@ -71,6 +74,7 @@ jobs:
       - name: Execute configured job
         id: execute
         env:
+          BUY_NOW_MAX_PRICE: ${{ inputs.buy_now_max_price }}
           AUCTION_INPUTS: ${{ inputs.auction_inputs }}
           JOB_CONFIG: ${{ inputs.config }}
           DRY_RUN: ${{ inputs.dry_run }}
@@ -170,6 +174,7 @@ jobs:
         id: preview
         working-directory: preview
         env:
+          BUY_NOW_MAX_PRICE: ${{ inputs.buy_now_max_price }}
           AUCTION_INPUTS: ${{ inputs.auction_inputs }}
           JOB_CONFIG: ${{ inputs.config }}
           POKEMON_PRICE_TRACKER_API_KEY: ${{ secrets.POKEMON_PRICE_TRACKER_API_KEY }}

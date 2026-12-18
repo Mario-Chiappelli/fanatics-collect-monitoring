@@ -29,11 +29,11 @@ class Services:
         self.data_root = data_root
         self.stack = stack
 
-    def fanatics(self, *, manual_auction: bool = False) -> FanaticsClient:
+    def fanatics(self) -> FanaticsClient:
         limit = int(os.environ.get("CRAWLORA_MONTHLY_ATTEMPT_LIMIT") or "1800")
         budget = AttemptBudget(
             JsonStateStore(self.data_root / "_shared"), limit,
-            enforce_daily_limit=not manual_auction,
+            enforce_daily_limit=os.getenv("GITHUB_EVENT_NAME") != "workflow_dispatch",
         )
         transport = self.stack.enter_context(
             CrawloraClient(

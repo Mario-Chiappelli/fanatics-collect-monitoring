@@ -223,7 +223,8 @@ INFO [fanatics-pokemon-deals] Preview only: no job state changes
 ```
 
 Numbers above are illustrative. Preview performs a real Crawlora search and up to
-100 uncached detail lookups subject to the daily allowance. Each request reserves an attempt and may
+100 uncached detail lookups. Manual runs and previews bypass the local daily
+Crawlora allowance and share the monthly attempt limit with scheduled jobs. Each request reserves an attempt and may
 consume a credit. The shared budget file
 `data/_shared/crawlora_usage.json` should be committed by the persistence step.
 A manual preview runs the selected commit with read-only repository access,

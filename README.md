@@ -9,6 +9,11 @@ least 5% relative to the **last notified** price. It never purchases anything.
 **Start with [the GitHub setup guide](GITHUB_SETUP.md).** No personal account data or
 credentials belong in this public repository.
 
+For a one-time price change, open **Actions → Fanatics Pokemon Monitor →
+Run workflow** and enter the maximum Buy Now listing price in USD without a
+dollar sign. Both previews and live runs include listings at that price.
+Scheduled runs keep the configured $59.99 maximum.
+
 ## Quick start
 
 At the repository root (Python 3.12):
@@ -114,9 +119,11 @@ with no confirmed next bid, the lot is also held for review. Set `notify: false`
 Auction emails show up to 100 lots by default. Every evaluated lot uses
 the full financial layout. Search-only matches show unverified prices.
 Temporary feature-branch previews show five results. Images come from the
-first trusted photo in the listing details or either search thumbnail.
+first listing photo or the primary search thumbnail. Secondary photos are
+skipped because they may show the card back.
 When a photo is unavailable, the report labels reference images as Catalog art.
-Supported English sets use [Pokémon TCG set IDs](https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/sets/en.json)
+Mega Evolution sets use [TCGdex](https://tcgdex.dev/) front artwork.
+Other supported English sets use [Pokémon TCG set IDs](https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/sets/en.json)
 and the printed card number. External images load when the email is opened.
 Missing or unsupported identities retain the numbered graphic.
 The display limit does not increase provider request budgets.
@@ -270,7 +277,12 @@ triggers verification. The default drop threshold is 5% from the last alert.
 
 ### Daily Crawlora allowance
 
-Each UTC day, the monitor sets aside 10% of the monthly attempt limit,
+Manual GitHub Actions runs of Buy Now and auctions, including previews,
+skip the daily Crawlora allowance. They still consume the shared monthly
+budget and can reduce the remaining capacity for scheduled runs. The
+optional Pokémon Price Tracker has its own credit budget.
+
+For scheduled and other non-manual runs, each UTC day the monitor sets aside 10% of the monthly attempt limit,
 subtracts attempts used before today from the remaining 90%, then divides
 by the days left including today, rounding down. It protects 17 searches
 per day for the scheduled job. With a 1,800 limit and a fresh 30-day month,

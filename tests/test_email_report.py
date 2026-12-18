@@ -5,12 +5,14 @@ import unittest
 from dataclasses import replace
 from datetime import UTC, datetime
 from decimal import Decimal
+from html import escape
 from pathlib import Path
 from unittest.mock import patch
 
 from automation.__main__ import main
 from automation.jobs.fanatics.config import NotificationConfig
 from automation.jobs.fanatics.formatter import format_opportunities
+from automation.jobs.fanatics.report import comparison_url
 from automation.notifications.email import EmailNotifier
 from tools.preview_email import NOW, examples
 
@@ -27,6 +29,67 @@ class ReportTests(unittest.TestCase):
             NotificationConfig(**options),
             NOW,
         )
+
+    def test_comparison_search_in_both_email_formats(self):
+        link = comparison_url(self.dawn.listing.title)
+        self.assertIsNotNone(link)
+        self.assertIn(f'href="{escape(link)}"', self.mail().html)
+        self.assertIn(f"Compare Buy Now listings: {link}", self.mail().body)
+        self.assertIsNone(comparison_url("Unidentified card"))
+        expected = (
+            "https://www.fanaticscollect.com/marketplace?type=FIXED"
+            "&q=Ascended+Heroes+Psyduck+%23226+PSA+10&sortBy=prod_item_state_v1_price_asc"
+        )
+        for title in (
+            "2026 Pokemon Ascended Heroes #226/217 Psyduck Illustration Rare PSA 10",
+            "2026 Pokemon Ascended Heroes IR Psyduck #226 PSA 10 GEM MINT",
+        ):
+            self.assertEqual(comparison_url(title), expected)
+
+    def test_name_first_search_keeps_printed_numbers(self):
+        for title, query in (
+            (
+                "Charizard VMAX Pokemon Darkness Ablaze Full Art #020 PSA 10",
+                "Charizard+VMAX+%23020",
+            ),
+            (
+                "Charizard GX Pokemon Hidden Fates Promo #SM211 PSA 10",
+                "Charizard+GX+%23SM211",
+            ),
+            (
+                "Popplio Pokemon First Partner Illustration Collection Series 1 #045 PSA 10",
+                "Popplio+%23045",
+            ),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(
+                    comparison_url(title),
+                    f"https://www.fanaticscollect.com/marketplace?type=FIXED&q={query}+PSA+10&sortBy=prod_item_state_v1_price_asc",
+                )
+
+    def test_comparison_links_for_mixed_seller_titles(self):
+        titles = [
+            "2025 Pokemon Mega Evolution Garganacl Illustration Rare PSA 10 #147",
+            "PSA 10 Rotom ex - 126/094 [ME02: Phantasmal Flames] - [Pokemon]",
+            "2019 Pokemon Old Maid Meowth PSA 10",
+        ]
+        self.cases["six"] = [self.dawn] * 3 + [
+            replace(
+                self.dawn, listing=self.dawn.listing.model_copy(update={"title": title})
+            )
+            for title in titles
+        ]
+        report = self.mail("six")
+        self.assertEqual(report.html.count("Compare Buy Now listings"), 6)
+        self.assertEqual(report.body.count("Compare Buy Now listings"), 6)
+        for query in (
+            "Garganacl+Illustration+Rare+%23147",
+            "Rotom+ex+%23126+Phantasmal+Flames",
+            "Old+Maid+Meowth",
+        ):
+            self.assertIn(
+                f"{query}+PSA+10&sortBy=prod_item_state_v1_price_asc", report.body
+            )
 
     def test_dawn_and_common_scale(self):
         report = self.mail()
