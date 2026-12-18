@@ -2014,5 +2014,89 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-18T01:36:36.364047+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "9219b397-56ae-405f-abe3-a0239d50ec19",
+      "price": "50",
+      "title": "2025 Pokemon Scarlet & Violet Perfect Order Full Art Empoleon EX #114 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/9219b397-56ae-405f-abe3-a0239d50ec19",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-18T08:34:01.817943+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "a85688d8-977e-4a61-8779-cec714056a6a",
+      "price": "45",
+      "title": "2026 Pokemon Ascended Heroes #236/217 Slurpuff Illustration Rare PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/a85688d8-977e-4a61-8779-cec714056a6a",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-18T08:34:01.817943+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "b0e9816a-81b2-42b4-a498-779692fa00c5",
+      "price": "45",
+      "title": "2026 Pokemon Ascended Heroes #228/217 Weavile Illustration Rare PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/b0e9816a-81b2-42b4-a498-779692fa00c5",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-18T08:34:01.817943+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "c86dc4ba-42c0-4ae9-9a68-b788e208f95d",
+      "price": "45",
+      "title": "2025 Pokemon Scarlet & Violet Destined Rivals SIR Team Rocket's Ariana #237 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/c86dc4ba-42c0-4ae9-9a68-b788e208f95d",
+      "year": 2025
+    },
+    "previous_price": "50",
+    "timestamp": "2026-12-18T08:34:01.817943+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "d13617dd-ca6d-4b32-9cb1-b6752b015425",
+      "price": "40",
+      "title": "2026 Pokemon MEP Black Star Promos #032 Mega Gardevoir ex PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/d13617dd-ca6d-4b32-9cb1-b6752b015425",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-18T08:34:01.817943+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "cab96aac-9c98-46a3-b7e1-b47a8f9ce5dd",
+      "price": "45",
+      "title": "Palafin ex Pokemon Twilight Masquerade #061 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/cab96aac-9c98-46a3-b7e1-b47a8f9ce5dd",
+      "year": null
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-18T08:34:01.817943+00:00"
   }
 ]
