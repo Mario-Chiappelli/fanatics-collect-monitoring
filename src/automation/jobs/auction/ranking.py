@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from uuid import uuid4
 
-from automation.clients.crawlora.fanatics.auctions import Auction
+from automation.clients.crawlora.fanatics.auctions import Auction, WeeklyLot
 from automation.clients.pokemon_price_tracker.cache import compatible
 from automation.clients.pokemon_price_tracker.identity import parse_title
 from automation.jobs.fanatics.report import Opportunity
@@ -74,7 +74,7 @@ class Scan:
     uncertain: list[Candidate] = field(default_factory=list)
     partial: set[str] = field(default_factory=set)
 
-    unchecked: list[tuple[str, str, Decimal | None]] = field(default_factory=list)
+    unchecked: list[WeeklyLot] = field(default_factory=list)
     samples: list[tuple[str, Decimal | None, str]] = field(default_factory=list)
     reasons: dict[str, int] = field(default_factory=dict)
 
@@ -94,6 +94,8 @@ class Scan:
         item: Opportunity,
         bids: Bids,
         cfg: AuctionConfig,
+        *,
+        status_confirmed: bool = True,
     ) -> None:
         if bids.basis > capital_limit(cfg):
             self.excluded_budget += 1
@@ -147,7 +149,10 @@ class Scan:
             if k not in unsupported
         }
         trade = None
-        if cfg.benchmark not in prices:
+        if not status_confirmed:
+            flags.append("Verify lot status")
+            ceilings.clear()
+        elif cfg.benchmark not in prices:
             flags.append("Primary price unavailable")
         elif cfg.benchmark in ceilings:
             trade = estimate(bids.basis, prices[cfg.benchmark], cfg)

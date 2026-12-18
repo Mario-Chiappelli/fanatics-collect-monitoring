@@ -17,7 +17,7 @@ from automation.core.exceptions import (
     CrawloraUnavailable,
 )
 from automation.jobs.fanatics.analysis import analyze, usd
-from automation.jobs.fanatics.report import Opportunity
+from automation.jobs.fanatics.report import Opportunity, thumbnail
 from automation.jobs.fanatics.state import PublicListing
 from automation.market import MarketProvider
 from automation.notifications.base import Notifier
@@ -188,7 +188,7 @@ class AuctionJob:
                 continue
             if price is not None and price > self.cfg.maximum_acquisition_cost:
                 continue
-            scan.unchecked.append((lot.id, lot.title[:160], price))
+            scan.unchecked.append(lot)
         scan.finalize(now, self.cfg)
         return scan
 
@@ -321,30 +321,41 @@ class AuctionJob:
             scan.rejected(lot.title, usd(lot.current_price), "Over acquisition cap")
             scan.excluded_budget += 1
             return
-        if detail.is_closed is None and not detail.status:
-            raise UnverifiedLot("Missing lot status")
-        if detail.status and detail.status.upper() in {
+        status = (detail.status or "").strip().upper().removeprefix("STATUS_")
+        if status in {
             "CLOSED",
-            "STATUS_CLOSED",
-            "STATUS_SOLD",
             "SOLD",
             "PREVIEW",
             "CANCELLED",
+            "CANCELED",
+            "ENDED",
+            "INACTIVE",
+            "WITHDRAWN",
+            "REMOVED",
+            "DELETED",
+            "EXPIRED",
+            "UNSOLD",
+            "SUSPENDED",
+            "PENDING",
+            "DRAFT",
         }:
             scan.rejected(lot.title, usd(lot.current_price), "Lot closed or inactive")
             scan.excluded_search += 1
             return
-        if detail.status and detail.status.upper() not in {
-            "LIVE",
-            "STATUS_LIVE",
-            "STATUS_LISTED",
-            "LISTED",
-            "ACTIVE",
-            "STATUS_ACTIVE",
-            "OPEN",
-            "STATUS_OPEN",
-        }:
-            raise UnverifiedLot("Unconfirmed lot status")
+        confirmed = status in {"LIVE", "LISTED", "ACTIVE", "OPEN"}
+        if not confirmed:
+            # A live search and explicit open flag allow comparisons only.
+            # Keep unfamiliar statuses out of bidding recommendations.
+            token = (
+                status
+                if status.isascii()
+                and status.replace("_", "").isalnum()
+                and len(status) <= 32
+                else "OTHER"
+            )
+            if detail.is_closed is not False:
+                raise UnverifiedLot(f"Unconfirmed lot status · {token}")
+            scan.partial.add(f"Verify lot status · {token}")
         if detail.auction and (
             detail.auction.urn != event.urn
             or detail.auction.status in {"CLOSED", "SOLD", "CANCELLED", "PREVIEW"}
@@ -392,6 +403,8 @@ class AuctionJob:
             analysis=analysis,
             market=market,
             grader=lot.grading_service,
-            image_url=lot.image_primary or lot.image_secondary,
+            image_url=thumbnail(lot.image_primary) or thumbnail(lot.image_secondary),
         )
-        scan.evaluate(detail.auction, terms, item, bids, self.cfg)
+        scan.evaluate(
+            detail.auction, terms, item, bids, self.cfg, status_confirmed=confirmed
+        )

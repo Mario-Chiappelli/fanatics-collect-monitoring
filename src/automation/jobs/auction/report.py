@@ -4,6 +4,9 @@ from html import escape
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
+from automation.clients.crawlora.fanatics.auctions import WeeklyLot
+from automation.clients.pokemon_price_tracker.identity import parse_title
+from automation.jobs.fanatics.analysis import usd
 from automation.jobs.fanatics.email_html import (
     BLUE,
     INK,
@@ -14,6 +17,7 @@ from automation.jobs.fanatics.email_html import (
     layout,
     tracker,
 )
+from automation.jobs.fanatics.report import identity, thumbnail
 from automation.notifications.models import Notification
 
 from .config import AuctionConfig
@@ -105,6 +109,29 @@ def listing(
             url,
         ]
     )
+    if scan.reportable > 10:
+        name, meta = identity(item)
+        highlights = [f"Est. all-in {money(cost)}"]
+        if bids.minimum:
+            highlights.append(f"Next {money(bids.minimum)}")
+        if trade:
+            highlights.extend(
+                [
+                    f"Max bid {money(trade.effective)}",
+                    f"Potential profit {money(trade.profit)}",
+                ]
+            )
+        highlights.extend(f"{BENCHMARKS[k]} {money(v)}" for k, v in row.prices.items())
+        highlights.extend(row.flags)
+        return compact_card(
+            url,
+            name,
+            meta,
+            thumbnail(item.image_url),
+            index,
+            *current,
+            " · ".join(highlights),
+        ), text
     cells = ""
     for label, value in metrics:
         emphasis = (
@@ -151,6 +178,51 @@ def listing(
     return html, text
 
 
+def search_card(lot: WeeklyLot, index: int) -> tuple[str, str]:
+    url = f"https://www.fanaticscollect.com/weekly/{UUID(lot.id)}"
+    amount = money(usd(lot.current_price))
+    card = parse_title(lot.title)
+    title = lot.title[:160]
+    meta = "PSA 10"
+    if card and card.set_name:
+        title = f"{card.name.title()} #{card.number.upper()}"
+        meta += f" · {card.set_name.title()}"
+    src = thumbnail(lot.image_primary) or thumbnail(lot.image_secondary)
+    return compact_card(
+        url, title, meta, src, index, "Search price", amount
+    ), f"{lot.title} · {amount} · {url}"
+
+
+def compact_card(
+    url: str,
+    title: str,
+    meta: str,
+    src: str | None,
+    index: int,
+    label: str,
+    amount: str,
+    extra: str = "",
+) -> str:
+    more = (
+        f'<div class="sub" style="font-size:12px;line-height:1.5;margin-top:8px">{escape(extra)}</div>'
+        if extra
+        else ""
+    )
+    art = (
+        f'<img src="{escape(src)}" width="72" alt="{escape(title)}" style="display:block;border-radius:6px;height:auto">'
+        if src
+        else f'<b style="color:#7186aa">#{index:02}</b>'
+    )
+    return f"""<tr><td class="panel" bgcolor="#ffffff" style="padding:12px;border-radius:12px;border-top:8px solid #edf1f8;color:{INK}">
+<table {TABLE}><tr><td width="84" align="center">{art}</td>
+<td style="padding-left:8px;overflow-wrap:anywhere">
+<b style="font-size:18px">{escape(title)}</b>
+<div class="sub" style="font-size:12px;color:#526580;margin:4px 0 10px">{escape(meta)}</div>
+<table {TABLE}><tr><td><small class="sub">{label}</small><br><b style="font-size:21px">{amount}</b></td>
+<td align="right"><a class="action" style="display:inline-block;background:#23458a;color:white;border-radius:8px;padding:10px;font-size:13px;text-decoration:none" href="{url}">View lot ↗</a></td></tr></table>
+</td></tr></table>{more}</td></tr>"""
+
+
 def render(scan: Scan, cfg: AuctionConfig, preview: bool = False) -> Notification:
     title = "Fanatics Collect · Weekly Auctions"
     status = "Partial" if scan.partial else "Complete"
@@ -158,7 +230,9 @@ def render(scan: Scan, cfg: AuctionConfig, preview: bool = False) -> Notificatio
     if scan.matched_lots and not scan.evaluated:
         summary = f"{scan.matched_lots} search {'match' if scan.matched_lots == 1 else 'matches'} · 0 evaluated"
     if not scan.ranked and scan.reportable:
-        summary = f"{scan.reportable} {'lot' if scan.reportable == 1 else 'lots'} to review · 0 ranked"
+        summary = (
+            f"{scan.reportable} {'lot' if scan.reportable == 1 else 'lots'} to review"
+        )
     subtitle = f"{eastern(scan.now)} · {', '.join(cfg.search_terms)}"
     subtitle += (
         f" · Cap {money(cfg.maximum_acquisition_cost)} · Premium {cfg.buyer_premium:.2%}"
@@ -181,7 +255,8 @@ def render(scan: Scan, cfg: AuctionConfig, preview: bool = False) -> Notificatio
         ]
     )
     body = [title, summary, subtitle, notice]
-    html = f'<tr><td class="sub" style="padding:12px 6px;color:{INK};font-size:13px">{escape(notice)}</td></tr>'
+    html = f'<tr><td class="sub" style="padding:12px 6px;color:{INK};font-size:13px">{escape(events)} · {scan.examined} examined · {scan.details} checked · {status}</td></tr>'
+    diagnostics = [*sorted(scan.partial)]
     empty_preview = preview and not scan.ranked and not scan.uncertain
     if empty_preview:
         stats = f"Returned {scan.discovered} · Evaluated {scan.evaluated}"
@@ -191,9 +266,8 @@ def render(scan: Scan, cfg: AuctionConfig, preview: bool = False) -> Notificatio
             reasons.append(f"{scan.duplicates} duplicates")
         if not scan.discovered:
             reasons.append("No search rows available for this preview")
-        for line in [stats, *reasons]:
-            body.append(line)
-            html += f'<tr><td class="panel" bgcolor="#ffffff" style="padding:5px 12px;font-size:13px;color:{INK}">{escape(line)}</td></tr>'
+        body.extend([stats, *reasons])
+        diagnostics.extend(reasons)
         if scan.samples and not scan.unchecked:
             label = "Excluded lots · not recommendations"
             body.append(label)
@@ -225,11 +299,11 @@ def render(scan: Scan, cfg: AuctionConfig, preview: bool = False) -> Notificatio
         note = "Search prices only. Verify the next bid, all-in cost and vault eligibility."
         body.extend([label, note])
         html += f'<tr><td>{heading(label)}</td></tr><tr><td class="sub" style="padding:8px;font-size:13px;color:#506480">{note}</td></tr>'
-        for key, name, amount in scan.unchecked[:remaining]:
+        for lot in scan.unchecked[:remaining]:
             shown += 1
-            url = f"https://www.fanaticscollect.com/weekly/{UUID(key)}"
-            body.append(f"{name} · {money(amount)} · {url}")
-            html += f'<tr><td class="panel" bgcolor="#ffffff" style="padding:12px;border-bottom:4px solid #edf2fa;font-size:14px;color:{INK}"><b>{escape(name)}</b><br><b>{money(amount)}</b> · Search price · <a class="sub" style="color:#2453ad" href="{url}">View lot</a></td></tr>'
+            card, text = search_card(lot, shown)
+            html += card
+            body.append(text)
     footer = (
         f"Showing {shown} of {scan.reportable}. Only the effective max bid applies both ceilings. "
         "Estimates use the next bid when known, otherwise the current or opening bid. "
@@ -237,6 +311,8 @@ def render(scan: Scan, cfg: AuctionConfig, preview: bool = False) -> Notificatio
     )
     if not scan.ranked:
         footer = f"Showing {shown} of {scan.reportable}. Check live bids and all expenses before bidding."
+    if diagnostics:
+        html += f'<tr><td class="sub" style="font-size:12px;padding:14px;color:#526580">{escape(" · ".join(diagnostics))}</td></tr>'
     return Notification(
         f"Weekly auctions | {summary} | {status}",
         "\n\n".join([*body, footer]),

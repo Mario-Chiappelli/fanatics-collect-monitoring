@@ -27,7 +27,7 @@ class AuctionConfig(JobConfig, Economics):
     )
     auction_selection: Mode = "next_closing"
     closing_within_hours: int = Field(default=48, ge=1, le=720, strict=True)
-    max_results: int = Field(default=25, ge=1, le=100, strict=True)
+    max_results: int = Field(default=100, ge=1, le=100, strict=True)
     max_crawlora_requests: int = Field(default=35, ge=1, le=100, strict=True)
     max_details: int = Field(default=10, ge=0, le=100, strict=True)
     max_new_lookups: int = Field(default=5, ge=0, le=100, strict=True)

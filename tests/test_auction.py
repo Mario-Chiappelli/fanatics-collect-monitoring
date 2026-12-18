@@ -278,7 +278,7 @@ class DiscoveryTests(unittest.TestCase):
             (cfg.max_crawlora_requests, cfg.max_details, cfg.max_new_lookups),
             (35, 10, 5),
         )
-        self.assertEqual((cfg.max_results, cfg.max_listings), (5, 2400))
+        self.assertEqual((cfg.max_results, cfg.max_listings), (100, 2400))
         self.assertEqual(cfg.maximum_acquisition_cost, D("150.00"))
 
     def test_dispatch(self):
@@ -835,6 +835,43 @@ class ScanTests(unittest.TestCase):
         self.details[3]["next_bid"] = money("125.01")
         self.details[3]["status"] = "UNKNOWN"
         scan = self.job().scan()
-        self.assertEqual([key for key, _, _ in scan.unchecked], [lot(1)["id"]])
+        self.assertEqual([row.id for row in scan.unchecked], [lot(1)["id"]])
         self.assertEqual(scan.excluded_budget, 1)
         self.market.lookup.assert_not_called()
+
+    def test_full_photo_digest_and_unfamiliar_status(self):
+        lots = [
+            lot(
+                n,
+                image_primary="https://unsafe.invalid/x",
+                image_secondary=f"https://cdn-vault.fanaticscollect.com/{n}.jpg?secret=abc",
+            )
+            for n in range(1, 45)
+        ]
+        self.pages = [lots]
+        self.details = {n: detail(n, status="STATUS_OTHER") for n in range(1, 11)}
+        scan = self.job().scan()
+        self.assertEqual(
+            (scan.evaluated, scan.enriched, len(scan.uncertain), len(scan.unchecked)),
+            (10, 10, 10, 34),
+        )
+        self.assertFalse(scan.ranked)
+        for dry_run in (True, False):
+            report = render(scan, CFG, dry_run)
+            self.assertIn("Showing 44 of 44", report.html)
+            self.assertEqual(report.html.count("<img "), 44)
+            self.assertEqual(report.html.count("View lot"), 44)
+            self.assertIn("Smart price $300.00", report.html)
+            self.assertIn("Verify lot status", report.html)
+            self.assertNotIn("Potential profit", report.html)
+            self.assertNotIn("unsafe.invalid", report.html)
+            self.assertNotIn("secret=abc", report.html)
+            self.assertLess(len(report.html.encode()), 100000)
+
+    def test_ambiguous_or_closed_status_never_triggers_market_lookup(self):
+        self.details[1].update(status="STATUS_OTHER", is_closed=None)
+        self.details[2].update(status="STATUS_CANCELLED")
+        self.details[3].update(status="STATUS_OTHER", is_closed=True)
+        scan = self.job().scan()
+        self.market.lookup.assert_not_called()
+        self.assertEqual([lot.id for lot in scan.unchecked], [lot(1)["id"]])

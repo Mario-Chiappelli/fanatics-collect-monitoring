@@ -501,7 +501,7 @@ Before rollout, run the offline preview and mocked tests in README.
    select a reviewed revision. Choose `next_closing`, `all_live` or
    `closing_soon` with a positive hour window. Set comma-separated terms,
    e.g. `IR,SIR,ALT ART,Pikachu`. Enter markup as a percent (20),
-   the all-in per-card maximum in USD (150.00) and a result count (25).
+   the all-in per-card maximum in USD (150.00) and a result count (100).
    Set request, detail, new tracker lookup and listing caps (35/10/5/2400).
    For a small first probe use 3/1/0/100. A dry run can spend credits.
    Update the auction YAML for expenses and premium before running.
@@ -528,7 +528,7 @@ git push origin feature/auction-monitor
 ```
 
 The preview scans the next closing event with up to 35 Crawlora attempts,
-10 details, 2,400 listings, 5 new tracker lookups and 5 results. It can spend
+10 details, 2,400 listings, 5 new tracker lookups and up to 100 results. It can spend
 credits. The existing accounting jobs record usage in the default branch
 ledger and private tracker store. No Buy Now scan is requested.
 Before merging, remove the marker, push trigger, feature_preview job and

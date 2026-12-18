@@ -11,7 +11,7 @@ resale_fee_rate: "0.00"
 resale_costs: "0.00"
 verified_search_price: unverified
 benchmark: smart_price
-max_results: 25
+max_results: 100
 max_crawlora_requests: 35
 max_details: 10
 max_new_lookups: 5

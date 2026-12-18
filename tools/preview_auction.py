@@ -21,7 +21,7 @@ from datetime import timedelta
 from decimal import Decimal
 from uuid import UUID
 
-from automation.clients.crawlora.fanatics.auctions import Auction
+from automation.clients.crawlora.fanatics.auctions import Auction, WeeklyLot
 from automation.clients.pokemon_price_tracker.identity import parse_title
 from automation.jobs.auction.config import AuctionConfig
 from automation.jobs.auction.discovery import Bids
@@ -47,13 +47,36 @@ def fixture(case: str = "multiple") -> Notification:
         scan.partial.add("Crawlora rate limit reached")
         scan.reasons = {"No matching title term": 455, "Unverified details": 2}
         scan.unchecked = [
-            (
-                str(UUID(int=i)),
-                f"Sample · Mega Evolution IR {name} PSA 10",
-                Decimal(20 + i),
+            WeeklyLot(
+                id=str(UUID(int=i)),
+                title=f"{name} PSA 10 GEM MINT",
+                image_primary=f"https://cdn-vault.fanaticscollect.com/preview/{number}.png"
+                if (
+                    Path(".local-data/email-previews/auction-art") / f"{number}.png"
+                ).is_file()
+                else None,
+                url=f"https://www.fanaticscollect.com/weekly/{UUID(int=i)}",
+                current_price={"amount": price, "currency": "USD"},
             )
-            for i, name in enumerate(
-                ("Shedinja #144", "Helioptile #143", "Weavile #228"), 1
+            for i, (name, number, price) in enumerate(
+                [
+                    (
+                        "2025 Pokemon Scarlet & Violet Destined Rivals IR Rapidash #189",
+                        189,
+                        15,
+                    ),
+                    (
+                        "2022 Pokemon Sword & Shield Astral Radiance Alt Art Origin Forme Palkia V #167",
+                        167,
+                        20,
+                    ),
+                    (
+                        "2024 Pokemon Scarlet & Violet Shrouded Fable Illustration Rare Dusknoir #70",
+                        70,
+                        21,
+                    ),
+                ],
+                1,
             )
         ]
 
@@ -123,6 +146,11 @@ if __name__ == "__main__":
         )
         report = fixture(name)
         assert report.html
-        output.write_text(report.html, encoding="utf-8")
+        html = report.html
+        if name == "limited":
+            html = html.replace(
+                "https://cdn-vault.fanaticscollect.com/preview/", "auction-art/"
+            )
+        output.write_text(html, encoding="utf-8")
         output.with_suffix(".txt").write_text(report.body, encoding="utf-8")
         print(output.resolve().as_uri())
