@@ -1930,5 +1930,89 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-17T22:30:05.594911+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "da03362c-7074-4aee-8f6d-a2400a3a38d6",
+      "price": "47",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames Full Art Dawn #118 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/da03362c-7074-4aee-8f6d-a2400a3a38d6",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-18T01:36:36.364047+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "1a29a4c6-9c2b-4cdc-a635-69e66f922bac",
+      "price": "40",
+      "title": "2025 Pokemon Japanese Playing Cards Taruka Effect Froakie PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/1a29a4c6-9c2b-4cdc-a635-69e66f922bac",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-18T01:36:36.364047+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "6daaebbe-643e-4238-a74d-33b354d61f41",
+      "price": "45",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Team Rocket's Dugtrio #239 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/6daaebbe-643e-4238-a74d-33b354d61f41",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-18T01:36:36.364047+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "b1df79f8-8437-4011-8d6b-6f9a232b71bf",
+      "price": "35",
+      "title": "2026 Ascended Heroes Mega Eelektross ex Mega Attack Rare PSA 10 #266/217",
+      "url": "https://www.fanaticscollect.com/buy-now/b1df79f8-8437-4011-8d6b-6f9a232b71bf",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-18T01:36:36.364047+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "1ae29e52-1205-49f6-b46b-11e5d692c108",
+      "price": "48",
+      "title": "2025 Pokemon Scarlet & Violet Destined Rivals Full Art Team Rocket's Proton #227 PSA 10 GEM",
+      "url": "https://www.fanaticscollect.com/buy-now/1ae29e52-1205-49f6-b46b-11e5d692c108",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-18T01:36:36.364047+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "70662b43-cd4e-47e3-ad4c-0784d47f57b0",
+      "price": "45",
+      "title": "2026 Pokemon Ascended Heroes #228/217 Weavile Illustration Rare PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/70662b43-cd4e-47e3-ad4c-0784d47f57b0",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-18T01:36:36.364047+00:00"
   }
 ]
