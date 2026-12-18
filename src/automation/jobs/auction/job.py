@@ -1,4 +1,5 @@
 import logging
+import os
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, replace
@@ -12,6 +13,7 @@ from automation.clients.crawlora.fanatics.client import FanaticsClient
 from automation.clients.crawlora.fanatics.ladder import LadderCache
 from automation.clients.pokemon_price_tracker.provider import TrackerProvider
 from automation.core.context import JobContext
+from automation.core.deadline import RequestDeadline
 from automation.core.exceptions import (
     BudgetExceeded,
     CrawloraError,
@@ -173,6 +175,16 @@ class AuctionJob:
         if capital_limit(self.cfg) <= 0:
             scan.partial.add("Budget cannot cover a positive bid")
             return scan
+        # Include Actions checkout and installation in the 30-minute window.
+        started = os.getenv("AUCTION_JOB_STARTED_AT")
+        elapsed = max(0.0, time.time() - int(started)) if started else 0.0
+        deadline = RequestDeadline(
+            time.monotonic() + 30 * 60 - elapsed,
+            "30-minute auction scan cutoff reached",
+        )
+        self.client.client.deadline = deadline
+        if isinstance(self.market, TrackerProvider):
+            self.market.client.deadline = deadline
         matches: dict[str, Match] = {}
         checked: list[CheckedLot] = []
         try:
@@ -202,7 +214,9 @@ class AuctionJob:
             scan.partial.add(f"{stage} · {exc}")
         except ValidationError:
             scan.partial.add("Invalid auction response")
-        self._value(scan, checked)
+        self._value(scan, checked, deadline)
+        if deadline.stopped:
+            scan.partial.add(deadline.reason)
         now = self.clock()
         self.ladder.flush(now)
         # Preserve unresolved matches even if the provider stopped during pagination.
@@ -439,7 +453,9 @@ class AuctionJob:
         )
         return CheckedLot(detail.auction, terms, item, bids, confirmed)
 
-    def _value(self, scan: Scan, checked: list[CheckedLot]) -> None:
+    def _value(
+        self, scan: Scan, checked: list[CheckedLot], deadline: RequestDeadline
+    ) -> None:
         # Resolve missing references after the last detail. A later copy of the
         # same card can supply a fresh price even for an earlier listing.
         now = max(
@@ -461,7 +477,7 @@ class AuctionJob:
             checked.sort(key=lambda row: row.priority(self.cfg), reverse=True)
         for row in checked:
             item = row.item
-            if self.market:
+            if self.market and deadline.allows():
                 try:
                     provider = self.market
                     title = item.listing.title

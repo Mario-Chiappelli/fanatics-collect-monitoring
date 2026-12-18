@@ -504,7 +504,8 @@ Before rollout, run the offline preview and mocked tests in README.
    the all-in per-card maximum in USD (150.00) and a result count (100).
    Leave the request cap at 0 for monthly accounting only. The defaults
    allow 100 detail checks, 5 new tracker lookups and 2,400 search rows.
-   The auction timeout is 35 minutes. Card Ladder supplies the primary
+   Auction requests stop at 30 minutes, leaving about five minutes for
+   reporting and usage persistence before the 35-minute timeout. Card Ladder supplies the primary
    valuation. The existing private repository stores 24-hour Card Ladder
    quotes. No additional secrets are needed. Manual auction runs skip local daily
    pacing and count toward CRAWLORA_MONTHLY_ATTEMPT_LIMIT (default 1,800).

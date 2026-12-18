@@ -111,9 +111,9 @@ with no confirmed next bid, the lot is also held for review. Set `notify: false`
 | `max_new_lookups` | 5 | Uncached tracker resolutions. Zero permits cache hits only. Shared credit limits still apply per attempt |
 | `max_listings`, `max_results` | 2400, 100 | Search rows examined and maximum lots shown, ranked first |
 
-Auction emails show up to 100 lots by default, with a compact layout above
-ten displayed lots. Temporary feature-branch previews show five results
-and use the full financial layout for evaluated lots. Images come from the
+Auction emails show up to 100 lots by default. Every evaluated lot uses
+the full financial layout. Search-only matches show unverified prices.
+Temporary feature-branch previews show five results. Images come from the
 first trusted photo in the listing details or either search thumbnail.
 When a photo is unavailable, the report labels reference images as Catalog art.
 Supported English sets use [Pokémon TCG set IDs](https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/sets/en.json)
@@ -145,8 +145,9 @@ The scanner sorts checked lots by estimated Card Ladder markup before spending
 up to five new tracker lookups. In ladder mode, stale bids, missing valuations
 and below-target lots only use cached tracker data. When the tracker is
 unavailable, the scanner still evaluates Card Ladder prices. An absent
-benchmark leaves the listing available for review. Quotes older than the
-five-minute threshold retain their reference data and lose the bid estimate.
+benchmark leaves the listing available for review. At five minutes, the live bid becomes stale. The report keeps the
+valuation-based max bid, flags the lot for rechecking and removes it from
+ranking and profit estimates.
 
 Manual GitHub auction runs, including previews, skip the local daily detail
 allowance. There is no weekly quota. Every attempt still counts toward
@@ -158,7 +159,11 @@ Auction requests start at least 12.5 seconds apart, including retries.
 This targets the [five requests per minute tier](https://crawlora.net/pricing).
 A 511-row scan with 44 detail requests uses 51 attempts without retries
 and takes at least 10 minutes 25 seconds. At 125 attempts the pacing alone
-takes about 26 minutes. Auction jobs have a 35-minute timeout.
+takes about 26 minutes. Auction jobs have a 35-minute timeout. At 30 minutes from the
+first workflow step, the scanner stops starting Crawlora and tracker requests.
+It completes in-flight work, evaluates collected data, labels incomplete
+reports as partial and preserves the normal email and usage-saving steps.
+The remaining five minutes are a buffer, not a delivery guarantee.
 Other consumers of the same key can still trigger throttling. Both live and preview emails fill remaining slots after ranked and uncertain
 lots with unverified matches, even if every detail request fails. A missing
 price is shown as unknown. Known over-budget lots are excluded. Search prices do not

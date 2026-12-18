@@ -18,7 +18,7 @@ from automation.jobs.fanatics.email_html import (
     layout,
     tracker,
 )
-from automation.jobs.fanatics.report import identity, thumbnail
+from automation.jobs.fanatics.report import thumbnail
 from automation.notifications.models import Notification
 
 from .art import catalog_art
@@ -117,32 +117,6 @@ def listing(
             url,
         ]
     )
-    if min(scan.reportable, cfg.max_results) > 10:
-        name, meta = identity(item)
-        highlights = [f"Est. all-in {money(cost)}"]
-        if bids.minimum:
-            highlights.append(f"Next {money(bids.minimum)}")
-        if row.effective_bid is not None:
-            highlights.append(f"Max bid {money(row.effective_bid)} · {source_label}")
-            highlights.append(f"Budget ceiling {money(capital_limit(cfg))}")
-        if trade:
-            highlights.extend(
-                [
-                    f"Potential profit {money(trade.profit)}",
-                ]
-            )
-        highlights.extend(f"{BENCHMARKS[k]} {money(v)}" for k, v in row.prices.items())
-        highlights.extend(row.flags)
-        return compact_card(
-            url,
-            name,
-            meta,
-            photo,
-            index,
-            *current,
-            " · ".join(highlights),
-            catalog=catalog,
-        ), text
     cells = ""
     for label, value in metrics:
         emphasis = (
