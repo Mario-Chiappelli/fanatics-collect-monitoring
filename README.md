@@ -277,7 +277,12 @@ triggers verification. The default drop threshold is 5% from the last alert.
 
 ### Daily Crawlora allowance
 
-Each UTC day, the monitor sets aside 10% of the monthly attempt limit,
+Manual GitHub Actions runs of Buy Now and auctions, including previews,
+skip the daily Crawlora allowance. They still consume the shared monthly
+budget and can reduce the remaining capacity for scheduled runs. The
+optional Pokémon Price Tracker has its own credit budget.
+
+For scheduled and other non-manual runs, each UTC day the monitor sets aside 10% of the monthly attempt limit,
 subtracts attempts used before today from the remaining 90%, then divides
 by the days left including today, rounding down. It protects 17 searches
 per day for the scheduled job. With a 1,800 limit and a fresh 30-day month,

@@ -55,8 +55,8 @@ excluded; malformed DTOs/envelopes fail the run rather than fabricating data.
    Fresh detail availability and price must agree with search when supplied.
    Individual failures defer that candidate. Rate limits and provider outages
    switch remaining candidates to cache-only processing. The daily detail
-   limit does the same, including during retries. Searches stop at the hard
-   monthly limit. Completed cache entries survive these failures.
+   limit applies outside manual GitHub dispatches. All searches and detail
+   attempts, including retries, share the hard monthly limit. Completed cache entries survive these failures.
 7. Price/sighting history and sampled active list are saved before email.
 8. After SMTP accepts the digest, alert records are updated atomically.
 9. Workflow commits only data/ even when execution fails; one rebase retry

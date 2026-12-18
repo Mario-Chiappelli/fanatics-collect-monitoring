@@ -36,7 +36,7 @@ def build_deal_monitor(config: JobConfig, services: Services, dry_run: bool) -> 
 def build_auction(config: JobConfig, services: Services, dry_run: bool) -> Job:
     if not isinstance(config, AuctionConfig):
         raise TypeError("Wrong configuration for auction scanner")
-    client = services.fanatics(manual_auction=os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch")
+    client = services.fanatics()
     transport = client.client
     transport.remaining_requests = config.max_crawlora_requests or None
     transport.min_interval_seconds = 12.5  # Keep auction traffic below five starts per minute.

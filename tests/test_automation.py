@@ -352,6 +352,58 @@ class DealJobTests(unittest.TestCase):
 
 
 class RunnerAndEmailTests(unittest.TestCase):
+    def test_buy_now_manual_runs_share_monthly_limit_after_daily_exhaustion(self):
+        env = {
+            "GITHUB_EVENT_NAME": "workflow_dispatch",
+            "GITHUB_ACTIONS": "true",
+            "BUY_NOW_MAX_PRICE": "200",
+            "CRAWLORA_API_KEY": "test",
+            "CRAWLORA_MONTHLY_ATTEMPT_LIMIT": "346",
+        }
+        search = sample_payload()
+        item = search["data"]["results"][0]
+        for field in ("current_price", "asking_price"):
+            item[field]["amount"] = 200
+        detail = {"id": item["id"], "vault_item": {"origin_type": "VAULT"}}
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.dict("os.environ", env, clear=True),
+            patch(
+                "automation.core.services.AttemptBudget",
+                side_effect=lambda *a, **kw: AttemptBudget(
+                    *a, today=lambda: date(2026, 12, 18), **kw
+                ),
+            ),
+            patch("automation.core.services.Services.email") as email,
+            patch("httpx.Client.get") as get,
+        ):
+            root = Path(tmp)
+            ledger = JsonStateStore(root / "_shared")
+            ledger.write(
+                "crawlora_usage",
+                {
+                    "month": "2026-12",
+                    "day": "2026-12-18",
+                    "attempts": 342,
+                    "opening_attempts": 111,
+                    "detail_attempts": 207,
+                },
+            )
+            get.side_effect = [
+                httpx.Response(200, json=payload)
+                for payload in (search, {"code": 200, "data": detail})
+            ] * 2
+            previews = []
+            run_job(CONFIG, root, dry_run=True, preview_notification=previews.append)
+            self.assertIn(item["title"], previews[0].body)
+            run_job(CONFIG, root)
+            self.assertIn(item["title"], email.return_value.send.call_args.args[0].body)
+            with self.assertRaisesRegex(BudgetExceeded, "Monthly Crawlora"):
+                run_job(CONFIG, root, dry_run=True)
+            self.assertEqual(get.call_count, 4)
+            usage = ledger.read("crawlora_usage")
+            self.assertEqual((usage["attempts"], usage["detail_attempts"]), (346, 209))
+
     def test_disabled_job_and_validate_do_not_need_credentials(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict("os.environ", {}, clear=True):
             root = Path(tmp)

@@ -314,7 +314,10 @@ class DiscoveryTests(unittest.TestCase):
             self.assertIsNone(manual.remaining_requests)
             for _ in range(7):
                 manual.reserve_attempt()
-            with self.assertRaises(DetailBudgetExceeded):
+            with (
+                patch.dict("os.environ", GITHUB_EVENT_NAME="schedule"),
+                self.assertRaises(DetailBudgetExceeded),
+            ):
                 services.fanatics().client.reserve_detail()
             for _ in range(44):
                 manual.reserve_detail()
