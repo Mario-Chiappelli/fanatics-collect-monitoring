@@ -248,10 +248,48 @@ class DiscoveryTests(unittest.TestCase):
         ]:
             self.assertFalse(eligible(WeeklyLot.model_validate(lot(**changes)), search))
 
+    def test_opt_in_auction_push(self):
+        workflows = ROOT / ".github/workflows"
+        spec = yaml.safe_load((workflows / "auction-scanner.yml").read_text())
+        runner = yaml.safe_load((workflows / "run-job.yml").read_text())
+        self.assertEqual(
+            spec[True]["push"],
+            {
+                "branches": ["feature/auction-monitor"],
+                "paths": [".github/auction-preview.txt"],
+            },
+        )
+        self.assertIn(
+            "github.event_name == 'workflow_dispatch'", spec["jobs"]["scan"]["if"]
+        )
+        self.assertIn("github.event_name != 'push'", runner["jobs"]["execute"]["if"])
+        preview = spec["jobs"]["feature_preview"]
+        self.assertIn("refs/heads/feature/auction-monitor", preview["if"])
+        guard = runner["jobs"]["branch_preview"]["if"]
+        self.assertIn("refs/heads/feature/auction-monitor", guard)
+        self.assertIn("inputs.dry_run && inputs.email_preview", guard)
+        args = preview["with"]
+        self.assertIs(args["dry_run"], True)
+        self.assertIs(args["email_preview"], True)
+        self.assertEqual(args["config"], "configs/jobs/fanatics-weekly-auctions.yaml")
+        raw = yaml.safe_load((ROOT / args["config"]).read_text())
+        cfg = Dispatch.model_validate_json(args["auction_inputs"]).apply(raw)
+        self.assertEqual(
+            (cfg.max_crawlora_requests, cfg.max_details, cfg.max_new_lookups), (7, 5, 3)
+        )
+        self.assertEqual((cfg.max_results, cfg.max_listings), (5, 100))
+        self.assertEqual(cfg.maximum_acquisition_cost, D("150.00"))
+
     def test_dispatch(self):
         text = (ROOT / ".github/workflows/auction-scanner.yml").read_text()
         spec = yaml.safe_load(text)
-        self.assertEqual(list(spec[True]), ["workflow_dispatch"])
+        runner = yaml.safe_load((ROOT / ".github/workflows/run-job.yml").read_text())
+        arguments = spec["jobs"]["scan"]["with"]
+        self.assertLessEqual(
+            set(arguments), set(runner[True]["workflow_call"]["inputs"])
+        )
+        self.assertEqual(arguments["auction_inputs"], "${{ toJSON(inputs) }}")
+        self.assertEqual(set(spec[True]), {"workflow_dispatch", "push"})
         self.assertIn(
             "github.ref_name != github.event.repository.default_branch",
             spec["jobs"]["scan"]["with"]["dry_run"],

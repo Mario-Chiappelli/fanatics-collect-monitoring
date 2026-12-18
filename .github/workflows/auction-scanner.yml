@@ -1,5 +1,9 @@
 name: Auction Opportunity Scanner
 on:
+  # Temporary opt-in preview. Remove this push trigger and feature_preview before merge.
+  push:
+    branches: [feature/auction-monitor]
+    paths: [.github/auction-preview.txt]
   workflow_dispatch:
     inputs:
       search_terms:
@@ -50,25 +54,37 @@ permissions:
 
 jobs:
   scan:
-    if: github.ref_type == 'branch'
+    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'branch'
     uses: ./.github/workflows/run-job.yml
     with:
       config: configs/jobs/fanatics-weekly-auctions.yaml
       auction_inputs: ${{ toJSON(inputs) }}
-      max_crawlora_requests:
-        type: number
-        default: 30
-      max_details:
-        type: number
-        default: 20
-      max_new_lookups:
-        type: number
-        default: 15
-      max_listings:
-        type: number
-        default: 500
       dry_run: ${{ github.ref_name != github.event.repository.default_branch || inputs.dry_run }}
       email_preview: ${{ inputs.email_preview }}
+    secrets:
+      POKEMON_PRICE_TRACKER_API_KEY: ${{ secrets.POKEMON_PRICE_TRACKER_API_KEY }}
+      PPT_STATE_TOKEN: ${{ secrets.PPT_STATE_TOKEN }}
+      CRAWLORA_API_KEY: ${{ secrets.CRAWLORA_API_KEY }}
+      EMAIL_ADDRESS: ${{ secrets.EMAIL_ADDRESS }}
+      EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
+      EMAIL_RECIPIENT: ${{ secrets.EMAIL_RECIPIENT }}
+
+  feature_preview:
+    if: >-
+      github.event_name == 'push' && !github.event.deleted &&
+      github.ref == 'refs/heads/feature/auction-monitor' &&
+      github.ref_name != github.event.repository.default_branch
+    uses: ./.github/workflows/run-job.yml
+    with:
+      config: configs/jobs/fanatics-weekly-auctions.yaml
+      dry_run: true
+      email_preview: true
+      auction_inputs: >-
+        {"search_terms":"IR,SIR,ALT ART","auction_selection":"next_closing",
+         "closing_within_hours":48,"minimum_markup_percent":"20",
+         "maximum_acquisition_cost":"150.00","max_results":5,
+         "max_crawlora_requests":7,"max_details":5,"max_new_lookups":3,
+         "max_listings":100,"dry_run":true,"email_preview":true}
     secrets:
       POKEMON_PRICE_TRACKER_API_KEY: ${{ secrets.POKEMON_PRICE_TRACKER_API_KEY }}
       PPT_STATE_TOKEN: ${{ secrets.PPT_STATE_TOKEN }}

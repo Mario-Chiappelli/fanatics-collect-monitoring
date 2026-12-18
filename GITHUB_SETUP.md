@@ -513,3 +513,23 @@ Before rollout, run the offline preview and mocked tests in README.
 4. For a production report choose the default branch and uncheck dry run.
    This allows tracker cache writes and real mail. Every run can show the
    same lots again. Review partial coverage and uncertain lots separately.
+
+### Temporary auction feature preview
+
+On the trusted `feature/auction-monitor` branch only, a push changing
+`.github/auction-preview.txt` requests a dry-run auction email. Ordinary
+code pushes skip the scanner. After committing the workflow changes, run
+
+```bash
+date -u +%FT%TZ > .github/auction-preview.txt
+git add .github/auction-preview.txt
+git commit -m "Request auction preview"
+git push origin feature/auction-monitor
+```
+
+The preview scans the next closing event with up to 7 Crawlora attempts,
+5 details, 100 listings, 3 new tracker lookups and 5 results. It can spend
+credits. The existing accounting jobs record usage in the default branch
+ledger and private tracker store. No Buy Now scan is requested.
+Before merging, remove the marker, push trigger, feature_preview job and
+temporary push guard in branch_preview. Update the corresponding workflow tests.
