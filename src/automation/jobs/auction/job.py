@@ -195,8 +195,8 @@ class AuctionJob:
                 scan.partial.add("Price basis pending live verification")
             self._search(scan, matches)
             self._enrich(scan, matches, checked)
-        except BudgetExceeded:
-            scan.partial.add("Request budget reached")
+        except BudgetExceeded as exc:
+            scan.partial.add(str(exc) or "Request budget reached")
         except CrawloraError as exc:
             stage = "Event discovery" if not scan.events else "Auction scan"
             scan.partial.add(f"{stage} · {exc}")

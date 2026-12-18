@@ -34,14 +34,15 @@ def build_deal_monitor(config: JobConfig, services: Services, dry_run: bool) -> 
 def build_auction(config: JobConfig, services: Services, dry_run: bool) -> Job:
     if not isinstance(config, AuctionConfig):
         raise TypeError("Wrong configuration for auction scanner")
-    transport = services.crawlora()
-    transport.remaining_requests = config.max_crawlora_requests
+    client = services.fanatics(manual_auction=os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch")
+    transport = client.client
+    transport.remaining_requests = config.max_crawlora_requests or None
     transport.min_interval_seconds = 12.5  # Keep auction traffic below five starts per minute.
     market = services.tracker(config.pokemon_price_tracker, dry_run)
     if isinstance(market, TrackerProvider):
         market.remaining_lookups = config.max_new_lookups
     notifier = services.email() if config.notify and not dry_run else None
-    return AuctionJob(config, services.fanatics(), market, notifier, ladder=services.ladder(dry_run))
+    return AuctionJob(config, client, market, notifier, ladder=services.ladder(dry_run))
 
 
 JOB_REGISTRY: dict[str, JobDefinition] = {

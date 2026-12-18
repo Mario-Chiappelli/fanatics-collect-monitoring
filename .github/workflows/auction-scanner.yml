@@ -31,8 +31,9 @@ on:
         type: number
         default: 100
       max_crawlora_requests:
+        description: Optional run cap on Crawlora attempts (0 uses the shared monthly cap)
         type: number
-        default: 125
+        default: 0
       max_details:
         type: number
         default: 100

@@ -3,7 +3,8 @@ import logging
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
-from datetime import timedelta
+from contextlib import ExitStack
+from datetime import date, timedelta
 from decimal import Decimal as D
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -27,7 +28,8 @@ from automation.clients.pokemon_price_tracker.client import TrackerClient
 from automation.clients.pokemon_price_tracker.identity import parse_title
 from automation.clients.pokemon_price_tracker.provider import TrackerProvider
 from automation.core.context import JobContext
-from automation.core.exceptions import BudgetExceeded
+from automation.core.exceptions import BudgetExceeded, DetailBudgetExceeded
+from automation.core.services import Services
 from automation.jobs.auction.config import AuctionConfig, Dispatch, Economics
 from automation.jobs.auction.discovery import (
     check_bids,
@@ -45,7 +47,7 @@ from automation.jobs.auction.economics import (
 from automation.jobs.auction.job import AuctionJob
 from automation.jobs.auction.report import render
 from automation.market import MarketResult
-from automation.registry import resolve_job
+from automation.registry import build_auction, resolve_job
 from automation.storage.json_store import JsonStateStore
 from automation.storage.private import LocalPrivateStore
 from tools.preview_auction import fixture
@@ -282,6 +284,53 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual((cfg.max_results, cfg.max_listings), (5, 600))
         self.assertEqual(cfg.maximum_acquisition_cost, D("150.00"))
 
+    def test_manual_auction_after_daily_allowance_exhausted(self):
+        env = {"GITHUB_EVENT_NAME": "workflow_dispatch", "CRAWLORA_API_KEY": "test"}
+        with tempfile.TemporaryDirectory() as root, ExitStack() as stack:
+            stack.enter_context(patch.dict("os.environ", env, clear=True))
+            stack.enter_context(
+                patch(
+                    "automation.core.services.AttemptBudget",
+                    side_effect=lambda *a, **kw: AttemptBudget(
+                        *a, today=lambda: date(2026, 12, 18), **kw
+                    ),
+                )
+            )
+            services = Services(Path(root), stack)
+            ledger = JsonStateStore(Path(root) / "_shared")
+            ledger.write(
+                "crawlora_usage",
+                {
+                    "month": "2026-12",
+                    "day": "2026-12-18",
+                    "attempts": 207,
+                    "opening_attempts": 111,
+                    "detail_attempts": 94,
+                },
+            )
+            cfg = AuctionConfig(id="weekly", max_crawlora_requests=0)
+            manual = build_auction(cfg, services, True).client.client
+            self.assertIsNone(manual.remaining_requests)
+            for _ in range(7):
+                manual.reserve_attempt()
+            with self.assertRaises(DetailBudgetExceeded):
+                services.fanatics().client.reserve_detail()
+            for _ in range(44):
+                manual.reserve_detail()
+            usage = ledger.read("crawlora_usage")
+            self.assertEqual((usage["attempts"], usage["detail_attempts"]), (258, 138))
+            with (
+                patch.dict("os.environ", GITHUB_EVENT_NAME="push"),
+                self.assertRaises(DetailBudgetExceeded),
+            ):
+                build_auction(CFG, services, True).client.client.reserve_detail()
+            ledger.write("crawlora_usage", {**usage, "attempts": 1799})
+            manual.reserve_detail()
+            for reserve in (manual.reserve_detail, manual.reserve_attempt):
+                with self.assertRaisesRegex(BudgetExceeded, "Monthly Crawlora"):
+                    reserve()
+            self.assertEqual(ledger.read("crawlora_usage")["attempts"], 1800)
+
     def test_dispatch(self):
         text = (ROOT / ".github/workflows/auction-scanner.yml").read_text()
         spec = yaml.safe_load(text)
@@ -307,10 +356,10 @@ class DiscoveryTests(unittest.TestCase):
             "max_listings",
             "max_details",
             "max_new_lookups",
-            "max_crawlora_requests",
         ):
             self.assertEqual(args[key], raw[key])
             self.assertEqual(args[key], getattr(CFG, key))
+        self.assertEqual(args["max_crawlora_requests"], 0)
         args.update(
             maximum_acquisition_cost="99.95",
             minimum_markup_percent="25",
@@ -319,6 +368,7 @@ class DiscoveryTests(unittest.TestCase):
         )
         with patch.dict("os.environ", AUCTION_INPUTS=json.dumps(args)):
             cfg = resolve_job(raw)[1]
+            self.assertEqual(cfg.max_crawlora_requests, 0)
             self.assertEqual(cfg.maximum_acquisition_cost, D("99.95"))
             self.assertEqual(cfg.minimum_markup, D(".25"))
             self.assertEqual(cfg.max_new_lookups, 0)
@@ -480,7 +530,8 @@ class ScanTests(unittest.TestCase):
             (scan.examined, scan.matched_lots, len(scan.ranked)), (4, 3, 0)
         )
         self.assertEqual(scan.details, 0)
-        self.assertIn("Request budget reached", scan.partial)
+        self.assertIn("Run request limit reached", scan.partial)
+        self.assertIn("No live lot checks", render(scan, CFG).html)
         self.client.remaining_requests = 4
         scan = self.job().scan()
         self.assertEqual(len(scan.ranked), 1)

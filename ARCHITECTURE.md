@@ -225,7 +225,9 @@ and inbox rendering of real auction results remain outstanding.
 2. Page by URN in lot order, up to 100 rows per page and 24 pages per event.
    Local title matching avoids relying on undocumented OR syntax. Filter
    marketplace, UUID, English taxonomy, PSA 10 and listing status. Deduplicate
-   before detail calls. No seller or Great Deal restriction applies.
+   before detail calls. Manual auction dispatches bypass daily detail allocation
+   while recording every attempt against the shared monthly ledger. Push
+   previews retain daily allocation. No seller or Great Deal restriction applies.
 3. Require a current same-event detail and corroborate USD bid fields.
    Vault data is optional and supplies comparable sales when available.
    The private ladder_english_psa10 document stores only hashed card keys,
