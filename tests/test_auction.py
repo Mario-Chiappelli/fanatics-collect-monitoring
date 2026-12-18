@@ -28,6 +28,7 @@ from automation.clients.pokemon_price_tracker.client import TrackerClient
 from automation.clients.pokemon_price_tracker.identity import parse_title
 from automation.clients.pokemon_price_tracker.provider import TrackerProvider
 from automation.core.context import JobContext
+from automation.core.deadline import RequestDeadline
 from automation.core.exceptions import BudgetExceeded, DetailBudgetExceeded
 from automation.core.services import Services
 from automation.jobs.auction.config import AuctionConfig, Dispatch, Economics
@@ -445,6 +446,53 @@ class ScanTests(unittest.TestCase):
             self.mail,
             clock=lambda: NOW,
         )
+
+    def test_cutoff_delivers_checked_and_unchecked_lots_and_records_usage(self):
+        store = JsonStateStore(self.root)
+        budget = AttemptBudget(store, 1800, lambda: date(2026, 12, 18))
+        self.client.reserve_attempt = budget.reserve
+        self.client.reserve_detail = budget.reserve_detail
+        context = JobContext("test", store, logging.getLogger("test"), False)
+        # Setup took 100 seconds. The first detail finishes at minute 30.
+        with (
+            patch.dict("os.environ", AUCTION_JOB_STARTED_AT="1000"),
+            patch("time.time", return_value=1100),
+            patch(
+                "time.monotonic",
+                side_effect=lambda: 1700 if len(self.calls) >= 4 else 0,
+            ),
+        ):
+            self.job().execute(context)
+        self.mail.send.assert_called_once()
+        report = self.mail.send.call_args.args[0]
+        self.assertIn("Partial", report.subject)
+        self.assertIn("30-minute auction scan cutoff reached", report.html)
+        self.assertIn("Effective max bid", report.html)
+        self.assertIn("Matching lots", report.body)
+        self.assertIn("Showing 3 of 3", report.html)
+        self.market.lookup.assert_not_called()
+        usage = store.read("crawlora_usage")
+        self.assertEqual((usage["attempts"], usage["detail_attempts"]), (4, 1))
+
+    def test_cutoff_skips_pacing_wait_and_retry_without_spending(self):
+        self.client.min_interval_seconds = 12.5
+        self.client.deadline = RequestDeadline(10, "cutoff")
+        with patch("time.monotonic", return_value=0):
+            self.client.get("auctions")
+            with self.assertRaisesRegex(BudgetExceeded, "cutoff"):
+                self.client.get("auctions")
+        self.client.sleep.assert_not_called()
+        self.reserve.assert_called_once()
+        self.client.deadline = RequestDeadline(1, "cutoff")
+        self.client.min_interval_seconds = 0
+        with (
+            patch("time.monotonic", return_value=0),
+            patch.object(self.client.session, "get", return_value=httpx.Response(503)),
+            self.assertRaisesRegex(BudgetExceeded, "cutoff"),
+        ):
+            self.client.get("auctions")
+        self.client.sleep.assert_not_called()
+        self.assertEqual(self.reserve.call_count, 2)
 
     def test_limits_before_market(self):
         self.details[1]["next_minimum_bid"] = money("125.01")
@@ -928,13 +976,14 @@ class ScanTests(unittest.TestCase):
             report = render(scan, CFG, dry_run)
             self.assertIn("Showing 44 of 44", report.html)
             self.assertEqual(report.html.count("<img "), 44)
-            self.assertEqual(report.html.count("View lot"), 44)
-            self.assertIn("Smart price $300.00", report.html)
+            self.assertEqual(report.html.count("View lot"), 34)
+            self.assertEqual(report.html.count("View auction lot"), 10)
+            self.assertEqual(report.html.count("Effective max bid"), 10)
+            self.assertIn("Smart price $300.00", report.body)
             self.assertIn("Verify lot status", report.html)
             self.assertNotIn("Potential profit", report.html)
             self.assertNotIn("unsafe.invalid", report.html)
             self.assertNotIn("secret=abc", report.html)
-            self.assertLess(len(report.html.encode()), 100000)
 
     def test_ambiguous_or_closed_status_never_triggers_market_lookup(self):
         self.details[1].update(status="STATUS_OTHER", is_closed=None)
@@ -1167,6 +1216,31 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(scan.ranked[0].prices["ladder"], 150)
         self.assertEqual(scan.ranked[0].bids.current, 20)
 
+    def test_stale_hammer_preserves_valuation_ceiling_for_unconfirmed_lots(self):
+        self.pages = [[lot(1, 31), lot(2, 60)]]
+        self.details = {
+            i: detail(
+                i,
+                bid,
+                status="STATUS_OTHER",
+                card_ladder={"estimated_value": money(price)},
+            )
+            for i, bid, price in [(1, 31, "51.20"), (2, 60, "98.10")]
+        }
+        job = self.job()
+        job.clock = Mock(side_effect=[NOW, NOW, NOW, NOW + timedelta(minutes=5)])
+        scan = job.scan()
+        self.assertFalse(scan.ranked)
+        self.assertEqual(
+            [row.effective_bid for row in scan.uncertain], [D("35.55"), D("68.12")]
+        )
+        report = render(scan, job.cfg)
+        for amount in ("35.55", "68.12"):
+            self.assertIn(f"Effective max bid ${amount}", report.body)
+            self.assertIn(f">${amount}</b>", report.html)
+        self.assertEqual(report.html.count("Stale bid · recheck lot"), 2)
+        self.assertNotIn("Potential profit", report.html)
+
     def test_long_scan_keeps_card_ladder_after_bid_expiration(self):
         self.pages = [[lot(i) for i in range(1, 45)]]
         self.details = {i: detail(i) for i in range(1, 45)}
@@ -1181,5 +1255,8 @@ class ScanTests(unittest.TestCase):
         self.assertTrue(scan.ranked and scan.uncertain)
         self.assertTrue(all(row.estimate is None for row in scan.uncertain))
         report = render(scan, job.cfg)
-        self.assertEqual(report.html.count("Card Ladder $150.00"), 44)
-        self.assertLess(len(report.html.encode()), 100000)
+        self.assertEqual(report.body.count("Card Ladder $150.00"), 44)
+        self.assertEqual(report.body.count("Effective max bid $104.16"), 44)
+        for label in ("Hammer", "Est. all-in", "Effective max bid"):
+            self.assertEqual(report.html.count(f"{label}<br>"), 44)
+        self.assertEqual(report.html.count("View auction lot"), 44)

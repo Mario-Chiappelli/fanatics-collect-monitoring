@@ -85,6 +85,7 @@ def fixture(case: str = "multiple") -> Notification:
     sample = examples()["positive"][0]
     cases = {
         "multiple": (1, 2, 3),
+        "full": range(1, 45),
         "success": (1,),
         "photo": (1,),
         "ladder": (1,),
@@ -107,7 +108,7 @@ def fixture(case: str = "multiple") -> Notification:
             2: "Helioptile #143",
             3: "Weavile #228",
             4: "Shedinja #144",
-        }[i]
+        }[1 + (i - 1) % 3 if case == "full" else i]
         title = f"2025 Pokemon Mega Evolution IR {name} PSA 10"
         image_url = None
         if case == "photo":
@@ -122,6 +123,8 @@ def fixture(case: str = "multiple") -> Notification:
             title = "2022 Pokemon Sword & Shield Astral Radiance Alt Art Origin Forme Palkia V #167 PSA 10"
         key = str(UUID(int=i))
         hammer = Decimal(40 if i == 4 else 20 + i)
+        if case == "full":
+            hammer = Decimal(1500 + i * 25) / 100
         listing = sample.listing.model_copy(
             update={
                 "id": key,
@@ -178,6 +181,7 @@ if __name__ == "__main__":
     directory.mkdir(parents=True, exist_ok=True)
     for name in (
         "multiple",
+        "full",
         "success",
         "missing",
         "rejected",

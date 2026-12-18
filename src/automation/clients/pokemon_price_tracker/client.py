@@ -6,6 +6,8 @@ from decimal import Decimal
 
 import httpx
 
+from automation.core.deadline import RequestDeadline
+
 from .budget import DailyBudget
 
 LOG = logging.getLogger(__name__)
@@ -27,6 +29,7 @@ class TrackerClient:
         self.key = key
         self.budget = budget
         self.clock = clock
+        self.deadline: RequestDeadline | None = None
         self.paused = False
 
     def cards(
@@ -43,6 +46,8 @@ class TrackerClient:
         )
         params.update(includeEbay="true", limit=str(limit))
         for attempt in range(2):
+            if self.deadline:
+                self.deadline.check()
             now = self.clock()
             if self.paused or not self.budget.reserve(2 * limit, now):
                 raise RuntimeError("Tracker budget unavailable")

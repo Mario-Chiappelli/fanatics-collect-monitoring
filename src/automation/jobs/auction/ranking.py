@@ -214,11 +214,11 @@ class Scan:
                     seconds=cfg.bid_freshness_seconds
                 ):
                     self.partial.add("Stale bids")
+                    # The live bid expires independently of the valuation ceiling.
                     self.uncertain.append(
                         replace(
                             row,
                             estimate=None,
-                            bid_source=None,
                             flags=(*row.flags, "Stale bid · recheck lot"),
                         )
                     )
