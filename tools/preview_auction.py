@@ -86,6 +86,7 @@ def fixture(case: str = "multiple") -> Notification:
     cases = {
         "multiple": (1, 2, 3),
         "success": (1,),
+        "photo": (1,),
         "missing": (2,),
         "zero": (),
         "rejected": (4,),
@@ -106,6 +107,13 @@ def fixture(case: str = "multiple") -> Notification:
             4: "Shedinja #144",
         }[i]
         title = f"2025 Pokemon Mega Evolution IR {name} PSA 10"
+        image_url = None
+        if case == "photo":
+            title = (
+                "2025 Pokemon Scarlet & Violet Destined Rivals IR Rapidash #189 PSA 10"
+            )
+            if Path(".local-data/email-previews/auction-art/189.png").is_file():
+                image_url = "https://cdn-vault.fanaticscollect.com/preview/189.png"
         key = str(UUID(int=i))
         hammer = Decimal(40 if i == 4 else 20 + i)
         listing = sample.listing.model_copy(
@@ -127,6 +135,7 @@ def fixture(case: str = "multiple") -> Notification:
         item = replace(
             sample,
             listing=listing,
+            image_url=image_url,
             previous_notified_price=None,
             analysis=sample.analysis if i != 2 else None,
             market=market,
@@ -140,14 +149,22 @@ def fixture(case: str = "multiple") -> Notification:
 if __name__ == "__main__":
     directory = Path(".local-data/email-previews")
     directory.mkdir(parents=True, exist_ok=True)
-    for name in ("multiple", "success", "missing", "rejected", "zero", "limited"):
+    for name in (
+        "multiple",
+        "success",
+        "missing",
+        "rejected",
+        "zero",
+        "limited",
+        "photo",
+    ):
         output = directory / (
             "auction.html" if name == "multiple" else f"auction-{name}.html"
         )
         report = fixture(name)
         assert report.html
         html = report.html
-        if name == "limited":
+        if name in {"limited", "photo"}:
             html = html.replace(
                 "https://cdn-vault.fanaticscollect.com/preview/", "auction-art/"
             )

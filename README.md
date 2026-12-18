@@ -112,7 +112,9 @@ with no confirmed next bid, the lot is also held for review. Set `notify: false`
 | `max_listings`, `max_results` | 2400, 100 | Search rows examined and maximum lots shown, ranked first |
 
 Auction emails show up to 100 lots by default, with a compact layout above
-ten. Images use the primary or secondary marketplace thumbnail when available.
+ten displayed lots. Temporary feature-branch previews show five results
+and use the full financial layout for evaluated lots. Images come from the
+first trusted photo in the listing details or either search thumbnail.
 Reports keep a numbered fallback for missing or untrusted image URLs.
 The display limit does not increase provider request budgets.
 

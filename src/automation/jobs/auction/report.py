@@ -11,6 +11,7 @@ from automation.jobs.fanatics.email_html import (
     BLUE,
     INK,
     TABLE,
+    card_art,
     card_header,
     comparison_bars,
     heading,
@@ -109,7 +110,7 @@ def listing(
             url,
         ]
     )
-    if scan.reportable > 10:
+    if min(scan.reportable, cfg.max_results) > 10:
         name, meta = identity(item)
         highlights = [f"Est. all-in {money(cost)}"]
         if bids.minimum:
@@ -169,7 +170,7 @@ def listing(
     )
     html = f"""<tr><td style="padding-top:14px"><table {TABLE}><tr>
 <td class="pad panel" bgcolor="#ffffff" style="padding:20px;border-radius:12px;color:{INK};font-size:13px;line-height:1.6">
-{card_header(item, index)}<p>{escape(event)}</p>
+{card_header(item, index, image_width=76)}<p>{escape(event)}</p>
 <table {TABLE} class="soft" style="background:#eaf2fc;border-radius:8px"><tr>{cells}</tr></table>
 <table {TABLE} style="margin-top:10px;font-size:12px">{"".join(lines)}</table>{bars}{ceilings}{tracker(item)}
 <div style="margin:10px 0">{flags}</div>
@@ -208,11 +209,7 @@ def compact_card(
         if extra
         else ""
     )
-    art = (
-        f'<img src="{escape(src)}" width="72" alt="{escape(title)}" style="display:block;border-radius:6px;height:auto">'
-        if src
-        else f'<b style="color:#7186aa">#{index:02}</b>'
-    )
+    art = card_art(src, title, index, 72)
     return f"""<tr><td class="panel" bgcolor="#ffffff" style="padding:12px;border-radius:12px;border-top:8px solid #edf1f8;color:{INK}">
 <table {TABLE}><tr><td width="84" align="center">{art}</td>
 <td style="padding-left:8px;overflow-wrap:anywhere">
@@ -254,6 +251,8 @@ def render(scan: Scan, cfg: AuctionConfig, preview: bool = False) -> Notificatio
             *sorted(scan.partial),
         ]
     )
+    if scan.reportable > cfg.max_results:
+        summary = f"Showing {cfg.max_results} of {scan.reportable} lots"
     body = [title, summary, subtitle, notice]
     html = f'<tr><td class="sub" style="padding:12px 6px;color:{INK};font-size:13px">{escape(events)} · {scan.examined} examined · {scan.details} checked · {status}</td></tr>'
     diagnostics = [*sorted(scan.partial)]

@@ -527,8 +527,8 @@ git commit -m "Request auction preview"
 git push origin feature/auction-monitor
 ```
 
-The preview scans the next closing event with up to 35 Crawlora attempts,
-10 details, 2,400 listings, 5 new tracker lookups and up to 100 results. It can spend
+The preview scans the next closing event with up to 12 Crawlora attempts,
+5 details, 600 listings, 3 new tracker lookups and up to 5 results. It can spend
 credits. The existing accounting jobs record usage in the default branch
 ledger and private tracker store. No Buy Now scan is requested.
 Before merging, remove the marker, push trigger, feature_preview job and

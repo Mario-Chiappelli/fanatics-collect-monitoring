@@ -52,13 +52,11 @@ def heading(text: str) -> str:
     )
 
 
-def card_header(item: Opportunity, index: int) -> str:
-    title, details = identity(item)
-    badge = ""
-    if src := thumbnail(item.image_url):
+def card_art(image_url: str | None, title: str, index: int, width: int = 44) -> str:
+    if src := thumbnail(image_url):
         art = (
-            f'<img src="{escape(src)}" width="44" alt="{escape(title)}" '
-            'style="display:block;width:44px;height:auto;border-radius:5px;border:0">'
+            f'<img src="{escape(src)}" width="{width}" alt="{escape(title)}" '
+            f'style="display:block;width:{width}px;height:auto;border-radius:5px;border:0">'
         )
     else:
         # Numbered card backs keep multi-listing digests easy to scan without images.
@@ -67,6 +65,13 @@ def card_header(item: Opportunity, index: int) -> str:
 background-image:linear-gradient(145deg,#263983 5%,#405cba 48%,#274697 49%,#162853 100%)">
 <div style="color:#a4f1e0;font-size:13px;line-height:16px">✦</div>
 <b style="font-size:17px;letter-spacing:1px">{index:02}</b></td></tr></table>"""
+    return art
+
+
+def card_header(item: Opportunity, index: int, *, image_width: int = 44) -> str:
+    title, details = identity(item)
+    badge = ""
+    art = card_art(item.image_url, title, index, image_width)
     if item.listing.great_price:
         badge = (
             '<span class="badge" style="display:inline-block;background:#e6edff;color:#2a4892;'
@@ -78,7 +83,7 @@ background-image:linear-gradient(145deg,#263983 5%,#405cba 48%,#274697 49%,#1628
             f'<span class="gain" style="display:inline-block;color:{COLORS["gain"]};'
             f'font-size:11px;font-weight:bold">↓ Previous alert: ${item.previous_notified_price:.2f}</span>'
         )
-    return f"""<table {TABLE}><tr><td width="54" valign="middle">{art}</td>
+    return f"""<table {TABLE}><tr><td width="{image_width+10}" valign="middle">{art}</td>
 <td style="overflow-wrap:anywhere">{badge} {previous}
 <div class="name" style="font-size:26px;letter-spacing:-.6px;line-height:1.25;font-weight:bold">{escape(title)}</div>
 <div class="sub detail" style="font-size:13px;color:{MUTED};line-height:1.45">{escape(details)}</div>

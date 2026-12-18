@@ -98,6 +98,22 @@ class WeeklyVault(VaultItem):
 
 
 class WeeklyDetail(DetailBase, NextBid):
+    images: tuple[str, ...] = Field(default=(), exclude=True)
+
+    @field_validator("images", mode="before")
+    @classmethod
+    def photo_urls(cls, value: object) -> tuple[str, ...]:
+        # Preserve front-before-back ordering and ignore malformed optional photos.
+        if not isinstance(value, list):
+            return ()
+        return tuple(
+            url
+            for photo in value
+            if isinstance(photo, dict)
+            for size in ("small", "medium", "thumbnail", "large")
+            if isinstance(url := photo.get(size), str)
+        )
+
     vault_item: WeeklyVault | None = None
     sold_for: Money | None = None
     listing_type: Literal["WEEKLY"]

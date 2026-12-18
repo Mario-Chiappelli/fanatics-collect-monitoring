@@ -276,9 +276,9 @@ class DiscoveryTests(unittest.TestCase):
         cfg = Dispatch.model_validate_json(args["auction_inputs"]).apply(raw)
         self.assertEqual(
             (cfg.max_crawlora_requests, cfg.max_details, cfg.max_new_lookups),
-            (35, 10, 5),
+            (12, 5, 3),
         )
-        self.assertEqual((cfg.max_results, cfg.max_listings), (100, 2400))
+        self.assertEqual((cfg.max_results, cfg.max_listings), (5, 600))
         self.assertEqual(cfg.maximum_acquisition_cost, D("150.00"))
 
     def test_dispatch(self):
@@ -875,3 +875,49 @@ class ScanTests(unittest.TestCase):
         scan = self.job().scan()
         self.market.lookup.assert_not_called()
         self.assertEqual([lot.id for lot in scan.unchecked], [lot(1)["id"]])
+
+    def test_five_lot_preview_uses_detail_photos_and_full_financials(self):
+        self.pages = [[lot(n) for n in range(1, 45)]]
+        self.details = {
+            n: detail(
+                n,
+                images=[
+                    None,
+                    {
+                        "small": "https://untrusted.invalid/photo.jpg",
+                        "medium": f"https://cdn-vault.fanaticscollect.com/front-{n}.jpg?secret=1",
+                    },
+                    {"small": "https://cdn-vault.fanaticscollect.com/back.jpg"},
+                ],
+            )
+            for n in range(1, 6)
+        }
+        job = self.job(max_results=5, max_details=5)
+        scan = job.scan()
+        report = render(scan, job.cfg, True)
+        self.assertEqual((scan.reportable, scan.details, len(self.calls)), (44, 5, 7))
+        self.assertIn("Showing 5 of 44", report.html)
+        self.assertEqual(report.html.count('width="76"'), 5)
+        self.assertEqual(report.html.count("Effective max bid"), 5)
+        self.assertEqual(report.html.count("cdn-vault.fanaticscollect.com/front-"), 5)
+        self.assertNotIn("back.jpg", report.html)
+        self.assertNotIn("secret=1", report.html)
+        self.assertNotIn("untrusted.invalid", report.html)
+
+    def test_photo_survives_failed_enrichment(self):
+        self.pages = [
+            [
+                lot(1),
+                lot(2, image_primary="https://images.fanaticscollect.com/search.jpg"),
+            ]
+        ]
+        self.details[1].update(
+            current_bid=None,
+            images=[{"thumbnail": "https://images.fanaticscollect.com/front.jpg"}],
+        )
+        self.details[2].update(images=[{"small": {}}, None])
+        scan = self.job().scan()
+        report = render(scan, CFG, True)
+        self.assertIn("front.jpg", report.html)
+        self.assertIn("search.jpg", report.html)
+        self.assertEqual(len(self.calls), 4)
