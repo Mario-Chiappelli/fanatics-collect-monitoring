@@ -25,12 +25,40 @@ class Opportunity:
 def comparison_url(title: str) -> str | None:
     """Generate an on-demand search without making a provider request."""
     card = parse_title(title)
-    if card is None:
-        return None
+    if card:
+        query = f"{search_query(card)} PSA 10"
+    else:
+        # A browsing link can use seller wording even when pricing needs a verified identity.
+        grade = re.search(r"\bPSA\s*10(?:\.0)?\b(?!\.\d)", title, re.IGNORECASE)
+        if not grade:
+            return None
+        terms = title[: grade.start()] + " " + title[grade.end() :]
+        # Name-first sellers put the set and packaging between Pokémon and #.
+        seller = re.fullmatch(
+            r"([^#]+?)\s+Pok[eé]mon\b[^#]*#([a-z]{0,4}\d+[a-z]?)(?:/[a-z]*\d+)?",
+            terms.strip(),
+            re.IGNORECASE,
+        )
+        if seller and re.search(r"[a-z]", seller[1], re.IGNORECASE):
+            terms = f"{seller[1]} #{seller[2].upper()}"
+        terms = re.sub(
+            r"\b(?:19|20)\d{2}\b|\bPok[eé]mon\b|\bGEM\s+(?:MINT|MT)\b|\b\d{8,}\b",
+            " ",
+            terms,
+            flags=re.IGNORECASE,
+        )
+        terms = re.sub(r"\[\w+\s*:\s*", " ", terms)
+        terms = re.sub(
+            r"(?<!\w)#?([A-Za-z]{0,4}\d+[A-Za-z]?)/[A-Za-z]*\d+\b", r"#\1", terms
+        )
+        terms = " ".join(re.sub(r"[^\w#'’♀♂]+", " ", terms).split())
+        if not terms:
+            return None
+        query = f"{terms} PSA 10"
     params = urlencode(
         {
             "type": "FIXED",
-            "q": f"{search_query(card)} PSA 10",
+            "q": query,
             "sortBy": "prod_item_state_v1_price_asc",
         }
     )
