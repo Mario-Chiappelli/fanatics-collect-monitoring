@@ -26,6 +26,7 @@ from automation.jobs.fanatics.formatter import Opportunity, format_opportunities
 from automation.jobs.fanatics.state import PublicListing
 from automation.notifications.email import EmailNotifier
 from automation.notifications.models import Notification
+from automation.registry import resolve_job
 from automation.runner import run_job
 from automation.storage.json_store import JsonStateStore
 
@@ -54,6 +55,22 @@ def priced(amount: str) -> Listing:
 
 
 class ConfigTests(unittest.TestCase):
+    def test_manual_buy_now_ceiling(self):
+        raw = read_config(CONFIG)
+        with patch.dict("os.environ", BUY_NOW_MAX_PRICE="120.25"):
+            cfg = resolve_job(raw)[1]
+            self.assertEqual(cfg.search.to_params()["max_price"], "120.25")
+            for price, expected in [("120.25", True), ("120.26", False)]:
+                money = {"currency": "USD", "amount": price}
+                item = sample_listing(current_price=money, asking_price=money)
+                self.assertEqual(matches(item, cfg.search), expected)
+        with patch.dict("os.environ", BUY_NOW_MAX_PRICE=""):
+            self.assertEqual(resolve_job(raw)[1].search.max_price, Decimal("59.99"))
+        for value in ("0", "-1", "10.001", "NaN", "$100"):
+            with patch.dict("os.environ", BUY_NOW_MAX_PRICE=value), self.assertRaises(ValueError):
+                resolve_job(raw)
+
+
     def test_actual_yaml_and_request(self):
         params = config().search.to_params()
         self.assertEqual(params["sub_category"], "Pokémon (English)")

@@ -1,8 +1,10 @@
 """Explicit registration; adding a job never changes the CLI or workflow."""
 
 import os
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Any
 
 from automation.clients.pokemon_price_tracker.provider import TrackerProvider
@@ -58,4 +60,10 @@ def resolve_job(raw: dict[str, Any]) -> tuple[JobDefinition, JobConfig]:
     definition = JOB_REGISTRY[job_type]
     if definition.config_type is AuctionConfig and (inputs := os.getenv("AUCTION_INPUTS")):
         return definition, Dispatch.model_validate_json(inputs).apply(raw)
+    if definition.config_type is DealMonitorConfig and (price := os.getenv("BUY_NOW_MAX_PRICE")):
+        price = price.strip()
+        if not re.fullmatch(r"[0-9]+(?:[.][0-9]{1,2})?", price) or Decimal(price) <= 0:
+            raise ValueError("Enter a positive Buy Now maximum in USD, such as 100.00")
+        if isinstance(raw.get("search"), dict):
+            raw = {**raw, "search": {**raw["search"], "max_price": price}}
     return definition, definition.config_type.model_validate(raw)

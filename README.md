@@ -9,6 +9,11 @@ least 5% relative to the **last notified** price. It never purchases anything.
 **Start with [the GitHub setup guide](GITHUB_SETUP.md).** No personal account data or
 credentials belong in this public repository.
 
+For a one-time price change, open **Actions → Fanatics Pokemon Monitor →
+Run workflow** and enter the maximum Buy Now listing price in USD without a
+dollar sign. Both previews and live runs include listings at that price.
+Scheduled runs keep the configured $59.99 maximum.
+
 ## Quick start
 
 At the repository root (Python 3.12):
