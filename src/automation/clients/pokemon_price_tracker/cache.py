@@ -77,5 +77,10 @@ class TrackerCache:
             with self.store.transaction(
                 market_key(data.tcgplayer_id, data.card)
             ) as raw:
+                if (
+                    raw
+                    and MarketData.model_validate(raw).retrieved_at > data.retrieved_at
+                ):
+                    return  # An overlapping refresh already saved a newer quote.
                 raw.clear()
                 raw.update(data.model_dump(mode="json"))

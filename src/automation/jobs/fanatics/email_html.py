@@ -154,6 +154,10 @@ def valuations(item: Opportunity, trade: Trade) -> str:
             ),
         ]
     )
+    return comparison_bars(points)
+
+
+def comparison_bars(points: list[tuple[str, Decimal, str]]) -> str:
     ceiling = max(value for _, value, _ in points)
     rows = []
     for label, value, color in sorted(points, key=lambda p: p[1]):
@@ -282,16 +286,21 @@ def render(
         if cards
         else "No new or repriced listings qualified for an alert."
     )
+    return layout(content, summary, f"{search}  ·  {stamp}", preview, footer)
+
+
+def layout(content: str, summary: str, subtitle: str, preview: bool, footer: str,
+           title: str = "Fanatics Collect Market Monitor") -> str:
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark"><title>Fanatics Collect Market Monitor</title>
+<meta name="color-scheme" content="light dark"><title>{escape(title)}</title>
 <style>{CSS}</style></head><body class="page" style="margin:0;background:#edf1f8">
 <table {TABLE} class="page" bgcolor="#edf1f8"><tr><td class="outer" align="center" style="padding:22px 12px">
 <table {TABLE} style="max-width:580px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif;text-align:left">
 <tr><td class="pad" bgcolor="{INK}" style="padding:23px 24px;border-radius:16px;color:#ffffff;
 background-image:radial-gradient(circle at 110% 125%,#256d84 0%,#256d84 20%,#204474 20%,#204474 32%,#19305a 32%,#19305a 45%,#122343 45%)">
-<div class="kicker" style="font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:bold;color:#98efda">Fanatics Collect Market Monitor{" · PREVIEW" if preview else ""}</div>
+<div class="kicker" style="font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:bold;color:#98efda">{escape(title)}{" · PREVIEW" if preview else ""}</div>
 <div class="hero" style="font-size:32px;letter-spacing:-1px;line-height:1.2;font-weight:bold;margin:9px 0 6px">{escape(summary)}</div>
-<div class="detail" style="font-size:13px;line-height:1.5;color:#dfebf5">{escape(search)} &nbsp;·&nbsp; {escape(stamp)}</div>
+<div class="detail" style="font-size:13px;line-height:1.5;color:#dfebf5">{escape(subtitle)}</div>
 </td></tr>{content}<tr><td class="sub" align="center" style="padding:16px 8px;color:{MUTED};font-size:12px;line-height:1.5">
 {footer}</td></tr></table></td></tr></table></body></html>"""

@@ -1,0 +1,104 @@
+"""Render a weekly auction digest from offline fixtures only."""
+
+import sys
+from pathlib import Path
+
+if __name__ == "__main__":
+    # Use the same local Python 3.12 environment as tools.preview_email.
+    import os
+
+    root = Path(__file__).resolve().parents[1]
+    if sys.version_info[:2] != (3, 12):
+        env = root / ".venv"
+        python = env / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+        if python.is_file() and Path(sys.prefix).resolve() != env.resolve():
+            os.execv(python, [str(python), "-m", "tools.preview_auction"])
+        raise SystemExit("Set up the Python 3.12 project environment first.")
+    sys.path.insert(0, str(root / "src"))
+
+from dataclasses import replace
+from datetime import timedelta
+from decimal import Decimal
+from uuid import UUID
+
+from automation.clients.crawlora.fanatics.auctions import Auction
+from automation.clients.pokemon_price_tracker.identity import parse_title
+from automation.jobs.auction.config import AuctionConfig
+from automation.jobs.auction.discovery import Bids
+from automation.jobs.auction.ranking import Scan
+from automation.jobs.auction.report import render
+from automation.notifications.models import Notification
+from tools.preview_email import NOW, examples
+
+
+def fixture(case: str = "multiple") -> Notification:
+    cfg = AuctionConfig(id="weekly-demo")
+    event = Auction(
+        id="demo",
+        urn="WEEKLY:demo",
+        marketplace="WEEKLY",
+        status="LIVE",
+        name="Weekly Auction · Sample",
+        starts_at=NOW - timedelta(days=5),
+        ends_at=NOW + timedelta(hours=8),
+    )
+    sample = examples()["positive"][0]
+    cases = {
+        "multiple": (1, 2, 3),
+        "success": (1,),
+        "missing": (2,),
+        "zero": (),
+        "rejected": (4,),
+    }
+    scan = Scan(NOW, [event], examined=len(cases[case]))
+    for i in cases[case]:
+        name = {
+            1: "Shedinja #144",
+            2: "Helioptile #143",
+            3: "Weavile #228",
+            4: "Shedinja #144",
+        }[i]
+        title = f"2025 Pokemon Mega Evolution IR {name} PSA 10"
+        key = str(UUID(int=i))
+        hammer = Decimal(40 if i == 4 else 20 + i)
+        listing = sample.listing.model_copy(
+            update={
+                "id": key,
+                "title": title,
+                "url": f"https://www.fanaticscollect.com/weekly/{key}",
+                "great_price": False,
+                "price": hammer + 1,
+            }
+        )
+        market = None
+        if i != 2:
+            assert sample.market and sample.market.data
+            data = sample.market.data.model_copy(
+                update={"card": parse_title(title), "tcgplayer_id": str(i)}
+            )
+            market = sample.market.model_copy(update={"data": data})
+        item = replace(
+            sample,
+            listing=listing,
+            previous_notified_price=None,
+            analysis=sample.analysis if i != 2 else None,
+            market=market,
+        )
+        bids = Bids(hammer, Decimal(5), hammer + 1, hammer + 1, NOW)
+        scan.evaluate(event, ("IR",), item, bids, cfg)
+    scan.finalize(NOW, cfg)
+    return render(scan, cfg, True)
+
+
+if __name__ == "__main__":
+    directory = Path(".local-data/email-previews")
+    directory.mkdir(parents=True, exist_ok=True)
+    for name in ("multiple", "success", "missing", "rejected", "zero"):
+        output = directory / (
+            "auction.html" if name == "multiple" else f"auction-{name}.html"
+        )
+        report = fixture(name)
+        assert report.html
+        output.write_text(report.html, encoding="utf-8")
+        output.with_suffix(".txt").write_text(report.body, encoding="utf-8")
+        print(output.resolve().as_uri())

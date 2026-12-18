@@ -1,0 +1,640 @@
+import json
+import logging
+import tempfile
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
+from decimal import Decimal as D
+from pathlib import Path
+from unittest.mock import Mock, patch
+from uuid import UUID
+
+import httpx
+import yaml
+from pydantic import ValidationError
+
+from automation.clients.crawlora.budget import AttemptBudget
+from automation.clients.crawlora.client import CrawloraClient
+from automation.clients.crawlora.fanatics.auctions import (
+    Auction,
+    WeeklyDetail,
+    WeeklyLot,
+)
+from automation.clients.crawlora.fanatics.client import FanaticsClient
+from automation.clients.pokemon_price_tracker.budget import DailyBudget
+from automation.clients.pokemon_price_tracker.client import TrackerClient
+from automation.clients.pokemon_price_tracker.identity import parse_title
+from automation.clients.pokemon_price_tracker.provider import TrackerProvider
+from automation.core.context import JobContext
+from automation.core.exceptions import BudgetExceeded
+from automation.jobs.auction.config import AuctionConfig, Dispatch, Economics
+from automation.jobs.auction.discovery import (
+    check_bids,
+    eligible,
+    match_terms,
+    query,
+    select,
+)
+from automation.jobs.auction.economics import (
+    acquisition,
+    capital_limit,
+    estimate,
+    valuation_limit,
+)
+from automation.jobs.auction.job import AuctionJob
+from automation.jobs.auction.report import render
+from automation.market import MarketResult
+from automation.registry import resolve_job
+from automation.storage.json_store import JsonStateStore
+from automation.storage.private import LocalPrivateStore
+from tools.preview_auction import fixture
+from tools.preview_email import NOW, examples
+
+ROOT = Path(__file__).resolve().parents[1]
+TITLE = "2025 Pokemon Mega Evolution IR Shedinja #144 PSA 10"
+CFG = AuctionConfig(id="weekly")
+EVENT = Auction(
+    id="one",
+    urn="WEEKLY:one",
+    marketplace="WEEKLY",
+    status="LIVE",
+    name="Weekly #1",
+    starts_at=NOW - timedelta(days=2),
+    ends_at=NOW + timedelta(hours=3),
+)
+
+
+def money(amount):
+    return {"amount": str(amount), "currency": "USD"}
+
+
+def lot(n=1, bid=100, **values):
+    key = str(UUID(int=n))
+    return {
+        "id": key,
+        "marketplace": "WEEKLY",
+        "auction_urn": EVENT.urn,
+        "status": "Live",
+        "title": TITLE,
+        "url": f"https://www.fanaticscollect.com/weekly/{key}",
+        "current_price": money(bid),
+        "category_parent": "Trading Card Games",
+        "sub_categories": ["Trading Card Games > Pokémon (English)"],
+        "grading_service": "PSA",
+        "grade": 10,
+        **values,
+    }
+
+
+def detail(n=1, bid=100, **values):
+    return {
+        "id": str(UUID(int=n)),
+        "listing_type": "WEEKLY",
+        "auction": EVENT.model_dump(mode="json"),
+        "bid_count": 3,
+        "current_bid": money(bid),
+        "starting_price": money(5),
+        "status": "STATUS_LIVE",
+        "is_closed": False,
+        "vault_item": {"id": "vault"},
+        "card_ladder": {"estimated_value": money(150)},
+        **values,
+    }
+
+
+class EconomicsTests(unittest.TestCase):
+    def test_hard_cap(self):
+        self.assertEqual(CFG.maximum_acquisition_cost, D("150.00"))
+        for budget, premium, expenses, limit in [
+            ("150", ".2", "0", "125"),
+            ("150", ".2", "2", "123.33"),
+            ("99.99", ".1", "3.50", "87.71"),
+            ("20", "0", "0", "20"),
+            ("100", ".25", "5", "76"),
+            ("0.01", ".2", "0", "0"),
+            ("10", ".2", "11", "0"),
+        ]:
+            with self.subTest(budget=budget):
+                rules = Economics(
+                    maximum_acquisition_cost=D(budget),
+                    buyer_premium=D(premium),
+                    additional_costs=D(expenses),
+                )
+                cap = capital_limit(rules)
+                self.assertEqual(cap, D(limit))
+                if cap:
+                    self.assertLessEqual(acquisition(cap, rules), D(budget))
+                self.assertGreater(acquisition(cap + D(".01"), rules), D(budget))
+                self.assertEqual(estimate(D(5), D(999999), rules).effective, cap)
+
+    def test_valuation_lower_and_rounding(self):
+        rules = Economics(
+            resale_fee_rate=D(".1"), resale_costs=D(2), additional_costs=D(3)
+        )
+        trade = estimate(D(40), D(100), rules)
+        self.assertEqual(
+            (trade.cost, trade.target, trade.net, trade.profit),
+            (51, D("61.20"), 88, 37),
+        )
+        self.assertEqual(trade.effective, D("58.60"))
+        self.assertEqual(trade.markup, D(37) / 51)
+        for price in ("1.01", "9.99", "54.47", "150", "1000"):
+            cap = valuation_limit(D(price), CFG)
+            self.assertLessEqual(estimate(cap, D(price), CFG).target, D(price))
+            self.assertGreater(estimate(cap + D(".01"), D(price), CFG).target, D(price))
+
+    def test_bids(self):
+        def quote(search, **kwargs):
+            return check_bids(
+                WeeklyLot.model_validate(lot(bid=search)),
+                WeeklyDetail.model_validate(detail(**kwargs)),
+                CFG,
+            )
+
+        self.assertEqual(quote(120).basis, 100)
+        self.assertEqual(quote(100).minimum, None)
+        self.assertEqual(quote(125, bid=125).basis, 125)
+        self.assertIsNone(quote("125.01", bid="125.01"))
+        self.assertIsNone(quote(100, next_minimum_bid=money("125.01")))
+        self.assertEqual(quote(100, next_minimum_bid=money(125)).basis, 125)
+        self.assertEqual(quote(0, bid_count=0, current_bid=None).basis, 5)
+        for values in (
+            {"current_bid": None},
+            {"starting_price": None, "bid_count": 0, "current_bid": None},
+            {"current_bid": money(101)},
+            {"next_minimum_bid": money(80)},
+        ):
+            with self.assertRaises(ValueError):
+                quote(100, **values)
+
+    def test_verified_filter(self):
+        for mode, expected in [
+            ("unverified", None),
+            ("hammer", 125),
+            ("premium_included", 150),
+        ]:
+            cfg = AuctionConfig(id="test", verified_search_price=mode)
+            self.assertEqual(query(EVENT, 1, cfg).max_price, expected)
+
+
+class DiscoveryTests(unittest.TestCase):
+    def test_modes_and_extension(self):
+        later = EVENT.model_copy(
+            update={
+                "id": "two",
+                "urn": "WEEKLY:two",
+                "ends_at": NOW + timedelta(days=3),
+            }
+        )
+        events = [later, EVENT, EVENT]
+        self.assertEqual(select(events, NOW, CFG), [EVENT])
+        self.assertEqual(
+            select(events, NOW, AuctionConfig(id="x", auction_selection="all_live")),
+            [EVENT, later],
+        )
+        self.assertEqual(
+            select(
+                events, NOW, AuctionConfig(id="x", auction_selection="closing_soon")
+            ),
+            [EVENT],
+        )
+        for values in [
+            {"starts_at": NOW + timedelta(hours=1)},
+            {"status": "PREVIEW"},
+            {"status": "CLOSED"},
+            {"ends_at": None},
+            {"starts_at": None},
+            {"ends_at": NOW},
+            {"marketplace": "PREMIER"},
+        ]:
+            self.assertEqual(select([EVENT.model_copy(update=values)], NOW, CFG), [])
+        extended = Auction.model_validate(
+            {
+                **EVENT.model_dump(),
+                "ends_at": NOW,
+                "timer": {"window_ends_at": NOW + timedelta(minutes=1)},
+            }
+        )
+        self.assertEqual(select([EVENT, extended], NOW, CFG), [extended])
+        self.assertEqual(select([extended], NOW + timedelta(minutes=2), CFG), [])
+
+    def test_terms(self):
+        for text, expected in [
+            ("Special Illustration Rare", "SIR"),
+            ("sir", "SIR"),
+            ("IR", "IR"),
+            ("illustration rare", "IR"),
+            ("Alt-Art", "ALT ART"),
+            ("alternate art", "ALT ART"),
+            ("Alternative Art", "ALT ART"),
+        ]:
+            self.assertEqual(match_terms(text, CFG.search_terms), (expected,))
+        self.assertFalse(match_terms("SIR Special Illustration Rare fair fire", ["IR"]))
+        self.assertFalse(match_terms("sirens IRON", CFG.search_terms))
+        self.assertTrue(match_terms("Pikachu #12", ["PIKACHU"]))
+
+    def test_eligibility(self):
+        search = query(EVENT, 1, CFG)
+        self.assertTrue(
+            eligible(WeeklyLot.model_validate(lot(great_price=False)), search)
+        )
+        for changes in [
+            {"grade": 9},
+            {"grading_service": "CGC"},
+            {"sub_categories": ["Pokémon (Japanese)"]},
+            {"marketplace": "FIXED"},
+            {"status": "SOLD"},
+            {"url": "https://example.com"},
+        ]:
+            self.assertFalse(eligible(WeeklyLot.model_validate(lot(**changes)), search))
+
+    def test_dispatch(self):
+        text = (ROOT / ".github/workflows/auction-scanner.yml").read_text()
+        spec = yaml.safe_load(text)
+        self.assertEqual(list(spec[True]), ["workflow_dispatch"])
+        self.assertIn(
+            "github.ref_name != github.event.repository.default_branch",
+            spec["jobs"]["scan"]["with"]["dry_run"],
+        )
+        raw = yaml.safe_load(
+            (ROOT / "configs/jobs/fanatics-weekly-auctions.yaml").read_text()
+        )
+        args = {
+            key: v["default"]
+            for key, v in spec[True]["workflow_dispatch"]["inputs"].items()
+        }
+        args.update(
+            maximum_acquisition_cost="99.95",
+            minimum_markup_percent="25",
+            max_new_lookups="0",
+            search_terms="ir, SIR",
+        )
+        with patch.dict("os.environ", AUCTION_INPUTS=json.dumps(args)):
+            cfg = resolve_job(raw)[1]
+            self.assertEqual(cfg.maximum_acquisition_cost, D("99.95"))
+            self.assertEqual(cfg.minimum_markup, D(".25"))
+            self.assertEqual(cfg.max_new_lookups, 0)
+            self.assertEqual(cfg.search_terms, ["IR", "SIR"])
+        for key, value in [
+            ("maximum_acquisition_cost", "0"),
+            ("maximum_acquisition_cost", "NaN"),
+            ("maximum_acquisition_cost", "1.001"),
+            ("maximum_acquisition_cost", "-1"),
+            ("max_results", 0),
+            ("closing_within_hours", -1),
+            ("dry_run", "false"),
+            ("minimum_markup_percent", -1),
+            ("auction_selection", "other"),
+            ("search_terms", "IR,,"),
+        ]:
+            with self.subTest(key=key), self.assertRaises(ValidationError):
+                Dispatch.model_validate({**args, key: value}).apply(raw)
+
+
+class ScanTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.pages = [[lot(2), lot(1)], [lot(1), lot(3)]]
+        self.details = {i: detail(i) for i in range(1, 4)}
+        self.calls = []
+        self.reserve = Mock()
+        self.client = CrawloraClient(
+            "mock",
+            self.reserve,
+            transport=httpx.MockTransport(self.request),
+            sleep=Mock(),
+        )
+        self.addCleanup(self.client.close)
+        self.market = Mock()
+        self.snapshot = examples()["positive"][0].market.data.model_copy(
+            update={"smart_price": D(300), "card": parse_title(TITLE)}
+        )
+        self.market.lookup.return_value = MarketResult(
+            provider="test", data=self.snapshot
+        )
+        self.mail = Mock()
+
+    def request(self, request):
+        self.calls.append(request)
+        url = request.url
+        if url.path.endswith("/auctions"):
+            data = {"auctions": [EVENT.model_dump(mode="json")]}
+        elif url.path.endswith("/search"):
+            self.assertEqual(url.params["auction_urn"], EVENT.urn)
+            self.assertNotIn("great_price", url.params)
+            self.assertNotIn("certified_seller", url.params)
+            page = int(url.params["page"])
+            data = {
+                "page": page,
+                "total": sum(map(len, self.pages)),
+                "total_pages": len(self.pages),
+                "per_page": 2,
+                "results": self.pages[page - 1],
+            }
+        else:
+            self.assertEqual(url.params["type"], "WEEKLY")
+            data = self.details[UUID(url.path.split("/")[-1]).int]
+        return httpx.Response(200, json={"code": 200, "data": data})
+
+    def job(self, **values):
+        return AuctionJob(
+            AuctionConfig(id="test", **values),
+            FanaticsClient(self.client),
+            self.market,
+            self.mail,
+            clock=lambda: NOW,
+        )
+
+    def test_limits_before_market(self):
+        self.details[1]["next_minimum_bid"] = money("125.01")
+        self.pages[0][0] = lot(2, bid=126)
+        self.details[2] = detail(2, bid=126)
+        self.details[3]["next_minimum_bid"] = money(125)
+        scan = self.job().scan()
+        self.assertEqual((scan.examined, scan.details, scan.evaluated), (4, 3, 1))
+        self.market.lookup.assert_called_once()
+        self.assertEqual(scan.ranked[0].estimate.effective, 125)
+        self.assertEqual(scan.ranked[0].estimate.cost, 150)
+        self.market.reset_mock()
+        scan = self.job(additional_costs="0.01").scan()
+        self.market.lookup.assert_not_called()
+        self.assertFalse(scan.ranked)
+
+    def test_repeated_preview_no_job_state(self):
+        reports = []
+        context = JobContext(
+            "test",
+            JsonStateStore(self.root),
+            logging.getLogger("test"),
+            True,
+            preview_notification=reports.append,
+        )
+        job = self.job()
+        job.execute(context)
+        job.execute(context)
+        self.assertEqual(len(reports), 2)
+        self.assertIn("Effective max bid", reports[0].html)
+        self.assertIn("$125.00", reports[0].body)
+        self.assertIn("References differ", reports[0].html)
+        self.assertIn("Next bid unknown", reports[0].html)
+        self.assertEqual(reports[0].html.count("View auction lot"), 3)
+        self.mail.send.assert_not_called()
+        self.assertFalse(list(self.root.rglob("*.json")))
+        self.assertIn("Weekly", fixture().html)
+
+    def test_multiple_next_quotes_use_highest_and_cap_prevents_lookups(self):
+        self.pages = [[lot(1, next_bid=money(126)), lot(2), lot(3)]]
+        self.details[2].update(next_minimum_bid=money(110), minimum_next_bid=money(130))
+        self.details[3].update(bid_count=0, current_bid=None, starting_price=money(126))
+        scan = self.job().scan()
+        self.assertEqual(scan.details, 2)
+        self.assertFalse(scan.ranked or scan.uncertain)
+        self.market.lookup.assert_not_called()
+
+    def test_markup_then_activity_before_identifier(self):
+        self.pages = [[lot(1), lot(2), lot(3)]]
+        self.market.lookup.side_effect = [
+            MarketResult(
+                provider="test",
+                data=self.snapshot.model_copy(
+                    update={"smart_price": D(price), "daily_volume_7d": D(volume)}
+                ),
+            )
+            for price, volume in [(200, 100), (300, 1), (300, 2)]
+        ]
+        scan = self.job().scan()
+        self.assertEqual(
+            [c.item.listing.id for c in scan.ranked], [lot(n)["id"] for n in (3, 2, 1)]
+        )
+
+    def test_real_runs_can_send_same_lot_twice(self):
+        context = JobContext(
+            "test", JsonStateStore(self.root), logging.getLogger("test")
+        )
+        job = self.job()
+        job.execute(context)
+        job.execute(context)
+        self.assertEqual(self.mail.send.call_count, 2)
+        self.assertFalse(list(self.root.rglob("*.json")))
+
+    def test_caps_and_partial(self):
+        scan = self.job(max_listings=1).scan()
+        self.assertEqual(scan.examined, 1)
+        self.assertIn("Listing limit", scan.partial)
+        self.assertIn("Partial", render(scan, CFG).html)
+        self.assertEqual(self.job(max_details=1).scan().details, 1)
+        self.client.remaining_requests = 3
+        scan = self.job().scan()
+        self.assertEqual(len(scan.ranked), 1)
+        self.assertTrue(scan.partial)
+        self.client.remaining_requests = None
+        self.reserve.side_effect = BudgetExceeded()
+        self.assertTrue(self.job().scan().partial)
+
+    def test_retry_counts_against_run_cap(self):
+        handler = Mock(return_value=httpx.Response(503))
+        with CrawloraClient(
+            "mock", self.reserve, transport=httpx.MockTransport(handler), sleep=Mock()
+        ) as transport:
+            transport.remaining_requests = 1
+            with self.assertRaises(BudgetExceeded):
+                FanaticsClient(transport).auctions()
+        handler.assert_called_once()
+
+    def test_ranking_and_uncertainty(self):
+        scan = self.job().scan()
+        self.assertEqual(
+            [row.item.listing.id for row in scan.ranked],
+            [lot(n)["id"] for n in (1, 2, 3)],
+        )
+        self.market.lookup.return_value = MarketResult(
+            provider="test", data=self.snapshot, stale=True
+        )
+        scan = self.job().scan()
+        self.assertFalse(scan.ranked)
+        self.assertEqual(len(scan.uncertain), 3)
+        self.market.lookup.return_value = MarketResult(provider="test")
+        scan = self.job().scan()
+        self.assertTrue(scan.partial)
+        self.assertIsNone(scan.uncertain[0].estimate)
+        self.assertEqual(len(self.job(benchmark="ladder").scan().ranked), 3)
+        self.details[1]["next_minimum_bid"] = money(110)
+        self.assertEqual(len(self.job(benchmark="ladder").scan().ranked), 2)
+
+    def test_missing_vault_closed_or_conflicting(self):
+        self.details[1]["vault_item"] = None
+        self.details[2]["is_closed"] = True
+        self.details[3]["current_bid"] = money(92)
+        scan = self.job().scan()
+        self.assertFalse(scan.ranked)
+        self.assertTrue(scan.partial)
+        self.market.lookup.assert_not_called()
+
+    def test_private_cache_duplicate_cards_and_new_lookup_limit(self):
+        store = LocalPrivateStore(self.root / "private")
+        client = Mock()
+        client.clock.return_value = NOW
+        client.cards.return_value = (
+            [
+                {
+                    "tcgPlayerId": "654483",
+                    "name": "Shedinja",
+                    "cardNumber": "144/132",
+                    "rarity": "Illustration Rare",
+                    "setName": "ME01: Mega Evolution",
+                    "printingsAvailable": ["Holofoil"],
+                    "ebay": {
+                        "salesByGrade": {"psa10": {"medianPrice": "250", "count": 3}}
+                    },
+                }
+            ],
+            False,
+        )
+        for limit in (1, 0):
+            self.market = TrackerProvider(
+                client, store, CFG.pokemon_price_tracker, False
+            )
+            self.market.remaining_lookups = limit
+            scan = self.job(benchmark="median").scan()
+            self.assertEqual(len(scan.ranked), 3)
+        client.cards.assert_called_once()
+        self.assertIsNone(
+            self.market.lookup(TITLE.replace("Shedinja", "Pikachu"), NOW).data
+        )
+        client.cards.assert_called_once()
+
+    def test_acceptance_matrix(self):
+        for bid, resale, limit, uncertain in [
+            ("100", 180, "125", False),
+            ("125", 180, "125", True),
+            ("125.01", 200, None, False),
+            ("100", 130, None, False),
+            ("30", 60, "41.66", False),
+            ("40", 240, "125", False),
+        ]:
+            with self.subTest(bid=bid, resale=resale):
+                self.pages = [[lot(1, bid)]]
+                self.details[1] = detail(1, bid)
+                self.market.reset_mock()
+                self.market.lookup.return_value = MarketResult(
+                    provider="test",
+                    data=self.snapshot.model_copy(update={"smart_price": D(resale)}),
+                )
+                scan = self.job().scan()
+                self.assertEqual(bool(scan.uncertain), uncertain)
+                self.assertEqual(bool(scan.ranked), limit is not None and not uncertain)
+                if limit:
+                    self.assertEqual(
+                        (scan.ranked + scan.uncertain)[0].estimate.effective, D(limit)
+                    )
+                if bid == "125.01":
+                    self.market.lookup.assert_not_called()
+
+    def test_expenses_and_invalid_money(self):
+        rules = Economics(
+            additional_costs=9 + 2, resale_fee_rate="0.10", resale_costs=3
+        )
+        result = estimate(D(100), D(180), rules)
+        self.assertEqual(
+            (result.cost, result.capital, result.net, result.profit),
+            (131, D("115.83"), 159, 28),
+        )
+        for amount in ("NaN", "Infinity", "0", "-1", "1.001"):
+            with self.assertRaises(ValueError):
+                acquisition(D(amount), rules)
+            with self.assertRaises(ValidationError):
+                Economics(maximum_acquisition_cost=amount)
+        for cents in range(5000, 5100):
+            price = D(cents) / 100
+            limit = valuation_limit(price, rules)
+            at_limit = estimate(limit, price, rules)
+            above = estimate(limit + D(".01"), price, rules)
+            self.assertLessEqual(at_limit.target, at_limit.net)
+            self.assertGreater(above.target, above.net)
+
+    def test_expired_or_unreliable(self):
+        self.pages = [[lot()]]
+        job = self.job()
+        job.clock = Mock(side_effect=[NOW, NOW, NOW + timedelta(seconds=301)])
+        scan = job.scan()
+        self.assertFalse(scan.ranked)
+        self.assertIsNone(scan.uncertain[0].estimate)
+        for change in ({"grade": 9}, {"outlier": True}):
+            self.market.lookup.return_value = MarketResult(
+                provider="test", data=self.snapshot.model_copy(update=change)
+            )
+            self.assertIsNone(self.job().scan().uncertain[0].estimate)
+
+    def test_malformed_sibling_and_silent_zero(self):
+        self.pages = [[{}, lot()]]
+        scan = self.job().scan()
+        self.assertEqual(len(scan.ranked), 1)
+        self.assertIn("Malformed search rows", scan.partial)
+        self.pages = [[lot()]]
+        self.details[1] = detail(current_bid=None)
+        self.job().execute(
+            JobContext(
+                "test", JsonStateStore(self.root), logging.getLogger("test"), False
+            )
+        )
+        self.mail.send.assert_not_called()
+
+    def test_accounting(self):
+        store = LocalPrivateStore(self.root / "private")
+        row = {
+            "tcgPlayerId": "654483",
+            "name": "Shedinja",
+            "cardNumber": "144/132",
+            "rarity": "Illustration Rare",
+            "setName": "ME01: Mega Evolution",
+            "printingsAvailable": ["Holofoil"],
+            "ebay": {"salesByGrade": {"psa10": {"medianPrice": "250", "count": 3}}},
+        }
+        payload = {"data": [row], "metadata": {"apiCallsConsumed": {"total": 2}}}
+        with httpx.Client(
+            transport=httpx.MockTransport(lambda _: httpx.Response(200, json=payload))
+        ) as http:
+            client = TrackerClient(
+                http, "placeholder", DailyBudget(store, 90), lambda: NOW
+            )
+            self.market = TrackerProvider(
+                client, store, CFG.pokemon_price_tracker, True
+            )
+            with self.assertLogs("test", level="INFO") as logs:
+                self.job(benchmark="median").execute(
+                    JobContext(
+                        "test",
+                        JsonStateStore(self.root),
+                        logging.getLogger("test"),
+                        True,
+                    )
+                )
+            for token in (
+                "tracker_reported=2",
+                "cache_reuse=2",
+                "qualified=3",
+                "duplicates=1",
+                "daily_remaining=88",
+            ):
+                self.assertIn(token, " ".join(logs.output))
+
+    def test_shared_reservations(self):
+        def reserve(i):
+            budget = AttemptBudget(JsonStateStore(self.root), 7)
+            try:
+                budget.reserve()
+            except BudgetExceeded:
+                return False
+            return True
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            self.assertEqual(sum(pool.map(reserve, range(32))), 7)
+        workflow = yaml.safe_load((ROOT / ".github/workflows/run-job.yml").read_text())
+        self.assertEqual(workflow["concurrency"]["queue"], "max")
+        for name in ("auction-scanner", "fanatics-monitor"):
+            self.assertIn(
+                "./.github/workflows/run-job.yml",
+                (ROOT / f".github/workflows/{name}.yml").read_text(),
+            )

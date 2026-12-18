@@ -1,0 +1,78 @@
+name: Auction Opportunity Scanner
+on:
+  workflow_dispatch:
+    inputs:
+      search_terms:
+        description: Comma-separated title terms
+        type: string
+        required: true
+        default: IR,SIR,ALT ART
+      auction_selection:
+        type: choice
+        options: [next_closing, closing_soon, all_live]
+        default: next_closing
+      closing_within_hours:
+        type: number
+        default: 48
+      minimum_markup_percent:
+        type: string
+        default: '20'
+        required: true
+      maximum_acquisition_cost:
+        description: Hard all-in USD cap per card including premium and expenses
+        type: string
+        required: true
+        default: '150.00'
+      max_results:
+        type: number
+        default: 25
+      max_crawlora_requests:
+        type: number
+        default: 30
+      max_details:
+        type: number
+        default: 20
+      max_new_lookups:
+        type: number
+        default: 15
+      max_listings:
+        type: number
+        default: 500
+      dry_run:
+        type: boolean
+        default: true
+      email_preview:
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  scan:
+    if: github.ref_type == 'branch'
+    uses: ./.github/workflows/run-job.yml
+    with:
+      config: configs/jobs/fanatics-weekly-auctions.yaml
+      auction_inputs: ${{ toJSON(inputs) }}
+      max_crawlora_requests:
+        type: number
+        default: 30
+      max_details:
+        type: number
+        default: 20
+      max_new_lookups:
+        type: number
+        default: 15
+      max_listings:
+        type: number
+        default: 500
+      dry_run: ${{ github.ref_name != github.event.repository.default_branch || inputs.dry_run }}
+      email_preview: ${{ inputs.email_preview }}
+    secrets:
+      POKEMON_PRICE_TRACKER_API_KEY: ${{ secrets.POKEMON_PRICE_TRACKER_API_KEY }}
+      PPT_STATE_TOKEN: ${{ secrets.PPT_STATE_TOKEN }}
+      CRAWLORA_API_KEY: ${{ secrets.CRAWLORA_API_KEY }}
+      EMAIL_ADDRESS: ${{ secrets.EMAIL_ADDRESS }}
+      EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
+      EMAIL_RECIPIENT: ${{ secrets.EMAIL_RECIPIENT }}

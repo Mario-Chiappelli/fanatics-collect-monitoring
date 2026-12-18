@@ -3,6 +3,9 @@ name: Run automation job
 on:
   workflow_call:
     inputs:
+      auction_inputs:
+        type: string
+        default: ''
       config:
         type: string
         required: true
@@ -33,6 +36,7 @@ permissions:
 concurrency:
   group: fanatics-collect-monitoring-state-writer
   cancel-in-progress: false
+  queue: max
 
 jobs:
   execute:
@@ -63,6 +67,7 @@ jobs:
       - name: Execute configured job
         id: execute
         env:
+          AUCTION_INPUTS: ${{ inputs.auction_inputs }}
           JOB_CONFIG: ${{ inputs.config }}
           DRY_RUN: ${{ inputs.dry_run }}
           POKEMON_PRICE_TRACKER_API_KEY: ${{ secrets.POKEMON_PRICE_TRACKER_API_KEY }}
@@ -152,6 +157,7 @@ jobs:
         id: preview
         working-directory: preview
         env:
+          AUCTION_INPUTS: ${{ inputs.auction_inputs }}
           JOB_CONFIG: ${{ inputs.config }}
           POKEMON_PRICE_TRACKER_API_KEY: ${{ secrets.POKEMON_PRICE_TRACKER_API_KEY }}
           PPT_STATE_REPOSITORY: ${{ vars.PPT_STATE_REPOSITORY }}

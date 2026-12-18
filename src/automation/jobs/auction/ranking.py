@@ -1,0 +1,180 @@
+from dataclasses import dataclass, field, replace
+from datetime import datetime, timedelta
+from decimal import Decimal
+from uuid import uuid4
+
+from automation.clients.crawlora.fanatics.auctions import Auction
+from automation.clients.pokemon_price_tracker.cache import compatible
+from automation.clients.pokemon_price_tracker.identity import parse_title
+from automation.jobs.fanatics.report import Opportunity
+
+from .config import AuctionConfig
+from .discovery import Bids
+from .economics import Estimate, capital_limit, estimate, valuation_limit
+
+BENCHMARKS = {
+    "smart_price": "Smart price",
+    "median_7d": "Tracker 7d median",
+    "median": "Tracker median",
+    "ladder": "Card Ladder",
+    "fanatics": "Fanatics 90d median",
+}
+
+
+@dataclass(frozen=True)
+class Candidate:
+    event: Auction
+    terms: tuple[str, ...]
+    item: Opportunity
+    bids: Bids
+    prices: dict[str, Decimal]
+    ceilings: dict[str, Decimal]
+    estimate: Estimate | None
+    flags: tuple[str, ...]
+
+    def sort_key(self) -> tuple:
+        data = self.item.market.data if self.item.market else None
+        volume = (
+            data.daily_volume_7d
+            if data and data.daily_volume_7d is not None
+            else Decimal(-1)
+        )
+        confidence = (
+            {"high": 3, "medium": 2, "low": 1}.get((data.confidence or "").lower(), 0)
+            if data
+            else 0
+        )
+        updated = (data.updated_at or data.retrieved_at).timestamp() if data else 0
+        return (
+            -(self.estimate.markup if self.estimate else Decimal(0)),
+            -volume,
+            -confidence,
+            -updated,
+            self.item.listing.id,
+        )
+
+
+@dataclass
+class Scan:
+    now: datetime
+    events: list[Auction] = field(default_factory=list)
+    execution_id: str = field(default_factory=lambda: uuid4().hex)
+    discovered: int = 0
+    duplicates: int = 0
+    excluded_search: int = 0
+    excluded_budget: int = 0
+    excluded_valuation: int = 0
+    enriched: int = 0
+    invalid: int = 0
+    examined: int = 0
+    details: int = 0
+    evaluated: int = 0
+    ranked: list[Candidate] = field(default_factory=list)
+    uncertain: list[Candidate] = field(default_factory=list)
+    partial: set[str] = field(default_factory=set)
+
+    def evaluate(
+        self,
+        event: Auction,
+        terms: tuple[str, ...],
+        item: Opportunity,
+        bids: Bids,
+        cfg: AuctionConfig,
+    ) -> None:
+        if bids.basis > capital_limit(cfg):
+            self.excluded_budget += 1
+            return
+        self.evaluated += 1
+        data = item.market.data if item.market else None
+        identity = parse_title(item.listing.title)
+        if data and (
+            not identity
+            or not compatible(identity, data.card)
+            or data.grader.upper() != "PSA"
+            or data.grade != 10
+            or data.card.language != "english"
+        ):
+            self.partial.add("Incompatible tracker identity")
+            item = replace(item, market=None)
+            data = None
+        if data:
+            self.enriched += 1
+        refs = {
+            k: getattr(data, k, None) for k in ("smart_price", "median_7d", "median")
+        }
+        if item.analysis:
+            refs.update(
+                ladder=item.analysis.ladder, fanatics=item.analysis.median_price
+            )
+        prices = {
+            k: v for k, v in refs.items() if v is not None and 0 < v < Decimal("1e12")
+        }
+        flags: list[str] = []
+        unsupported: set[str] = set()
+        if not data and cfg.pokemon_price_tracker.enabled:
+            self.partial.add("Tracker coverage incomplete")
+        if data:
+            if item.market and item.market.stale:
+                flags.append("Stale tracker data")
+                self.partial.add("Stale tracker data")
+                unsupported.update(("smart_price", "median_7d", "median"))
+            if data.outlier:
+                flags.append("Smart price outlier")
+                unsupported.add("smart_price")
+            if (data.trend or "").lower() == "down":
+                flags.append("Downward trend")
+            if (data.confidence or "").lower() == "low":
+                flags.append("Low confidence")
+        if prices and max(prices.values()) >= min(prices.values()) * Decimal("1.20"):
+            flags.append("References differ by ≥20%")
+        ceilings = {
+            k: valuation_limit(v, cfg)
+            for k, v in prices.items()
+            if k not in unsupported
+        }
+        trade = None
+        if cfg.benchmark not in prices:
+            flags.append("Primary price unavailable")
+        elif cfg.benchmark in ceilings:
+            trade = estimate(bids.basis, prices[cfg.benchmark], cfg)
+            if bids.basis > trade.effective or trade.net < trade.target:
+                self.excluded_valuation += 1
+                return
+        uncertain = trade is None
+        if bids.minimum is None and bids.current is not None:
+            flags.append("Next bid unknown")
+            if trade and bids.current >= trade.effective:
+                flags.append("At ceiling · no room for a higher bid")
+                uncertain = True
+        candidate = Candidate(
+            event, terms, item, bids, prices, ceilings, trade, tuple(flags)
+        )
+        (self.uncertain if uncertain else self.ranked).append(candidate)
+
+    def finalize(self, now: datetime, cfg: AuctionConfig) -> None:
+        """A long enrichment pass can outlive a quote or extension window."""
+        previous = self.ranked, self.uncertain
+        self.ranked, self.uncertain = [], []
+        for rows, destination in zip(
+            previous, (self.ranked, self.uncertain), strict=True
+        ):
+            for row in rows:
+                observed = row.bids.observed_at or self.now
+                if not row.event.closing(now):
+                    self.partial.add("Event window expired during scan")
+                    continue
+                if now < observed or now - observed >= timedelta(
+                    seconds=cfg.bid_freshness_seconds
+                ):
+                    self.partial.add("Stale bids")
+                    self.uncertain.append(
+                        replace(
+                            row,
+                            estimate=None,
+                            flags=(*row.flags, "Stale bid · recheck lot"),
+                        )
+                    )
+                else:
+                    destination.append(row)
+        self.ranked.sort(key=lambda candidate: candidate.sort_key())
+        self.uncertain.sort(key=lambda candidate: candidate.item.listing.id)

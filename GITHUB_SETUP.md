@@ -2,8 +2,8 @@
 
 ## What you are deploying
 
-A public GitHub repository running a Python job on GitHub Actions every 30
-minutes at minute 7 and 37 of each hour. It searches Fanatics Collect through
+The Buy Now job runs hourly from 7:30 AM through 11:30 PM Eastern in GitHub
+Actions. The weekly auction scanner is manual only. Buy Now searches Fanatics Collect through
 Crawlora for available English Pokémon PSA 10 Buy Now cards under $60 that are
 marked Great Deal. It sends one email per successful execution with new matches
 or qualifying price decreases (at least 5%). It stores public listing data
@@ -415,8 +415,7 @@ jobs:
 That example runs twice daily (12:17 and 23:17 UTC), adding at most 62 initial
 calls in a 31-day month, before retries. No new Python code or API keys are
 needed. Distinct job IDs have independent histories; overlapping jobs may send
-separate alerts for the same card. Stagger jobs so the shared concurrency group
-does not frequently replace pending runs.
+separate alerts for the same card. Stagger jobs to reduce waiting in the shared writer queue.
 
 ## 13. Optional local development
 
@@ -488,3 +487,29 @@ https://docs.github.com/en/actions/reference/security/secure-use
 
 No authenticated external API call, real email, or GitHub deployment was completed
 during project construction. These checks are the remaining commissioning steps.
+
+## Auction Opportunity Scanner
+
+This workflow is manual only. GitHub requires the workflow file to exist
+on the default branch before [manual dispatch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
+Before rollout, run the offline preview and mocked tests in README.
+
+1. Reuse the existing Crawlora key, tracker secrets, private repository
+   variable and email credentials. The shared state writer serializes this
+   workflow with Buy Now. No additional token or schedule is needed.
+2. Open **Actions → Auction Opportunity Scanner → Run workflow** and
+   select a reviewed revision. Choose `next_closing`, `all_live` or
+   `closing_soon` with a positive hour window. Set comma-separated terms,
+   e.g. `IR,SIR,ALT ART,Pikachu`. Enter markup as a percent (20),
+   the all-in per-card maximum in USD (150.00) and a result count (25).
+   Set request, detail, new tracker lookup and listing caps (30/20/15/500).
+   For a small first probe use 3/1/0/100. A dry run can spend credits.
+   Update the auction YAML for expenses and premium before running.
+3. Keep dry run and email preview checked to receive the preview. Non-default
+   branches always use the preview path. Uncheck email preview for logs only.
+   These runs still spend credits and update accounting. They leave production
+   listing history, identity mappings and price snapshots untouched. Only use
+   trusted revisions because the preview receives provider credentials.
+4. For a production report choose the default branch and uncheck dry run.
+   This allows tracker cache writes and real mail. Every run can show the
+   same lots again. Review partial coverage and uncertain lots separately.

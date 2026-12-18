@@ -20,5 +20,5 @@ class JobConfig(StrictConfig):
 def read_config(path: Path) -> dict[str, Any]:
     value = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(value, dict):
-        raise ValueError("Job configuration must be a YAML mapping")
+        raise ValueError("Job configuration must be a YAML mapping")  # noqa: TRY004 - invalid file contents
     return value

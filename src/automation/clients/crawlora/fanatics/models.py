@@ -1,5 +1,6 @@
 """Typed DTOs for Crawlora's documented Fanatics response."""
 
+from collections.abc import Sequence
 from datetime import datetime
 from decimal import Decimal
 from typing import Literal
@@ -53,7 +54,7 @@ class SearchResponse(ApiModel):
     per_page: int = Field(ge=1)
     total: int = Field(ge=0)
     total_pages: int = Field(ge=0)
-    results: list[Listing]
+    results: Sequence[Listing]
 
 
 class CardLadder(ApiModel):
@@ -74,14 +75,17 @@ class VaultItem(ApiModel):
     similar_item_transactions: list[Sale] | None = None
 
 
-class ListingDetail(ApiModel):
+class DetailBase(ApiModel):
     """Public subset suitable for caching. Exclude seller, URLs and extras."""
 
     id: str = Field(pattern=r"^[A-Za-z0-9_-]+$")
-    listing_type: Literal["FIXED"] | None = None
     status: str | None = Field(default=None, exclude=True)
     is_closed: bool | None = Field(default=None, exclude=True)
     asking_price: Money | None = Field(default=None, exclude=True)
     card_ladder: CardLadder | None = None
     vault_item: VaultItem | None = None
     sale_history: list[Sale] | None = None
+
+
+class ListingDetail(DetailBase):
+    listing_type: Literal["FIXED"] | None = None

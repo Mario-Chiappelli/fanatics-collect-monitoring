@@ -37,6 +37,7 @@ class Services:
                 CrawloraClient(
                     os.environ["CRAWLORA_API_KEY"], budget.reserve,
                     reserve_detail=budget.reserve_detail,
+                    remaining_budget=lambda: budget.remaining,
                 )
             )
         return self._crawlora

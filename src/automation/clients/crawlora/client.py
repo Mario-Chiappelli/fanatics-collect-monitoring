@@ -4,24 +4,30 @@ import logging
 import re
 import time
 from collections.abc import Callable, Mapping
-from typing import Any
+from decimal import Decimal
+from typing import Any, Self
 
 import httpx
 
-from automation.core.exceptions import CrawloraError, CrawloraUnavailable
+from automation.core.exceptions import (
+    BudgetExceeded,
+    CrawloraError,
+    CrawloraUnavailable,
+)
 
 LOG = logging.getLogger(__name__)
 
 
 class CrawloraClient:
     BASE_URL = "https://api.crawlora.net/api/v1/"
-    RETRYABLE = {429, 500, 502, 503, 504}
+    RETRYABLE = frozenset({429, 500, 502, 503, 504})
 
     def __init__(
         self,
         api_key: str,
         reserve_attempt: Callable[[], None],
         *,
+        remaining_budget: Callable[[], int | None] = lambda: None,
         reserve_detail: Callable[[], None] | None = None,
         transport: httpx.BaseTransport | None = None,
         sleep: Callable[[float], None] = time.sleep,
@@ -29,10 +35,14 @@ class CrawloraClient:
     ):
         if not api_key.strip() or max_attempts < 1:
             raise ValueError("API key and positive attempt count are required")
+        self.remaining_budget = remaining_budget
         self.reserve_attempt = reserve_attempt
         self.reserve_detail = reserve_detail or reserve_attempt
         self.sleep = sleep
         self.max_attempts = max_attempts
+        self.attempts = 0
+        self.successes = 0
+        self.remaining_requests: int | None = None
         self.session = httpx.Client(
             base_url=self.BASE_URL,
             headers={"x-api-key": api_key},
@@ -52,18 +62,23 @@ class CrawloraClient:
 
         reserve = self.reserve_detail if listing_detail else self.reserve_attempt
         for attempt in range(1, self.max_attempts + 1):
+            if self.remaining_requests is not None:
+                if self.remaining_requests <= 0:
+                    raise BudgetExceeded("Run request limit reached")
+                self.remaining_requests -= 1
             reserve()
+            self.attempts += 1
             delay = 2 ** (attempt - 1)
             try:
                 response = self.session.get(endpoint, params=params)
-            except (httpx.TimeoutException, httpx.NetworkError):
+            except httpx.TransportError:
                 if attempt == self.max_attempts:
                     raise CrawloraUnavailable("Crawlora network request failed") from None
             else:
                 status = response.status_code
                 if 200 <= status < 300:
                     try:
-                        payload = response.json()
+                        payload = response.json(parse_float=Decimal)
                     except ValueError:
                         raise CrawloraError("Crawlora returned invalid JSON") from None
                     if isinstance(payload, dict) and payload.get("code") in (401, 402, 403, 429):
@@ -74,6 +89,7 @@ class CrawloraClient:
                         or not isinstance(payload.get("data"), dict)
                     ):
                         raise CrawloraError("Unexpected Crawlora response envelope")
+                    self.successes += 1
                     return payload["data"]
                 if status == 429 and not retry_rate_limit:
                     raise CrawloraUnavailable("Crawlora rate limit reached")
@@ -96,7 +112,7 @@ class CrawloraClient:
     def close(self) -> None:
         self.session.close()
 
-    def __enter__(self) -> "CrawloraClient":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *_: object) -> None:

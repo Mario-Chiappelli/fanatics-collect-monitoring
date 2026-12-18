@@ -35,19 +35,27 @@ class TrackerProvider:
         self.cache = TrackerCache(store, dry_run)
         self.ttl = timedelta(hours=config.market_data_cache_ttl_hours)
         self.limit = config.search_result_limit
+        self.remaining_lookups: int | None = None
+        self.cache_hits = self.cache_misses = self.duplicates = 0
+        self.matched = self.unmatched = 0
         self.seen: dict[str, MarketResult] = {}
 
     def lookup(self, title: str, now: datetime) -> MarketResult:
         card = parse_title(title)
         if not card:
+            self.unmatched += 1
             LOG.info("ppt event=match status=unsupported")
             return MarketResult(provider=NAME)
         key = key_for(card)
         previous = self.seen.get(key)
         if previous and (previous.data is None or compatible(card, previous.data.card)):
+            self.duplicates += 1
             LOG.info("ppt event=cache status=duplicate")
             return previous
+        before = self.matched
         result = self._lookup(card, now)
+        if before == self.matched:
+            self.unmatched += 1
         self.seen[key] = result
         return result
 
@@ -59,15 +67,22 @@ class TrackerProvider:
             if product:
                 cached = self.cache.read(card, product, now)
             if cached:
+                self.cache_hits += 1
                 age = now - cached.retrieved_at
                 LOG.info(
                     "ppt event=cache status=hit age_seconds=%d", age.total_seconds()
                 )
                 if age < self.ttl:
+                    self.matched += 1
                     return self._result(cached, now)
             else:
+                self.cache_misses += 1
                 LOG.info("ppt event=cache status=miss mapped=%s", bool(product))
 
+            if self.remaining_lookups is not None:
+                if self.remaining_lookups <= 0:
+                    raise RuntimeError("Run lookup limit reached")
+                self.remaining_lookups -= 1
             search = search_query(card)
             rows, more = self.client.cards(search, product)
             if more and not product and self.limit > 1:
@@ -77,6 +92,7 @@ class TrackerProvider:
                 LOG.info("ppt event=match status=unverified")
                 self.cache.map(card, None, product)
                 return MarketResult(provider=NAME)
+            self.matched += 1
             LOG.info("ppt event=match status=verified")
             if "/" in str(row["cardNumber"]):
                 card = card.model_copy(
@@ -101,5 +117,7 @@ class TrackerProvider:
             LOG.info("ppt event=lookup seconds=%.3f", time.monotonic() - start)
 
     def _result(self, data: MarketData, now: datetime) -> MarketResult:
-        stale = data.updated_at is not None and now - data.updated_at >= self.ttl
+        stale = data.updated_at is not None and (
+            data.updated_at > now or now - data.updated_at >= self.ttl
+        )
         return MarketResult(provider=NAME, data=data, stale=stale)

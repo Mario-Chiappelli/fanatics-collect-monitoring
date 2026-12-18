@@ -3,7 +3,6 @@
 import base64
 import json
 import re
-import sys
 from contextlib import AbstractContextManager, contextmanager
 from typing import Any, Protocol
 
@@ -19,25 +18,7 @@ class DocumentStore(Protocol):
 
 
 class LocalPrivateStore(JsonStateStore):
-    @contextmanager
-    def transaction(self, key: str):
-        self.directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-        with self._path(key).with_suffix(".lock").open("a+b") as lock:
-            # OS releases the lock even when the process exits mid-request.
-            if sys.platform == "win32":
-                import msvcrt
-
-                lock.seek(0)
-                msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
-            else:
-                import fcntl
-
-                fcntl.flock(lock, fcntl.LOCK_EX)
-            value = self.read(key, {})
-            before = json.dumps(value)
-            yield value
-            if json.dumps(value) != before:
-                self.write(key, value)
+    """Private documents use the same per-file locks as the public credit ledger."""
 
 
 class PrivateRepoStore:

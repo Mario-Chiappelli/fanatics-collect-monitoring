@@ -10,6 +10,8 @@ VARIANTS = {
     "sir": "special illustration rare",
     "sar": "special art rare",
     "full art": "full art",
+    "alt art": "alternate art",
+    "alternative art": "alternate art",
     "double rare": "double rare",
     "ultra rare": "ultra rare",
     "reverse holo": "reverse holofoil",

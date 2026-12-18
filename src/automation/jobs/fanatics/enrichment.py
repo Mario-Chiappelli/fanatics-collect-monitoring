@@ -5,7 +5,11 @@ from pydantic import AwareDatetime, BaseModel, TypeAdapter, ValidationError
 
 from automation.clients.crawlora.fanatics.models import ListingDetail
 from automation.core.context import JobContext
-from automation.core.exceptions import CrawloraError, CrawloraUnavailable, DetailBudgetExceeded
+from automation.core.exceptions import (
+    CrawloraError,
+    CrawloraUnavailable,
+    DetailBudgetExceeded,
+)
 
 from .analysis import Analysis, acquisition_cost, analyze, usd
 from .config import DealMonitorConfig

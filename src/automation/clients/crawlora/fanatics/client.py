@@ -5,6 +5,7 @@ from typing import Any
 from automation.clients.crawlora.client import CrawloraClient
 from automation.core.exceptions import CrawloraError
 
+from .auctions import WeeklyDetail, WeeklyPage
 from .models import Listing, ListingDetail, SearchResponse
 from .queries import SearchQuery
 
@@ -23,7 +24,8 @@ class FanaticsClient:
 
     def search(self, query: SearchQuery) -> SearchResponse:
         data = self.client.get("fanaticscollect/search", query.to_params())
-        response = SearchResponse.model_validate(data)
+        response = (WeeklyPage.parse_page(data) if query.marketplace == "WEEKLY"
+                    else SearchResponse.model_validate(data))
         if response.page != query.page:
             raise CrawloraError("Search returned an unexpected page number")
         return response
@@ -68,4 +70,22 @@ class FanaticsClient:
         detail = ListingDetail.model_validate(data)
         if detail.id != listing_id:
             raise CrawloraError("Unexpected listing ID")
+        return detail
+
+    def auctions(self) -> list[dict]:
+        rows = self.client.get("fanaticscollect/auctions").get("auctions")
+        if not isinstance(rows, list):
+            raise CrawloraError("Missing auctions")
+        return rows
+
+    def weekly_detail(self, listing_id: str) -> WeeklyDetail:
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", listing_id):
+            raise CrawloraError("Invalid listing ID")
+        data = self.client.get(
+            f"fanaticscollect/listing/{listing_id}", {"type": "WEEKLY"},
+            retry_rate_limit=False, listing_detail=True,
+        )
+        detail = WeeklyDetail.model_validate(data)
+        if detail.id != listing_id:
+            raise CrawloraError("Unexpected weekly listing ID")
         return detail

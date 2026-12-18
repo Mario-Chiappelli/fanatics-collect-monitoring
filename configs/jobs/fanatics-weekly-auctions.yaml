@@ -1,0 +1,25 @@
+id: fanatics-weekly-auctions
+type: fanatics.auction_scanner
+search_terms: [IR, SIR, ALT ART]
+auction_selection: next_closing
+closing_within_hours: 48
+maximum_acquisition_cost: "150.00"
+buyer_premium: "0.20"
+additional_costs: "0.00"
+minimum_markup: "0.20"
+resale_fee_rate: "0.00"
+resale_costs: "0.00"
+verified_search_price: unverified
+benchmark: smart_price
+max_results: 25
+max_crawlora_requests: 30
+max_details: 20
+max_new_lookups: 15
+max_listings: 500
+bid_freshness_seconds: 300
+notify: true
+pokemon_price_tracker:
+  enabled: true
+  daily_credit_budget: 90
+  market_data_cache_ttl_hours: 24
+  search_result_limit: 1

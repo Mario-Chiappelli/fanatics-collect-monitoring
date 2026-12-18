@@ -52,6 +52,97 @@ For a **live** dry run, use `--preview-report .local-data/live.html` for
 the HTML version or a `.txt` file for text. GitHub Actions uses a private
 JSON envelope containing both alternatives. Keep live reports private.
 
+## Weekly auction scanner
+
+The manual scanner is independent of scheduled Buy Now alerts. It reports
+estimates and never places bids. Each run evaluates current lots again.
+The auction price filter and capital limit live only in
+[fanatics-weekly-auctions.yaml](configs/jobs/fanatics-weekly-auctions.yaml).
+
+### Offline checks
+
+From the project root with the Python 3.12 environment installed, run
+
+```sh
+python -m tools.preview_auction
+python -m automation --config configs/jobs/fanatics-weekly-auctions.yaml --validate
+python -m unittest discover -s tests -p 'test_auction.py'
+```
+
+Open `.local-data/email-previews/auction.html`. The companion text report and
+HTML use synthetic prices and placeholder links. No credentials are needed.
+
+### Live scans
+
+Use the existing Crawlora and Pokémon Price Tracker credentials. Start with
+a local copy of the auction YAML to change terms, budget or auction selection.
+
+```sh
+mkdir -p .local-data
+cp configs/jobs/fanatics-weekly-auctions.yaml .local-data/auction.yaml
+python -m automation --config .local-data/auction.yaml --dry-run \
+  --preview-report .local-data/weekly.html
+```
+
+Live previews consume credits and update usage ledgers. They read cached
+prices and skip snapshot, identity and alert writes. Use the same data
+directory for both jobs, serialize local runs and avoid running locally
+against an account in use by Actions. Local Crawlora ledgers cannot see
+pending GitHub runs. To send a real report, configure email and omit both
+`--dry-run` and `--preview-report`. A real scan sends only when at least one lot qualifies.
+Explicit previews can show zero matches. The offline command also generates
+`auction-success`, `auction-rejected`, `auction-missing` and `auction-zero` examples.
+Live event scans show partial coverage until price semantics are verified.
+A quote aged at least `bid_freshness_seconds` (300 by default) since retrieval
+moves to review. This cannot detect provider-side lag. At the bid ceiling
+with no confirmed next bid, the lot is also held for review. Set `notify: false` to suppress reports.
+
+| Auction setting | Default | Meaning |
+|---|---|---|
+| `maximum_acquisition_cost` | 150.00 | Hard USD ceiling per card, including premium and expenses |
+| `buyer_premium` | 0.20 | Fraction of hammer |
+| `additional_costs` | 0.00 | All other acquisition expenses per card in USD. Include applicable taxes and fees conservatively |
+| `minimum_markup` | 0.20 | Required profit divided by estimated all-in cost |
+| `resale_fee_rate`, `resale_costs` | 0, 0 | Fraction of resale and fixed USD selling costs |
+| `search_terms` | [IR, SIR, ALT ART] | Any matching title term. Accepts spelled-out aliases and other literal keywords |
+| `auction_selection` | next_closing | Also accepts closing_soon (default 48 hours) or all_live |
+| `benchmark` | smart_price | Alternatives are median_7d, median, ladder or fanatics (90-day comparable median) |
+| `max_crawlora_requests`, `max_details` | 30, 20 | All HTTP attempts including retries, and distinct fresh detail requests |
+| `max_new_lookups` | 15 | Uncached tracker resolutions. Zero permits cache hits only. Shared credit limits still apply per attempt |
+| `max_listings`, `max_results` | 500, 25 | Search rows examined and maximum lots shown, ranked first |
+
+At the defaults a $125 hammer costs $150. With $5 extra expenses the
+capital ceiling falls to $120.83. The report uses the lower of the
+capital ceiling and the primary valuation ceiling. Alternative reference
+ceilings are comparisons only. If a next bid is unavailable, current-bid
+economics can overstate the remaining opportunity. Verify the actual next
+increment, expenses, vault destination and closing window on the lot.
+
+### Price verification and coverage
+
+[Crawlora Auctions](https://crawlora.net/docs/fanatics-collect/fanaticscollect-auctions)
+provides event windows. [Search](https://crawlora.net/docs/fanatics-collect/fanaticscollect-search)
+documents an inclusive price range. Its weekly premium treatment is
+unspecified. The [Listing example](https://crawlora.net/docs/fanatics-collect/fanaticscollect-listing)
+shows an $11 bid and $13.20 completed sale. This agrees with the
+[Fanatics premium policy](https://support.fanaticscollect.com/frequently-asked-questions-r1I0QA7plg).
+A paired authenticated live weekly sample was unavailable during development.
+
+Leave `verified_search_price: unverified` until comparing same-lot live search
+and detail responses against the marketplace. The scanner omits API
+`max_price` in this mode. It uses the detail bid as hammer and requires the
+search price to agree either directly or after one premium. It rejects
+conflicts before tracker calls. With explicitly zero bids it uses the
+starting price. The scanner recognizes explicit USD next-bid objects when
+present. Field availability and actual bid increments remain unverified.
+
+After verification, `hammer` sends the capital hammer ceiling to Search.
+`premium_included` sends the cap less additional expenses. Both enforce
+the selected interpretation and recheck affordability locally. The budget
+covers configured expenses only. No taxes or shipping charges are inferred.
+Vault metadata is required as evidence of storage. Confirm the destination
+at checkout under the [Fanatics fulfillment rules](https://support.fanaticscollect.com/en_us/shipping-fulfillment-overview-By46QAQ6gx).
+
 ## Project layout
 
 ```text
@@ -261,8 +352,7 @@ Copy the disabled Charizard example, give it a **unique** ID, set enabled=true,
 modify its filters, validate it, and create a small scheduled caller workflow
 pointing to it. The generic `SearchQuery` supports the documented search fields,
 including `q` for free text. The current **deal monitor job** deliberately only
-accepts live FIXED listings; the lower-level client also supports auction and
-sold searches for future jobs. The current filter independently checks the
+accepts live FIXED listings; the weekly scanner handles auction lots separately. The current filter independently checks the
 structured fields, but trusts Crawlora for free-text matching.
 
 ### Add a new job type

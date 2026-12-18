@@ -42,6 +42,9 @@ class DailyBudget:
     def __init__(self, store: DocumentStore, limit: int):
         self.store = store
         self.limit = limit
+        self.reported = 0
+        self.estimated = 0
+        self.left: int | None = None
 
     def reserve(self, cost: int, now: datetime) -> bool:
         day = now.astimezone(UTC).date().isoformat()
@@ -54,6 +57,7 @@ class DailyBudget:
             left = self.limit - usage.spent
             if usage.remaining is not None:
                 left = min(left, usage.remaining)
+            self.left = max(0, left)
             if cost > left or (usage.resume and usage.resume > now):
                 LOG.info("ppt event=budget_block remaining=%d", max(0, left))
                 return False
@@ -61,6 +65,8 @@ class DailyBudget:
             if usage.remaining is not None:
                 usage.remaining -= cost
             raw.update(usage.model_dump(mode="json"))
+        self.estimated += cost
+        self.left = left - cost
         return True
 
     def reconcile(
@@ -72,6 +78,9 @@ class DailyBudget:
             reported = reported.get("total")
         charges = [integer(reported), integer(headers.get("x-api-calls-consumed"))]
         actual = max((n for n in charges if n is not None), default=cost)
+        if any(n is not None for n in charges):
+            self.estimated -= cost
+            self.reported += actual
         remaining = integer(headers.get("x-ratelimit-daily-remaining"))
         limit = integer(headers.get("x-ratelimit-daily-limit"))
         minute = integer(headers.get("x-ratelimit-minute-remaining"))
@@ -107,6 +116,9 @@ class DailyBudget:
                     remaining,
                 )
             raw.update(usage.model_dump(mode="json"))
+            self.left = max(0, self.limit - usage.spent)
+            if usage.remaining is not None:
+                self.left = min(self.left, usage.remaining)
             LOG.info(
                 "ppt event=usage credits=%d estimated=%s remaining=%d daily_remaining=%s",
                 actual,

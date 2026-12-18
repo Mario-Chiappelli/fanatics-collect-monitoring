@@ -2,27 +2,31 @@ import logging
 import tempfile
 import unittest
 from dataclasses import replace
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from unittest.mock import Mock
 
 import httpx
 from pydantic import ValidationError
+from test_automation import config, priced, sample_listing
 
 from automation.clients.crawlora.client import CrawloraClient
 from automation.clients.crawlora.fanatics.client import FanaticsClient, SearchBatch
 from automation.clients.crawlora.fanatics.models import ListingDetail
 from automation.core.context import JobContext
-from automation.core.exceptions import DetailBudgetExceeded
-from automation.core.exceptions import BudgetExceeded, CrawloraError, CrawloraUnavailable
+from automation.core.exceptions import (
+    BudgetExceeded,
+    CrawloraError,
+    CrawloraUnavailable,
+    DetailBudgetExceeded,
+)
 from automation.jobs.fanatics.analysis import analyze
 from automation.jobs.fanatics.config import EnrichmentConfig
 from automation.jobs.fanatics.deal_monitor import DealMonitorJob
 from automation.storage.json_store import JsonStateStore
-from test_automation import config, priced, sample_listing
 
-NOW = datetime(2026, 12, 15, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 15, tzinfo=UTC)
 
 
 def money(amount, currency="USD"):
@@ -72,9 +76,8 @@ class DetailTests(unittest.TestCase):
             handler = Mock(return_value=httpx.Response(status))
             with self.subTest(status=status), CrawloraClient(
                 "key", Mock(), transport=httpx.MockTransport(handler), max_attempts=1
-            ) as http:
-                with self.assertRaises(CrawloraUnavailable):
-                    FanaticsClient(http).get_listing("a")
+            ) as http, self.assertRaises(CrawloraUnavailable):
+                FanaticsClient(http).get_listing("a")
 
     def test_highs_are_independent_of_filter_window(self):
         detail = ListingDetail.model_validate({
@@ -85,7 +88,7 @@ class DetailTests(unittest.TestCase):
             ]},
             "sale_history": [sale(1, 200)],
         })
-        result = analyze(detail, Decimal("42"), NOW, 1)
+        result = analyze(detail, Decimal(42), NOW, 1)
         self.assertEqual(result.sales, 1)
         self.assertEqual(result.median_price, 45)
         week, month, quarter = result.windows
