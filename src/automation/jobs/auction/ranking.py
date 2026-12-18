@@ -31,6 +31,8 @@ class Candidate:
     ceilings: dict[str, Decimal]
     estimate: Estimate | None
     flags: tuple[str, ...]
+    bid_source: str | None
+    effective_bid: Decimal | None
 
     def sort_key(self) -> tuple:
         data = self.item.market.data if self.item.market else None
@@ -148,10 +150,16 @@ class Scan:
             for k, v in prices.items()
             if k not in unsupported
         }
+        # A reference ceiling is useful even when status prevents ranking.
+        source = next(
+            (key for key in (cfg.benchmark, "ladder") if key in ceilings), None
+        )
+        effective = min(capital_limit(cfg), ceilings[source]) if source else None
+        if effective is not None and bids.basis > effective:
+            flags.append("Above effective max bid")
         trade = None
         if not status_confirmed:
             flags.append("Verify lot status")
-            ceilings.clear()
         elif cfg.benchmark not in prices:
             flags.append("Primary price unavailable")
         elif cfg.benchmark in ceilings:
@@ -167,7 +175,16 @@ class Scan:
                 flags.append("At ceiling · no room for a higher bid")
                 uncertain = True
         candidate = Candidate(
-            event, terms, item, bids, prices, ceilings, trade, tuple(flags)
+            event,
+            terms,
+            item,
+            bids,
+            prices,
+            ceilings,
+            trade,
+            tuple(flags),
+            source,
+            effective,
         )
         (self.uncertain if uncertain else self.ranked).append(candidate)
 
@@ -191,6 +208,8 @@ class Scan:
                         replace(
                             row,
                             estimate=None,
+                            bid_source=None,
+                            effective_bid=None,
                             flags=(*row.flags, "Stale bid · recheck lot"),
                         )
                     )

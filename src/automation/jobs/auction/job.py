@@ -307,7 +307,7 @@ class AuctionJob:
         self, scan: Scan, event: Auction, lot: WeeklyLot, terms: tuple[str, ...]
     ) -> None:
         detail = self.client.weekly_detail(lot.id)
-        # Keep the photo even if a later bid or vault check leaves this lot unverified.
+        # Keep the photo even if a later bid check leaves this lot unverified.
         for source in detail.images:
             if photo := thumbnail(source):
                 lot.image_primary = photo
@@ -377,9 +377,6 @@ class AuctionJob:
         if detail.title and detail.title.strip() != lot.title.strip():
             scan.excluded_search += 1
             return
-        vault = detail.vault_item
-        if not vault or not any(vault.model_dump(exclude_none=True).values()):
-            raise UnverifiedLot("Vault status unconfirmed")
         bids = check_bids(lot, detail, self.cfg)
         if not bids:
             scan.rejected(lot.title, usd(lot.current_price), "Over acquisition cap")

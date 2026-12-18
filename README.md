@@ -115,13 +115,20 @@ Auction emails show up to 100 lots by default, with a compact layout above
 ten displayed lots. Temporary feature-branch previews show five results
 and use the full financial layout for evaluated lots. Images come from the
 first trusted photo in the listing details or either search thumbnail.
-Reports keep a numbered fallback for missing or untrusted image URLs.
+When a photo is unavailable, the report labels reference images as Catalog art.
+Supported English sets use [Pokémon TCG set IDs](https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/sets/en.json)
+and the printed card number. External images load when the email is opened.
+Missing or unsupported identities retain the numbered graphic.
 The display limit does not increase provider request budgets.
 
 When the detail status is unfamiliar, a live search match with an explicit
-open flag, matching active auction, vault metadata and consistent affordable
+open flag, matching active auction and consistent affordable
 quotes can receive reference prices. These lots remain outside ranking
-and have no recommended bid or profit estimate. The report includes the
+and have no profit estimate. Their effective maximum is a theoretical ceiling.
+If the configured benchmark is missing or unusable, a positive Card Ladder
+valuation can supply that ceiling, subject to the same acquisition cap, fees
+and markup. This fallback alone never promotes a lot to the ranked list.
+See `auction-ladder.html` for a sample. The report includes the
 status code for troubleshooting. Closed or cancelled lots remain excluded.
 
 Auction requests start at least 12.5 seconds apart, including retries.
@@ -147,7 +154,7 @@ capital ceiling falls to $120.83. The report uses the lower of the
 capital ceiling and the primary valuation ceiling. Alternative reference
 ceilings are comparisons only. If a next bid is unavailable, current-bid
 economics can overstate the remaining opportunity. Verify the actual next
-increment, expenses, vault destination and closing window on the lot.
+increment, expenses and closing window on the lot.
 
 ### Price verification and coverage
 
@@ -171,8 +178,9 @@ After verification, `hammer` sends the capital hammer ceiling to Search.
 `premium_included` sends the cap less additional expenses. Both enforce
 the selected interpretation and recheck affordability locally. The budget
 covers configured expenses only. No taxes or shipping charges are inferred.
-Vault metadata is required as evidence of storage. Confirm the destination
-at checkout under the [Fanatics fulfillment rules](https://support.fanaticscollect.com/en_us/shipping-fulfillment-overview-By46QAQ6gx).
+Weekly auctions have no seller certification or vault metadata requirement.
+When present, vault transactions supply comparable sales. The Buy Now job
+retains its separate vault filter.
 
 ## Project layout
 

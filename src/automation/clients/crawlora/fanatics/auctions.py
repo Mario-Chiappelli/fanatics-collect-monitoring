@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import AwareDatetime, Field, ValidationError, field_validator
 
-from .models import ApiModel, DetailBase, Listing, Money, SearchResponse, VaultItem
+from .models import ApiModel, DetailBase, Listing, Money, SearchResponse
 
 
 class Timer(ApiModel):
@@ -70,7 +70,11 @@ class NextBid(ApiModel):
 
 
 class WeeklyLot(Listing, NextBid):
-    pass
+    @field_validator("certified_seller", "seller_id", mode="before")
+    @classmethod
+    def ignore_seller_metadata(cls, _value: object) -> None:
+        # Seller metadata is irrelevant to weekly lots and can vary in shape.
+        return None
 
 
 class WeeklyPage(SearchResponse):
@@ -93,10 +97,6 @@ class WeeklyPage(SearchResponse):
         )
 
 
-class WeeklyVault(VaultItem):
-    id: str | None = None
-
-
 class WeeklyDetail(DetailBase, NextBid):
     images: tuple[str, ...] = Field(default=(), exclude=True)
 
@@ -114,7 +114,6 @@ class WeeklyDetail(DetailBase, NextBid):
             if isinstance(url := photo.get(size), str)
         )
 
-    vault_item: WeeklyVault | None = None
     sold_for: Money | None = None
     listing_type: Literal["WEEKLY"]
     current_bid: Money | None = None

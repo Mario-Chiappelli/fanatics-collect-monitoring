@@ -1,5 +1,6 @@
 """Table-based, self-contained email components. Escape dynamic text at output."""
 
+import re
 from decimal import Decimal
 from html import escape
 
@@ -52,8 +53,11 @@ def heading(text: str) -> str:
     )
 
 
-def card_art(image_url: str | None, title: str, index: int, width: int = 44) -> str:
-    if src := thumbnail(image_url):
+def card_art(image_url: str | None, title: str, index: int, width: int = 44, *, catalog: str | None = None) -> str:
+    src = thumbnail(image_url)
+    if not src and catalog and re.fullmatch(r"https://images[.]pokemontcg[.]io/[a-z0-9]+/[0-9]+[.]png",catalog):
+        src = catalog
+    if src:
         art = (
             f'<img src="{escape(src)}" width="{width}" alt="{escape(title)}" '
             f'style="display:block;width:{width}px;height:auto;border-radius:5px;border:0">'
@@ -68,10 +72,12 @@ background-image:linear-gradient(145deg,#263983 5%,#405cba 48%,#274697 49%,#1628
     return art
 
 
-def card_header(item: Opportunity, index: int, *, image_width: int = 44) -> str:
+def card_header(item: Opportunity, index: int, *, image_width: int = 44, catalog: str | None = None) -> str:
     title, details = identity(item)
     badge = ""
-    art = card_art(item.image_url, title, index, image_width)
+    art = card_art(item.image_url, title, index, image_width, catalog=catalog)
+    if catalog:
+        details += " · Catalog art"
     if item.listing.great_price:
         badge = (
             '<span class="badge" style="display:inline-block;background:#e6edff;color:#2a4892;'

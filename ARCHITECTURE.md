@@ -226,7 +226,8 @@ and inbox rendering of real auction results remain outstanding.
    Local title matching avoids relying on undocumented OR syntax. Filter
    marketplace, UUID, English taxonomy, PSA 10 and listing status. Deduplicate
    before detail calls. No seller or Great Deal restriction applies.
-3. Require a current same-event vaulted detail and corroborate USD bid fields.
+3. Require a current same-event detail and corroborate USD bid fields.
+   Vault data is optional and supplies comparable sales when available.
    Apply the all-in cap to the current or opening price and any higher known
    next minimum before calling the tracker. Unverified or incomplete scans
    surface coverage warnings. See README for live verification limitations.

@@ -372,6 +372,7 @@ class ScanTests(unittest.TestCase):
             self.assertEqual(url.params["auction_urn"], EVENT.urn)
             self.assertNotIn("great_price", url.params)
             self.assertNotIn("certified_seller", url.params)
+            self.assertNotIn("seller_id", url.params)
             page = int(url.params["page"])
             data = {
                 "page": page,
@@ -517,10 +518,23 @@ class ScanTests(unittest.TestCase):
         self.details[1]["next_minimum_bid"] = money(110)
         self.assertEqual(len(self.job(benchmark="ladder").scan().ranked), 2)
 
-    def test_missing_vault_closed_or_conflicting(self):
-        self.details[1]["vault_item"] = None
-        self.details[2]["is_closed"] = True
-        self.details[3]["current_bid"] = money(92)
+    def test_auction_ignores_seller_and_optional_vault_metadata(self):
+        self.pages = [
+            [lot(1, certified_seller=False), lot(2, certified_seller=True), lot(3)]
+        ]
+        self.details[1].pop("vault_item")
+        self.details[2]["vault_item"] = None
+        self.details[3]["vault_item"] = {}
+        scan = self.job().scan()
+        self.assertEqual(len(scan.ranked), 3)
+        self.assertEqual(self.market.lookup.call_count, 3)
+        self.assertEqual(len(self.calls), 5)
+        self.assertTrue(all(row.prices["ladder"] == 150 for row in scan.ranked))
+
+    def test_closed_or_conflicting_without_vault(self):
+        self.pages = [[lot(1), lot(2)]]
+        self.details[1] = detail(is_closed=True, vault_item=None)
+        self.details[2] = detail(2, bid=92, vault_item=None)
         scan = self.job().scan()
         self.assertFalse(scan.ranked)
         self.assertTrue(scan.partial)
@@ -830,7 +844,7 @@ class ScanTests(unittest.TestCase):
         self.market.lookup.assert_not_called()
 
     def test_unverified_excludes_confirmed_failures(self):
-        self.details[1]["vault_item"] = None
+        self.details[1]["current_bid"] = None
         self.details[2]["is_closed"] = True
         self.details[3]["next_bid"] = money("125.01")
         self.details[3]["status"] = "UNKNOWN"
@@ -921,3 +935,60 @@ class ScanTests(unittest.TestCase):
         self.assertIn("front.jpg", report.html)
         self.assertIn("search.jpg", report.html)
         self.assertEqual(len(self.calls), 4)
+
+    def test_ribombee_catalog_and_ladder_fallback(self):
+        title = "2025 Pokemon Scarlet & Violet Journey Together IR Lillie's Ribombee #164 PSA 10 GEM MINT"
+        self.pages = [[lot(1, 27, title=title)]]
+        self.details[1] = detail(
+            1,
+            27,
+            status="STATUS_OTHER",
+            card_ladder={"estimated_value": money("91.35")},
+        )
+        self.market.lookup.return_value = MarketResult(provider="test")
+        scan = self.job().scan()
+        self.assertFalse(scan.ranked)
+        self.assertEqual(scan.uncertain[0].effective_bid, D("63.43"))
+        self.assertIsNone(scan.uncertain[0].estimate)
+        for preview in (True, False):
+            report = render(scan, CFG, preview)
+            self.assertIn("https://images.pokemontcg.io/sv9/164.png", report.html)
+            self.assertIn("Catalog art", report.html)
+            for part in (report.body, report.html):
+                self.assertIn("Card Ladder fallback", part)
+                self.assertIn("$63.43", part)
+                self.assertIn("Verify lot status", part)
+                self.assertNotIn("Potential profit", part)
+        self.assertEqual(len(self.calls), 3)
+        self.details[1]["card_ladder"] = None
+        self.assertIsNone(self.job().scan().uncertain[0].effective_bid)
+
+    def test_bid_source_precedence_and_cap(self):
+        self.pages = [[lot()]]
+        self.details[1]["card_ladder"] = {"estimated_value": money(800)}
+        self.market.lookup.return_value = MarketResult(
+            provider="test",
+            data=self.snapshot.model_copy(update={"smart_price": D(150)}),
+        )
+        row = self.job().scan().ranked[0]
+        self.assertEqual(
+            (row.bid_source, row.effective_bid), ("smart_price", D("104.16"))
+        )
+        self.market.lookup.return_value = MarketResult(
+            provider="test", data=self.snapshot, stale=True
+        )
+        row = self.job(additional_costs=6).scan().uncertain[0]
+        self.assertEqual((row.bid_source, row.effective_bid), ("ladder", D(120)))
+
+    def test_catalog_safety_and_photo_precedence(self):
+        from automation.jobs.auction.art import catalog_art
+
+        self.assertIsNone(catalog_art(TITLE.replace("#144", "#144/999")))
+        self.assertIsNone(catalog_art(TITLE.replace("Mega Evolution", "Unknown Set")))
+        self.assertIsNone(catalog_art(TITLE.replace("#144", "#999")))
+        self.pages = [
+            [lot(image_primary="https://images.fanaticscollect.com/card.jpg")]
+        ]
+        report = render(self.job().scan(), CFG)
+        self.assertIn("images.fanaticscollect.com/card.jpg", report.html)
+        self.assertNotIn("Catalog art", report.html)

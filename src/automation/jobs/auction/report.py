@@ -21,6 +21,7 @@ from automation.jobs.fanatics.email_html import (
 from automation.jobs.fanatics.report import identity, thumbnail
 from automation.notifications.models import Notification
 
+from .art import catalog_art
 from .config import AuctionConfig
 from .economics import acquisition, capital_limit
 from .ranking import BENCHMARKS, Candidate, Scan
@@ -39,6 +40,8 @@ def listing(
 ) -> tuple[str, str]:
     item, bids, trade = row.item, row.bids, row.estimate
     url = f"https://www.fanaticscollect.com/weekly/{UUID(item.listing.id)}"
+    photo = thumbnail(item.image_url)
+    catalog = None if photo else catalog_art(item.listing.title)
     cost = acquisition(bids.basis, cfg)
     close = row.event.closing(scan.now)
     window = (
@@ -55,7 +58,7 @@ def listing(
     metrics = [
         current,
         ("Est. all-in", money(cost)),
-        ("Effective max bid", money(trade.effective if trade else None)),
+        ("Effective max bid", money(row.effective_bid)),
     ]
     info = [
         f"Next bid {money(bids.minimum)}",
@@ -71,7 +74,11 @@ def listing(
             f"Potential profit {money(trade.profit)} ({trade.markup:.1%})",
             f"Target net {money(trade.target)}",
         ]
-    info.append(f"Primary: {BENCHMARKS[cfg.benchmark]}")
+    source = row.bid_source
+    source_label = BENCHMARKS[source] if source else "Unavailable"
+    if source and source != cfg.benchmark:
+        source_label += " fallback"
+    info.append(f"Bid basis · {source_label}")
     if item.analysis and item.analysis.sales:
         info.append(f"Fanatics 90d: {item.analysis.sales} comps")
     extra = []
@@ -115,10 +122,11 @@ def listing(
         highlights = [f"Est. all-in {money(cost)}"]
         if bids.minimum:
             highlights.append(f"Next {money(bids.minimum)}")
+        if row.effective_bid is not None:
+            highlights.append(f"Max bid {money(row.effective_bid)} · {source_label}")
         if trade:
             highlights.extend(
                 [
-                    f"Max bid {money(trade.effective)}",
                     f"Potential profit {money(trade.profit)}",
                 ]
             )
@@ -128,10 +136,11 @@ def listing(
             url,
             name,
             meta,
-            thumbnail(item.image_url),
+            photo,
             index,
             *current,
             " · ".join(highlights),
+            catalog=catalog,
         ), text
     cells = ""
     for label, value in metrics:
@@ -154,7 +163,7 @@ def listing(
     points = [(BENCHMARKS[k], v, BLUE) for k, v in row.prices.items()]
     bars = comparison_bars([*points, ("Est. all-in", cost, INK)]) if points else ""
     comparisons = "".join(
-        f"<tr><td>{BENCHMARKS[k]}{' (primary)' if k == cfg.benchmark else ''}</td>"
+        f"<tr><td>{BENCHMARKS[k]}{' (bid basis)' if k == source else ''}</td>"
         f'<td align="right"><b>{money(v)}</b></td></tr>'
         for k, v in row.ceilings.items()
     )
@@ -170,7 +179,7 @@ def listing(
     )
     html = f"""<tr><td style="padding-top:14px"><table {TABLE}><tr>
 <td class="pad panel" bgcolor="#ffffff" style="padding:20px;border-radius:12px;color:{INK};font-size:13px;line-height:1.6">
-{card_header(item, index, image_width=76)}<p>{escape(event)}</p>
+{card_header(item, index, image_width=76, catalog=catalog)}<p>{escape(event)}</p>
 <table {TABLE} class="soft" style="background:#eaf2fc;border-radius:8px"><tr>{cells}</tr></table>
 <table {TABLE} style="margin-top:10px;font-size:12px">{"".join(lines)}</table>{bars}{ceilings}{tracker(item)}
 <div style="margin:10px 0">{flags}</div>
@@ -190,7 +199,14 @@ def search_card(lot: WeeklyLot, index: int) -> tuple[str, str]:
         meta += f" · {card.set_name.title()}"
     src = thumbnail(lot.image_primary) or thumbnail(lot.image_secondary)
     return compact_card(
-        url, title, meta, src, index, "Search price", amount
+        url,
+        title,
+        meta,
+        src,
+        index,
+        "Search price",
+        amount,
+        catalog=None if src else catalog_art(lot.title),
     ), f"{lot.title} · {amount} · {url}"
 
 
@@ -203,13 +219,17 @@ def compact_card(
     label: str,
     amount: str,
     extra: str = "",
+    *,
+    catalog: str | None = None,
 ) -> str:
     more = (
         f'<div class="sub" style="font-size:12px;line-height:1.5;margin-top:8px">{escape(extra)}</div>'
         if extra
         else ""
     )
-    art = card_art(src, title, index, 72)
+    art = card_art(src, title, index, 72, catalog=catalog)
+    if catalog:
+        meta += " · Catalog art"
     return f"""<tr><td class="panel" bgcolor="#ffffff" style="padding:12px;border-radius:12px;border-top:8px solid #edf1f8;color:{INK}">
 <table {TABLE}><tr><td width="84" align="center">{art}</td>
 <td style="padding-left:8px;overflow-wrap:anywhere">
@@ -295,7 +315,7 @@ def render(scan: Scan, cfg: AuctionConfig, preview: bool = False) -> Notificatio
     remaining = cfg.max_results - shown
     if scan.unchecked and remaining:
         label = "Matching lots · prices unverified"
-        note = "Search prices only. Verify the next bid, all-in cost and vault eligibility."
+        note = "Search prices only. Verify the next bid and all-in cost."
         body.extend([label, note])
         html += f'<tr><td>{heading(label)}</td></tr><tr><td class="sub" style="padding:8px;font-size:13px;color:#506480">{note}</td></tr>'
         for lot in scan.unchecked[:remaining]:
@@ -306,7 +326,7 @@ def render(scan: Scan, cfg: AuctionConfig, preview: bool = False) -> Notificatio
     footer = (
         f"Showing {shown} of {scan.reportable}. Only the effective max bid applies both ceilings. "
         "Estimates use the next bid when known, otherwise the current or opening bid. "
-        "Ceilings are theoretical. Verify increments, expenses, vault delivery and lot close before bidding."
+        "Ceilings are theoretical. Verify increments, expenses and lot close before bidding."
     )
     if not scan.ranked:
         footer = f"Showing {shown} of {scan.reportable}. Check live bids and all expenses before bidding."
