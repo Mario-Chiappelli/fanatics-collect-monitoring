@@ -275,9 +275,10 @@ class DiscoveryTests(unittest.TestCase):
         raw = yaml.safe_load((ROOT / args["config"]).read_text())
         cfg = Dispatch.model_validate_json(args["auction_inputs"]).apply(raw)
         self.assertEqual(
-            (cfg.max_crawlora_requests, cfg.max_details, cfg.max_new_lookups), (7, 5, 3)
+            (cfg.max_crawlora_requests, cfg.max_details, cfg.max_new_lookups),
+            (35, 10, 5),
         )
-        self.assertEqual((cfg.max_results, cfg.max_listings), (5, 100))
+        self.assertEqual((cfg.max_results, cfg.max_listings), (5, 2400))
         self.assertEqual(cfg.maximum_acquisition_cost, D("150.00"))
 
     def test_dispatch(self):
@@ -301,6 +302,14 @@ class DiscoveryTests(unittest.TestCase):
             key: v["default"]
             for key, v in spec[True]["workflow_dispatch"]["inputs"].items()
         }
+        for key in (
+            "max_listings",
+            "max_details",
+            "max_new_lookups",
+            "max_crawlora_requests",
+        ):
+            self.assertEqual(args[key], raw[key])
+            self.assertEqual(args[key], getattr(CFG, key))
         args.update(
             maximum_acquisition_cost="99.95",
             minimum_markup_percent="25",
@@ -368,7 +377,7 @@ class ScanTests(unittest.TestCase):
                 "page": page,
                 "total": sum(map(len, self.pages)),
                 "total_pages": len(self.pages),
-                "per_page": 2,
+                "per_page": len(self.pages[0]),
                 "results": self.pages[page - 1],
             }
         else:
@@ -464,6 +473,13 @@ class ScanTests(unittest.TestCase):
         self.assertIn("Partial", render(scan, CFG).html)
         self.assertEqual(self.job(max_details=1).scan().details, 1)
         self.client.remaining_requests = 3
+        scan = self.job().scan()
+        self.assertEqual(
+            (scan.examined, scan.matched_lots, len(scan.ranked)), (4, 3, 0)
+        )
+        self.assertEqual(scan.details, 0)
+        self.assertIn("Request budget reached", scan.partial)
+        self.client.remaining_requests = 4
         scan = self.job().scan()
         self.assertEqual(len(scan.ranked), 1)
         self.assertTrue(scan.partial)
@@ -676,3 +692,47 @@ class ScanTests(unittest.TestCase):
                 "./.github/workflows/run-job.yml",
                 (ROOT / f".github/workflows/{name}.yml").read_text(),
             )
+
+    def test_empty_preview_reports_exclusions_without_extra_requests(self):
+        self.pages = [[lot(1, title="Pikachu <b> PSA 10"), lot(2, bid=126)]]
+        self.details[2] = detail(2, bid=126)
+        job = self.job()
+        scan = job.scan()
+        preview = render(scan, job.cfg, True)
+        self.assertIn("Returned 2 · Evaluated 0", preview.body)
+        self.assertIn("No matching title term", preview.html)
+        self.assertIn("Over acquisition cap", preview.html)
+        self.assertIn("Pikachu &lt;b&gt;", preview.html)
+        self.assertNotIn("Pikachu", render(scan, job.cfg).html)
+        self.assertEqual(len(self.calls), 3)
+        self.market.lookup.assert_not_called()
+
+    def test_discovery_before_enrichment_across_2400_rows(self):
+        self.pages = [
+            [lot(page * 100 + i) for i in range(1, 101)] for page in range(24)
+        ]
+        self.pages[-1][-1] = lot(2400, 30)
+        self.details = {i: detail(i) for i in range(1, 10)}
+        self.details[2400] = detail(2400, 30)
+        self.client.remaining_requests = CFG.max_crawlora_requests
+        scan = self.job().scan()
+        self.assertEqual(
+            (scan.examined, scan.matched_lots, scan.details), (2400, 2400, 10)
+        )
+        self.assertEqual(
+            [int(r.url.params["page"]) for r in self.calls[1:25]], list(range(1, 25))
+        )
+        self.assertTrue(self.calls[25].url.path.endswith(lot(2400)["id"]))
+        self.assertEqual(len(self.calls), 35)
+        self.assertEqual(len(scan.ranked), 10)
+        self.assertIn("Detail limit", scan.partial)
+        self.assertNotIn("Pagination limit", scan.partial)
+
+    def test_discovery_only_still_paginates(self):
+        scan = self.job(max_details=0).scan()
+        self.assertEqual(
+            (scan.examined, scan.duplicates, scan.matched_lots, scan.details),
+            (4, 1, 3, 0),
+        )
+        self.assertEqual(len(self.calls), 3)
+        self.market.lookup.assert_not_called()

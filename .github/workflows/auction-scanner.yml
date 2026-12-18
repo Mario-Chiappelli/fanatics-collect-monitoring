@@ -32,16 +32,16 @@ on:
         default: 25
       max_crawlora_requests:
         type: number
-        default: 30
+        default: 35
       max_details:
         type: number
-        default: 20
+        default: 10
       max_new_lookups:
         type: number
-        default: 15
+        default: 5
       max_listings:
         type: number
-        default: 500
+        default: 2400
       dry_run:
         type: boolean
         default: true
@@ -83,8 +83,8 @@ jobs:
         {"search_terms":"IR,SIR,ALT ART","auction_selection":"next_closing",
          "closing_within_hours":48,"minimum_markup_percent":"20",
          "maximum_acquisition_cost":"150.00","max_results":5,
-         "max_crawlora_requests":7,"max_details":5,"max_new_lookups":3,
-         "max_listings":100,"dry_run":true,"email_preview":true}
+         "max_crawlora_requests":35,"max_details":10,"max_new_lookups":5,
+         "max_listings":2400,"dry_run":true,"email_preview":true}
     secrets:
       POKEMON_PRICE_TRACKER_API_KEY: ${{ secrets.POKEMON_PRICE_TRACKER_API_KEY }}
       PPT_STATE_TOKEN: ${{ secrets.PPT_STATE_TOKEN }}

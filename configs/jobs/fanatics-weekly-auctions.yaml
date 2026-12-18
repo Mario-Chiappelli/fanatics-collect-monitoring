@@ -12,10 +12,10 @@ resale_costs: "0.00"
 verified_search_price: unverified
 benchmark: smart_price
 max_results: 25
-max_crawlora_requests: 30
-max_details: 20
-max_new_lookups: 15
-max_listings: 500
+max_crawlora_requests: 35
+max_details: 10
+max_new_lookups: 5
+max_listings: 2400
 bid_freshness_seconds: 300
 notify: true
 pokemon_price_tracker:

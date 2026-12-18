@@ -1,5 +1,7 @@
 # Auction Opportunity Scanner acceptance review
 
+> Historical review. The subsequent two-phase scanner uses the updated limits in [README](README.md#weekly-auction-scanner).
+
 **Hold production rollout.** The manual scanner passes offline regression and calculation tests. Active auction pricing remains unverified. Restrict credentialed previews to trusted revisions. No paid calls, workflow dispatches, live emails, commits or merges were performed for this review.
 
 ## Post-fix assessment

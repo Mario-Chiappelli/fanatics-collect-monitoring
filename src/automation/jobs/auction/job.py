@@ -3,7 +3,7 @@ import time
 from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, datetime
-from decimal import DecimalException
+from decimal import Decimal, DecimalException
 
 from pydantic import ValidationError
 
@@ -16,19 +16,31 @@ from automation.core.exceptions import (
     CrawloraError,
     CrawloraUnavailable,
 )
-from automation.jobs.fanatics.analysis import analyze
+from automation.jobs.fanatics.analysis import analyze, usd
 from automation.jobs.fanatics.report import Opportunity
 from automation.jobs.fanatics.state import PublicListing
 from automation.market import MarketProvider
 from automation.notifications.base import Notifier
 
 from .config import AuctionConfig
-from .discovery import check_bids, eligible, match_terms, query, select
+from .discovery import check_bids, exclusion_reason, match_terms, query, select
 from .economics import acquisition, capital_limit
 from .ranking import Scan
 from .report import render
 
 LOG = logging.getLogger(__name__)
+
+
+Match = tuple[Auction, WeeklyLot, tuple[str, ...]]
+
+
+def detail_priority(match: Match) -> Decimal:
+    """Use indicative prices only to order checks. Equal prices retain discovery order."""
+    lot = match[1]
+    minimum = max(
+        (price for quote in lot.quotes() if (price := usd(quote))), default=None
+    )
+    return minimum or usd(lot.current_price) or Decimal("Infinity")
 
 
 class AuctionJob:
@@ -74,7 +86,7 @@ class AuctionJob:
         logger.info(
             "auction run=%s utc=%s outcome=%s seconds=%.3f events=%r discovered=%d "
             "examined=%d duplicates=%d excluded_search=%d excluded_budget=%d invalid=%d "
-            "details=%d evaluated=%d enriched=%d excluded_valuation=%d qualified=%d uncertain=%d "
+            "matched_lots=%d details=%d evaluated=%d enriched=%d excluded_valuation=%d qualified=%d uncertain=%d "
             "crawlora_attempts=%d crawlora_estimated_credits=%d monthly_remaining=%s partial=%r",
             scan.execution_id,
             scan.now.isoformat(),
@@ -87,6 +99,7 @@ class AuctionJob:
             scan.excluded_search,
             scan.excluded_budget,
             scan.invalid,
+            scan.matched_lots,
             scan.details,
             scan.evaluated,
             scan.enriched,
@@ -149,15 +162,20 @@ class AuctionJob:
             scan.events = select(events, now, self.cfg)
             if scan.events and self.cfg.verified_search_price == "unverified":
                 scan.partial.add("Price basis pending live verification")
-            self._search(scan)
+            matches: list[Match] = []
+            self._search(scan, matches)
+            self._enrich(scan, matches)
         except BudgetExceeded:
             scan.partial.add("Request budget reached")
-        except (CrawloraError, ValidationError):
-            scan.partial.add("Crawlora unavailable or invalid response")
+        except CrawloraError as exc:
+            stage = "Event discovery" if not scan.events else "Auction scan"
+            scan.partial.add(f"{stage} · {exc}")
+        except ValidationError:
+            scan.partial.add("Invalid auction response")
         scan.finalize(self.clock(), self.cfg)
         return scan
 
-    def _search(self, scan: Scan) -> None:
+    def _search(self, scan: Scan, matches: list[Match]) -> None:
         seen = set()
         cfg = self.cfg
         pending = list(scan.events)
@@ -172,7 +190,11 @@ class AuctionJob:
                     result = self.client.search(search)
                 except CrawloraUnavailable:
                     raise
-                except (CrawloraError, ValueError):
+                except CrawloraError as exc:
+                    scan.partial.add(f"Search · {exc}")
+                    pending.remove(event)
+                    continue
+                except ValueError:
                     scan.partial.add("Invalid search page")
                     pending.remove(event)
                     continue
@@ -198,7 +220,12 @@ class AuctionJob:
                         scan.partial.add("Listing limit")
                         return
                     scan.examined += 1
-                    if not eligible(lot, search):
+                    if reason := exclusion_reason(lot, search):
+                        scan.rejected(
+                            lot.title,
+                            usd(lot.current_price),
+                            reason,
+                        )
                         scan.excluded_search += 1
                         continue
                     key = (lot.marketplace, lot.id)
@@ -209,6 +236,9 @@ class AuctionJob:
                     seen.add(key)
                     terms = match_terms(lot.title, cfg.search_terms)
                     if not terms:
+                        scan.rejected(
+                            lot.title, usd(lot.current_price), "No matching title term"
+                        )
                         scan.excluded_search += 1
                         continue
                     if (
@@ -219,22 +249,40 @@ class AuctionJob:
                         quote and quote.amount > capital_limit(cfg)
                         for quote in lot.quotes()
                     ):
+                        scan.rejected(
+                            lot.title, usd(lot.current_price), "Over acquisition cap"
+                        )
                         scan.excluded_budget += 1
                         continue
-                    if scan.details >= cfg.max_details:
-                        scan.partial.add("Detail limit")
-                        return
-                    scan.details += 1
-                    try:
-                        self._lot(scan, event, lot, terms)
-                    except CrawloraUnavailable:
-                        raise
-                    except (CrawloraError, ValueError, DecimalException):
-                        scan.invalid += 1
-                        scan.partial.add("Unverified lot details or prices")
+                    matches.append((event, lot, terms))
+                    scan.matched_lots += 1
             if not pending:
                 return
         scan.partial.add("Pagination limit")
+
+    def _enrich(self, scan: Scan, matches: list[Match]) -> None:
+        if len(matches) > self.cfg.max_details:
+            scan.partial.add("Detail limit")
+        for event, lot, terms in sorted(matches, key=detail_priority)[
+            : self.cfg.max_details
+        ]:
+            attempts = self.client.client.attempts
+            try:
+                self._lot(scan, event, lot, terms)
+            except CrawloraUnavailable:
+                raise
+            except (CrawloraError, ValueError, DecimalException):
+                scan.rejected(
+                    lot.title,
+                    usd(lot.current_price),
+                    "Unverified details or bid",
+                )
+                scan.invalid += 1
+                scan.partial.add("Unverified lot details or prices")
+            finally:
+                # A denied reservation never reached the provider. Count retries once per lot.
+                if self.client.client.attempts > attempts:
+                    scan.details += 1
 
     def _lot(
         self, scan: Scan, event: Auction, lot: WeeklyLot, terms: tuple[str, ...]
@@ -242,6 +290,7 @@ class AuctionJob:
         detail = self.client.weekly_detail(lot.id)
         observed = self.clock()
         if detail.is_closed or detail.sold_for:
+            scan.rejected(lot.title, usd(lot.current_price), "Lot closed or inactive")
             scan.excluded_search += 1
             return
         if detail.is_closed is None and not detail.status:
@@ -254,6 +303,7 @@ class AuctionJob:
             "PREVIEW",
             "CANCELLED",
         }:
+            scan.rejected(lot.title, usd(lot.current_price), "Lot closed or inactive")
             scan.excluded_search += 1
             return
         if detail.status and detail.status.upper() not in {
@@ -282,10 +332,12 @@ class AuctionJob:
             raise ValueError("Lot changed")
         vault = detail.vault_item
         if not vault or not any(vault.model_dump(exclude_none=True).values()):
+            scan.rejected(lot.title, usd(lot.current_price), "Vault status unconfirmed")
             scan.excluded_search += 1
             return
         bids = check_bids(lot, detail, self.cfg)
         if not bids:
+            scan.rejected(lot.title, usd(lot.current_price), "Over acquisition cap")
             scan.excluded_budget += 1
             return
         bids = replace(bids, observed_at=observed)

@@ -167,10 +167,39 @@ def render(scan: Scan, cfg: AuctionConfig, preview: bool = False) -> Notificatio
         or "No confirmed live weekly auctions"
     )
     notice = " · ".join(
-        [status, events, f"{scan.examined} examined", *sorted(scan.partial)]
+        [
+            status,
+            events,
+            f"{scan.examined} examined",
+            f"{scan.matched_lots} search matches",
+            f"{scan.details} detail checks",
+            *sorted(scan.partial),
+        ]
     )
     body = [title, summary, subtitle, notice]
     html = f'<tr><td class="sub" style="padding:12px 6px;color:{INK};font-size:13px">{escape(notice)}</td></tr>'
+    if preview and not scan.ranked and not scan.uncertain:
+        stats = f"Returned {scan.discovered} · Evaluated {scan.evaluated}"
+        reasons = [f"{count} × {reason}" for reason, count in scan.reasons.items()]
+        if scan.invalid:
+            reasons.append(f"{scan.invalid} invalid rows or details")
+        if scan.duplicates:
+            reasons.append(f"{scan.duplicates} duplicates")
+        if not scan.discovered:
+            reasons.append("No search rows available for this preview")
+        for line in [stats, *reasons]:
+            body.append(line)
+            html += f'<tr><td style="padding:5px 12px;font-size:13px;color:{INK}">{escape(line)}</td></tr>'
+        if scan.samples:
+            label = "Excluded lots · not recommendations"
+            body.append(label)
+            html += f"<tr><td>{heading(label)}</td></tr>"
+            for name, price, reason in scan.samples[: cfg.max_results]:
+                detail = reason
+                if price is not None and 0 < price < Decimal("1e12"):
+                    detail += f" · Unverified search price {money(price)}"
+                body.append(f"{name} — {detail}")
+                html += f'<tr><td style="padding:12px;background:#fff;border-bottom:4px solid #edf2fa;color:{INK};font-size:14px"><b>{escape(name)}</b><br><span style="font-size:12px;color:#506480">{escape(detail)}</span></td></tr>'
     shown = 0
     for group, rows in [
         ("Ranked opportunities", scan.ranked),

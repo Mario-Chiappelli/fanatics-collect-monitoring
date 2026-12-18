@@ -50,7 +50,14 @@ def fixture(case: str = "multiple") -> Notification:
         "zero": (),
         "rejected": (4,),
     }
-    scan = Scan(NOW, [event], examined=len(cases[case]))
+    scan = Scan(
+        NOW,
+        [event],
+        examined=len(cases[case]),
+        discovered=len(cases[case]),
+        matched_lots=len(cases[case]),
+        details=len(cases[case]),
+    )
     for i in cases[case]:
         name = {
             1: "Shedinja #144",

@@ -28,11 +28,11 @@ class AuctionConfig(JobConfig, Economics):
     auction_selection: Mode = "next_closing"
     closing_within_hours: int = Field(default=48, ge=1, le=720, strict=True)
     max_results: int = Field(default=25, ge=1, le=100, strict=True)
-    max_crawlora_requests: int = Field(default=30, ge=1, le=100, strict=True)
-    max_details: int = Field(default=20, ge=0, le=100, strict=True)
-    max_new_lookups: int = Field(default=15, ge=0, le=100, strict=True)
+    max_crawlora_requests: int = Field(default=35, ge=1, le=100, strict=True)
+    max_details: int = Field(default=10, ge=0, le=100, strict=True)
+    max_new_lookups: int = Field(default=5, ge=0, le=100, strict=True)
     bid_freshness_seconds: int = Field(default=300, ge=1, le=3600, strict=True)
-    max_listings: int = Field(default=500, ge=1, le=2400, strict=True)
+    max_listings: int = Field(default=2400, ge=1, le=2400, strict=True)
     verified_search_price: Literal["unverified", "hammer", "premium_included"] = (
         "unverified"
     )
@@ -62,10 +62,10 @@ class Dispatch(StrictConfig):
     minimum_markup_percent: Decimal = Field(ge=0, le=1000, decimal_places=4)
     maximum_acquisition_cost: Amount = Field(gt=0)
     max_results: int = Field(strict=True)
-    max_crawlora_requests: int = Field(default=30, strict=True)
-    max_details: int = Field(default=20, strict=True)
-    max_new_lookups: int = Field(default=15, strict=True)
-    max_listings: int = Field(default=500, strict=True)
+    max_crawlora_requests: int = Field(default=35, strict=True)
+    max_details: int = Field(default=10, strict=True)
+    max_new_lookups: int = Field(default=5, strict=True)
+    max_listings: int = Field(default=2400, strict=True)
     dry_run: StrictBool
     email_preview: StrictBool
 

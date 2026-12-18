@@ -67,11 +67,20 @@ class Scan:
     enriched: int = 0
     invalid: int = 0
     examined: int = 0
+    matched_lots: int = 0
     details: int = 0
     evaluated: int = 0
     ranked: list[Candidate] = field(default_factory=list)
     uncertain: list[Candidate] = field(default_factory=list)
     partial: set[str] = field(default_factory=set)
+
+    samples: list[tuple[str, Decimal | None, str]] = field(default_factory=list)
+    reasons: dict[str, int] = field(default_factory=dict)
+
+    def rejected(self, title: str, price: Decimal | None, reason: str) -> None:
+        self.reasons[reason] = self.reasons.get(reason, 0) + 1
+        if len(self.samples) < 5:
+            self.samples.append((" ".join(title.split())[:160], price, reason))
 
     def evaluate(
         self,
@@ -138,6 +147,7 @@ class Scan:
         elif cfg.benchmark in ceilings:
             trade = estimate(bids.basis, prices[cfg.benchmark], cfg)
             if bids.basis > trade.effective or trade.net < trade.target:
+                self.rejected(item.listing.title, None, "Below required markup")
                 self.excluded_valuation += 1
                 return
         uncertain = trade is None

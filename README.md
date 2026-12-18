@@ -107,9 +107,19 @@ with no confirmed next bid, the lot is also held for review. Set `notify: false`
 | `search_terms` | [IR, SIR, ALT ART] | Any matching title term. Accepts spelled-out aliases and other literal keywords |
 | `auction_selection` | next_closing | Also accepts closing_soon (default 48 hours) or all_live |
 | `benchmark` | smart_price | Alternatives are median_7d, median, ladder or fanatics (90-day comparable median) |
-| `max_crawlora_requests`, `max_details` | 30, 20 | All HTTP attempts including retries, and distinct fresh detail requests |
-| `max_new_lookups` | 15 | Uncached tracker resolutions. Zero permits cache hits only. Shared credit limits still apply per attempt |
-| `max_listings`, `max_results` | 500, 25 | Search rows examined and maximum lots shown, ranked first |
+| `max_crawlora_requests`, `max_details` | 35, 10 | All HTTP attempts including retries, and distinct fresh detail requests |
+| `max_new_lookups` | 5 | Uncached tracker resolutions. Zero permits cache hits only. Shared credit limits still apply per attempt |
+| `max_listings`, `max_results` | 2400, 25 | Search rows examined and maximum lots shown, ranked first |
+
+Discovery visits up to 24 pages per event and examines up to 2,400 rows
+across selected events before requesting details. A full single-event scan
+uses one discovery call, up to 24 searches and up to 10 details. Retries,
+multiple events and shared allowances can reduce coverage. Set max_details
+to zero for discovery only. Search matches are unique eligible lots that
+pass title and preliminary budget filters. The lowest indicated next bids
+(or search prices when unavailable) receive detail checks first. Unknown
+prices sort last. Unverified search prices alone never disqualify a lot.
+The final ranking uses verified detail checks and the selected valuation.
 
 At the defaults a $125 hammer costs $150. With $5 extra expenses the
 capital ceiling falls to $120.83. The report uses the lower of the

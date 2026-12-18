@@ -89,6 +89,10 @@ def query(event: Auction, page: int, cfg: AuctionConfig) -> SearchQuery:
 
 
 def eligible(lot: WeeklyLot, search: SearchQuery) -> bool:
+    return exclusion_reason(lot, search) is None
+
+
+def exclusion_reason(lot: WeeklyLot, search: SearchQuery) -> str | None:
     try:
         url = urlsplit(lot.url)
         if (
@@ -97,21 +101,23 @@ def eligible(lot: WeeklyLot, search: SearchQuery) -> bool:
             or url.netloc not in {"www.fanaticscollect.com", "fanaticscollect.com"}
             or url.path.rstrip("/") != f"/weekly/{lot.id}"
         ):
-            return False
+            return "Unverified weekly listing URL or ID"
     except ValueError:
-        return False
-    return (
-        lot.marketplace == "WEEKLY"
-        and lot.auction_urn == search.auction_urn
-        and (lot.status or "").upper() == "LIVE"
-        and lot.grade == 10
-        and (lot.grading_service or "").upper() == "PSA"
-        and lot.category_parent == search.category_parent
-        and any(
-            c.split(">")[-1].strip().casefold() == "pokémon (english)"
-            for c in lot.sub_categories or []
-        )
-    )
+        return "Invalid listing URL or ID"
+    if lot.marketplace != "WEEKLY" or lot.auction_urn != search.auction_urn:
+        return "Unconfirmed weekly event"
+    if (lot.status or "").upper() != "LIVE":
+        return "Live status unconfirmed"
+    if lot.grade != 10 or (lot.grading_service or "").upper() != "PSA":
+        return "PSA 10 unconfirmed"
+    if lot.category_parent != search.category_parent:
+        return "Card category unconfirmed"
+    if not any(
+        c.split(">")[-1].strip().casefold() == "pokémon (english)"
+        for c in lot.sub_categories or []
+    ):
+        return "English Pokémon category unconfirmed"
+    return None
 
 
 @dataclass(frozen=True)
