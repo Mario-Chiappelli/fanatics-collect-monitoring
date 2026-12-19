@@ -2518,5 +2518,19 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-19T20:24:27.000025+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "21163ef9-2e92-48e5-8927-2a95a241e556",
+      "price": "45",
+      "title": "2025 Pokemon Mega Evolution IR Marshadow #146 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/21163ef9-2e92-48e5-8927-2a95a241e556",
+      "year": 2025
+    },
+    "previous_price": "54",
+    "timestamp": "2026-12-19T23:14:32.189787+00:00"
   }
 ]
