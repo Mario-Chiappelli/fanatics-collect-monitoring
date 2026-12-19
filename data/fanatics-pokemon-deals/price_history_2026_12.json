@@ -2252,5 +2252,103 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-19T01:28:43.698744+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "c9528887-cf98-45a7-b1bf-6ccb5d07824a",
+      "price": "40",
+      "title": "2025 Pokemon Mega Evolution Holo Mega Lucario Ex #77 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/c9528887-cf98-45a7-b1bf-6ccb5d07824a",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-19T06:44:11.439660+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "4800655a-bc2f-4d9f-93c0-d5499924a80e",
+      "price": "50",
+      "title": "2026 Pokemon Mega Evolution Promo Premium Poster Collection Mega Gardevoir Ex #32 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/4800655a-bc2f-4d9f-93c0-d5499924a80e",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-19T06:44:11.439660+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "76fe80a3-cdea-4b74-a3ae-e0456c623ff4",
+      "price": "52",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes Mega Dragonite EX #152 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/76fe80a3-cdea-4b74-a3ae-e0456c623ff4",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-19T06:44:11.439660+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "69398d1f-9a20-464e-bf1a-3607f0d0f49c",
+      "price": "50",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Team Rocket's Dugtrio #239 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/69398d1f-9a20-464e-bf1a-3607f0d0f49c",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-19T06:44:11.439660+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "0aa8a45e-841f-4178-8d0e-777cf2c53f60",
+      "price": "42",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Weavile #228 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/0aa8a45e-841f-4178-8d0e-777cf2c53f60",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-19T06:44:11.439660+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "a2daf225-923c-4b4a-b429-e5d705ff1d85",
+      "price": "58",
+      "title": "2026 Pokemon Mega Evolution Ascended Rivals Marill IR #232 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/a2daf225-923c-4b4a-b429-e5d705ff1d85",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-19T06:44:11.439660+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "91841f83-fb56-406c-8e5c-24149e0ea5dd",
+      "price": "40",
+      "title": "2023 Pokemon Scarlet & Violet Full Art Miriam #238 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/91841f83-fb56-406c-8e5c-24149e0ea5dd",
+      "year": 2023
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-19T06:44:11.439660+00:00"
   }
 ]
