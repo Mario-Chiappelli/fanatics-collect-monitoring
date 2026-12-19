@@ -2182,5 +2182,75 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-18T20:57:46.273505+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "9ebdcc1c-7684-4eae-ae1a-81259e8ec51d",
+      "price": "50",
+      "title": "2026 Pokemon Mega Evolution Promo Ascended Heroes Premium Full Art Mega Lucario Ex #33 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/9ebdcc1c-7684-4eae-ae1a-81259e8ec51d",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-19T01:28:43.698744+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "13d9e354-cadb-43e4-a50b-d0219eb13610",
+      "price": "50",
+      "title": "2026 Pokemon Mega Evolution Promo Premium Poster Collection Mega Lucario Ex #33 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/13d9e354-cadb-43e4-a50b-d0219eb13610",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-19T01:28:43.698744+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "a7ac0d8b-f4f5-4620-a5c7-d660b3e64481",
+      "price": "50",
+      "title": "2026 Pokemon Mega Evolution Chaos Rising IR Metang #94 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/a7ac0d8b-f4f5-4620-a5c7-d660b3e64481",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-19T01:28:43.698744+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "a1289dba-ebf0-4b92-b35c-4a619c3c7cec",
+      "price": "30",
+      "title": "Popplio Pokemon First Partner Illustration Collection Series 1 #045 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/a1289dba-ebf0-4b92-b35c-4a619c3c7cec",
+      "year": null
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-19T01:28:43.698744+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "ff7c5777-4f45-49b1-a5c0-9995c566f65b",
+      "price": "25",
+      "title": "2020 Pokemon Eldegoss V Rebel Clash Holo #19 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/ff7c5777-4f45-49b1-a5c0-9995c566f65b",
+      "year": 2020
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-19T01:28:43.698744+00:00"
   }
 ]
