@@ -2350,5 +2350,131 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-19T06:44:11.439660+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "21163ef9-2e92-48e5-8927-2a95a241e556",
+      "price": "54",
+      "title": "2025 Pokemon Mega Evolution IR Marshadow #146 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/21163ef9-2e92-48e5-8927-2a95a241e556",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-19T17:13:40.540770+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "1727019b-1a5d-4662-85e5-ec04a4db97bb",
+      "price": "52",
+      "title": "2026 Pokemon Mega Evolution Ascended Rivals Mega Dragonite Ex #152 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/1727019b-1a5d-4662-85e5-ec04a4db97bb",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-19T17:13:40.540770+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "c121823d-dfc3-4752-8564-5087f3217048",
+      "price": "55",
+      "title": "2025 Pokemon Scarlet & Violet Journey Together IR Iono's Kilowattrel #163 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/c121823d-dfc3-4752-8564-5087f3217048",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-19T17:13:40.540770+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "391cfb69-56ec-435a-8c18-bc30e7dd8745",
+      "price": "58",
+      "title": "2025 Pokemon Mega Promo Ultra Premium Collection Full Art Oricorio EX #24 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/391cfb69-56ec-435a-8c18-bc30e7dd8745",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-19T17:13:40.540770+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "7f77a3c0-4492-42d6-a0b9-c4511b506721",
+      "price": "55",
+      "title": "2026 Pokemon Mega Promo Ascended Heroes Premium Poster Full Art Mega Lucario Ex #033 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/7f77a3c0-4492-42d6-a0b9-c4511b506721",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-19T17:13:40.540770+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "cac2f337-e3a4-497e-a9b5-64df6e5c5304",
+      "price": "50",
+      "title": "2025 Pokemon Scarlet & Violet White Flare SIR Whimsicott EX #165 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/cac2f337-e3a4-497e-a9b5-64df6e5c5304",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-19T17:13:40.540770+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "ff1dcbe3-3c51-4c26-8537-825582594e8e",
+      "price": "50",
+      "title": "2026 Pokemon Mega Promo Ascended Heroes Premium MA Mega Gardevoir EX #32 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/ff1dcbe3-3c51-4c26-8537-825582594e8e",
+      "year": 2026
+    },
+    "previous_price": "43",
+    "timestamp": "2026-12-19T17:13:40.540770+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "a2daf225-923c-4b4a-b429-e5d705ff1d85",
+      "price": "51",
+      "title": "2026 Pokemon Mega Evolution Ascended Rivals Marill IR #232 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/a2daf225-923c-4b4a-b429-e5d705ff1d85",
+      "year": 2026
+    },
+    "previous_price": "58",
+    "timestamp": "2026-12-19T17:13:40.540770+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "19321450-c224-4914-98b3-065387bcbc21",
+      "price": "58",
+      "title": "2026 Pokemon Mega Ascended Heroes Premium Poster Full Art Mega Lucario EX #33 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/19321450-c224-4914-98b3-065387bcbc21",
+      "year": 2026
+    },
+    "previous_price": "59",
+    "timestamp": "2026-12-19T17:13:40.540770+00:00"
   }
 ]
