@@ -2476,5 +2476,47 @@
     },
     "previous_price": "59",
     "timestamp": "2026-12-19T17:13:40.540770+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "f9db4f24-a4fb-4240-a75d-8e0fb684a710",
+      "price": "57",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames SIR Mega Sharpedo EX #127 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/f9db4f24-a4fb-4240-a75d-8e0fb684a710",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-19T20:24:27.000025+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "9ebdcc1c-7684-4eae-ae1a-81259e8ec51d",
+      "price": "49",
+      "title": "2026 Pokemon Mega Evolution Promo Ascended Heroes Premium Full Art Mega Lucario Ex #33 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/9ebdcc1c-7684-4eae-ae1a-81259e8ec51d",
+      "year": 2026
+    },
+    "previous_price": "50",
+    "timestamp": "2026-12-19T20:24:27.000025+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "53bba9ba-0eed-451e-ae25-1c086d7ebbe9",
+      "price": "40",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Mawile #246 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/53bba9ba-0eed-451e-ae25-1c086d7ebbe9",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-19T20:24:27.000025+00:00"
   }
 ]
