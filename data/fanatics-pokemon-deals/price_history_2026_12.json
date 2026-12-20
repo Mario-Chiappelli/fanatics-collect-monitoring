@@ -2756,5 +2756,131 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-20T02:03:40.541004+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "3abcbf62-6906-408b-a73b-4395b77444e4",
+      "price": "52",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes Holo Mega Dragonite ex #152 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/3abcbf62-6906-408b-a73b-4395b77444e4",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T08:30:21.277908+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "e8a355d0-7711-4154-9b7f-95caa2c43d88",
+      "price": "55",
+      "title": "2025 Pokemon Scarlet & Violet Holiday Calendar IR Vanillish #190 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/e8a355d0-7711-4154-9b7f-95caa2c43d88",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T08:30:21.277908+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "a70e58fe-7267-44c7-97c5-db82683809cd",
+      "price": "56",
+      "title": "2024 Pokemon Scarlet & Violet Surging Sparks IR Vibrava #206 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/a70e58fe-7267-44c7-97c5-db82683809cd",
+      "year": 2024
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T08:30:21.277908+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "e519b627-8058-4581-be2a-b0d0247367e2",
+      "price": "37",
+      "title": "2025 Pokemon Mega Evolution IR Ninjask #137 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/e519b627-8058-4581-be2a-b0d0247367e2",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T08:30:21.277908+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "58dba386-6e9c-41bf-b003-67d8995c5399",
+      "price": "38",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames Full Art Mega Lopunny Ex #115 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/58dba386-6e9c-41bf-b003-67d8995c5399",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T08:30:21.277908+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "209e7322-2c04-4f3a-bde1-039ad637ffa3",
+      "price": "57",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Beautifly #219 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/209e7322-2c04-4f3a-bde1-039ad637ffa3",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T08:30:21.277908+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "a05f0656-0630-46be-a424-5a41f64783b0",
+      "price": "49.99",
+      "title": "PSA 10 Galarian Obstagoon [Ascended Heroes] - [Pokemon]",
+      "url": "https://www.fanaticscollect.com/buy-now/a05f0656-0630-46be-a424-5a41f64783b0",
+      "year": null
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T08:30:21.277908+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "bab68147-eada-4d92-9971-37a43d36ab4e",
+      "price": "59.99",
+      "title": "PSA 10 Misdreavus [Ascended Heroes] - [Pokemon]",
+      "url": "https://www.fanaticscollect.com/buy-now/bab68147-eada-4d92-9971-37a43d36ab4e",
+      "year": null
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T08:30:21.277908+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "6c086b1f-c9b2-4f66-a715-e39b2a726288",
+      "price": "49.99",
+      "title": "PSA 10 Shedinja [Mega Evolution] - [Pokemon]",
+      "url": "https://www.fanaticscollect.com/buy-now/6c086b1f-c9b2-4f66-a715-e39b2a726288",
+      "year": null
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T08:30:21.277908+00:00"
   }
 ]
