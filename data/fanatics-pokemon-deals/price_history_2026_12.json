@@ -2532,5 +2532,117 @@
     },
     "previous_price": "54",
     "timestamp": "2026-12-19T23:14:32.189787+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "09ccd333-b998-46d4-adcb-dff074830ef5",
+      "price": "83",
+      "title": "2019 Pokemon Sun & Moon Hidden Fates Shiny Full Art Guzzlord GX #SV71 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/09ccd333-b998-46d4-adcb-dff074830ef5",
+      "year": 2019
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T01:17:35.247786+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "e034390f-cf2c-4e67-b740-baad2eab93dd",
+      "price": "58",
+      "title": "2026 Pokemon Mega Ascended Heroes Premium Poster Full Art Mega Lucario Ex #33 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/e034390f-cf2c-4e67-b740-baad2eab93dd",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T01:17:35.247786+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "c88f217a-ceed-4e1c-990a-300702f8d102",
+      "price": "60",
+      "title": "2026 Pokemon Mega Promo First Partner Illustration S1 Full Art Bulbasaur #37 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/c88f217a-ceed-4e1c-990a-300702f8d102",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T01:17:35.247786+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "ebe08e9f-d3b6-4ebc-815f-f592e180663a",
+      "price": "64",
+      "title": "2025 Pokemon Mega Promo Ultra Premium Collection Full Art Oricorio Ex #24 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/ebe08e9f-d3b6-4ebc-815f-f592e180663a",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T01:17:35.247786+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "71a0fa23-beb8-4783-8b18-de6229d11427",
+      "price": "45",
+      "title": "2026 Pokemon Mega Evolution Promo Premium Poster Collection Mega Lucario Ex #33 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/71a0fa23-beb8-4783-8b18-de6229d11427",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T01:17:35.247786+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "397689b9-344b-4d2d-83e9-3eb6acc3f72a",
+      "price": "62",
+      "title": "2024 Pokemon Scarlet & Violet Stellar Crown SIR Galvantula ex #168 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/397689b9-344b-4d2d-83e9-3eb6acc3f72a",
+      "year": 2024
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T01:17:35.247786+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "eb16dd7a-c7f0-471e-8d2d-b665736b1467",
+      "price": "69",
+      "title": "2025 Pokemon Mega Evolution Perfect Order IR Vulpix #138 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/eb16dd7a-c7f0-471e-8d2d-b665736b1467",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T01:17:35.247786+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "391cfb69-56ec-435a-8c18-bc30e7dd8745",
+      "price": "69.5",
+      "title": "2025 Pokemon Mega Promo Ultra Premium Collection Full Art Oricorio EX #24 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/391cfb69-56ec-435a-8c18-bc30e7dd8745",
+      "year": 2025
+    },
+    "previous_price": "58",
+    "timestamp": "2026-12-20T01:17:35.247786+00:00"
   }
 ]
