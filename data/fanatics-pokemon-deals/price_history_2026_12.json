@@ -3008,5 +3008,103 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-20T17:26:46.843443+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "2c88bd2c-0f45-4c77-85bf-2b14707d27df",
+      "price": "49",
+      "title": "2026 Pokemon Mega Evolution Perfect Order IR Dedenne #93 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/2c88bd2c-0f45-4c77-85bf-2b14707d27df",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T20:38:00.739014+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "f9db4f24-a4fb-4240-a75d-8e0fb684a710",
+      "price": "55",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames SIR Mega Sharpedo EX #127 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/f9db4f24-a4fb-4240-a75d-8e0fb684a710",
+      "year": 2025
+    },
+    "previous_price": "57",
+    "timestamp": "2026-12-20T20:38:00.739014+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "13d9e354-cadb-43e4-a50b-d0219eb13610",
+      "price": "42",
+      "title": "2026 Pokemon Mega Evolution Promo Premium Poster Collection Mega Lucario Ex #33 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/13d9e354-cadb-43e4-a50b-d0219eb13610",
+      "year": 2026
+    },
+    "previous_price": "50",
+    "timestamp": "2026-12-20T20:38:00.739014+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "34a8a093-513b-4177-a379-ad72adace059",
+      "price": "50",
+      "title": "2026 POKEMON ASC EN-ASCENDED HEROES #245 GALARIAN OBSTAGOON ILLUSTRATION RARE PSA 10 SC1",
+      "url": "https://www.fanaticscollect.com/buy-now/34a8a093-513b-4177-a379-ad72adace059",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T20:38:00.739014+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "94ea2e08-663c-4b97-adfa-1355cd138550",
+      "price": "50",
+      "title": "2026 POKEMON POR EN-PERFECT ORDER #095 ESPURR ILLUSTRATION RARE PSA 10 SC1",
+      "url": "https://www.fanaticscollect.com/buy-now/94ea2e08-663c-4b97-adfa-1355cd138550",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T20:38:00.739014+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "2df897a1-5e0c-4eff-baeb-602430f7d65d",
+      "price": "55",
+      "title": "2026 POKEMON ASC EN-ASCENDED HEROES #268 MEGA HAWLUCHA ex MEGA ATTACK RARE PSA 10 SC1",
+      "url": "https://www.fanaticscollect.com/buy-now/2df897a1-5e0c-4eff-baeb-602430f7d65d",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T20:38:00.739014+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "22aee2e6-f113-49a8-807d-26cbc8f4015c",
+      "price": "45",
+      "title": "2026 POKEMON ASC EN-ASCENDED HEROES #245 GALARIAN OBSTAGOON ILLUSTRATION RARE PSA 10 SC1",
+      "url": "https://www.fanaticscollect.com/buy-now/22aee2e6-f113-49a8-807d-26cbc8f4015c",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T20:38:00.739014+00:00"
   }
 ]
