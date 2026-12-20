@@ -2882,5 +2882,131 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-20T08:30:21.277908+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "89af1e71-33f4-415b-8274-9ab68b680acc",
+      "price": "55",
+      "title": "2021 Pokemon Sword & Shield Evolving Skies Zinnia's Resolve Full Art #203 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/89af1e71-33f4-415b-8274-9ab68b680acc",
+      "year": 2021
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T17:26:46.843443+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "c9528887-cf98-45a7-b1bf-6ccb5d07824a",
+      "price": "36",
+      "title": "2025 Pokemon Mega Evolution Holo Mega Lucario Ex #77 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/c9528887-cf98-45a7-b1bf-6ccb5d07824a",
+      "year": 2025
+    },
+    "previous_price": "40",
+    "timestamp": "2026-12-20T17:26:46.843443+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "19321450-c224-4914-98b3-065387bcbc21",
+      "price": "55",
+      "title": "2026 Pokemon Mega Ascended Heroes Premium Poster Full Art Mega Lucario EX #33 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/19321450-c224-4914-98b3-065387bcbc21",
+      "year": 2026
+    },
+    "previous_price": "58",
+    "timestamp": "2026-12-20T17:26:46.843443+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "a5af43c7-7b3a-4b15-b437-35bc83811fff",
+      "price": "40",
+      "title": "Gordie Sword & Shield Silver Tempest #TG24/TG30 Trainer Gallery PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/a5af43c7-7b3a-4b15-b437-35bc83811fff",
+      "year": null
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T17:26:46.843443+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "5803b30a-7b2b-4cba-8b4b-c14f2ab5e0f5",
+      "price": "55",
+      "title": "2025 Pokemon SV Promo White Flare Tech Sticker Collection Alt Art Gothitelle #211 PSA 10 GEM",
+      "url": "https://www.fanaticscollect.com/buy-now/5803b30a-7b2b-4cba-8b4b-c14f2ab5e0f5",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T17:26:46.843443+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "c05d214d-8f54-44ec-8500-1d2e92da5a50",
+      "price": "50",
+      "title": "2023 Pokemon Sword & Shield Crown Zenith #151/159 Volo PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/c05d214d-8f54-44ec-8500-1d2e92da5a50",
+      "year": 2023
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T17:26:46.843443+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "fdd692dc-2834-44c7-8ff0-6c8eb44f68c5",
+      "price": "55",
+      "title": "2021 Pokemon Sword & Shield Battle Styles #158/163 Bruno PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/fdd692dc-2834-44c7-8ff0-6c8eb44f68c5",
+      "year": 2021
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T17:26:46.843443+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "43c2ba61-7ffd-4852-ace9-6ce10302d43b",
+      "price": "50",
+      "title": "2026 POKEMON ASC EN-ASCENDED HEROES #245 GALARIAN OBSTAGOON ILLUSTRATION RARE PSA 10 SC1",
+      "url": "https://www.fanaticscollect.com/buy-now/43c2ba61-7ffd-4852-ace9-6ce10302d43b",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T17:26:46.843443+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "6677c91d-0c3e-4297-b571-249595c907a4",
+      "price": "50",
+      "title": "2026 POKEMON ASC EN-ASCENDED HEROES #266 MEGA EELEKTROSS ex MEGA ATTACK RARE PSA 10 SC1",
+      "url": "https://www.fanaticscollect.com/buy-now/6677c91d-0c3e-4297-b571-249595c907a4",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T17:26:46.843443+00:00"
   }
 ]
