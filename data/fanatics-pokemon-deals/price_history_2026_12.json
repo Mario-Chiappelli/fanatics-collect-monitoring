@@ -2644,5 +2644,117 @@
     },
     "previous_price": "58",
     "timestamp": "2026-12-20T01:17:35.247786+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "d9fd398f-69b3-479e-b4f8-8b09a54171a9",
+      "price": "50",
+      "title": "2026 Pokemon Mega Evolution Perfect Order IR Talonflame #91 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/d9fd398f-69b3-479e-b4f8-8b09a54171a9",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T02:03:40.541004+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "221fa8cf-a499-45c0-8a00-25309c8db5e0",
+      "price": "50",
+      "title": "2020 Pokemon Sword & Shield Vivid Voltage Full Art Togekiss VMAX #141 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/221fa8cf-a499-45c0-8a00-25309c8db5e0",
+      "year": 2020
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T02:03:40.541004+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "588e6215-5b23-4f7e-82eb-d3e888fc5e44",
+      "price": "45",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Snorunt #227 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/588e6215-5b23-4f7e-82eb-d3e888fc5e44",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T02:03:40.541004+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "19cdf846-5261-4ef4-a8f2-0d9f6fcc4a19",
+      "price": "44",
+      "title": "2026 Pokemon Mega Evolution Chaos Rising SIR Az's Tranquility #120 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/19cdf846-5261-4ef4-a8f2-0d9f6fcc4a19",
+      "year": 2026
+    },
+    "previous_price": "59",
+    "timestamp": "2026-12-20T02:03:40.541004+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "fccea995-8e59-4c8d-a975-e487e5c4737d",
+      "price": "53",
+      "title": "2025 Pokemon Mega Evolution IR Litleo #139 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/fccea995-8e59-4c8d-a975-e487e5c4737d",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T02:03:40.541004+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "96941951-906b-42da-b0e5-7615c9cd0103",
+      "price": "50",
+      "title": "2026 Pokemon Mega Evolution Promo Ascended Heroes Poster Full Art Mega Gardevoir Ex #032 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/96941951-906b-42da-b0e5-7615c9cd0103",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T02:03:40.541004+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "0473f4e0-889f-4527-adb3-bde06de97635",
+      "price": "50",
+      "title": "2026 Pokemon Mega Evolution Promo Ascended Heroes Poster Full Art Mega Gardevoir Ex #032 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/0473f4e0-889f-4527-adb3-bde06de97635",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T02:03:40.541004+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "2b163ab9-8240-4178-bc20-5d5aa3ae5d96",
+      "price": "50",
+      "title": "2026 Pokemon Mega Evolution Promo Ascended Heroes Poster Full Art Mega Gardevoir Ex #032 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/2b163ab9-8240-4178-bc20-5d5aa3ae5d96",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-20T02:03:40.541004+00:00"
   }
 ]
