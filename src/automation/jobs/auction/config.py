@@ -1,3 +1,4 @@
+import re
 from decimal import Decimal
 from typing import Annotated, Literal
 
@@ -23,7 +24,9 @@ class Economics(StrictConfig):
 class AuctionConfig(JobConfig, Economics):
     type: Literal["fanatics.auction_scanner"] = "fanatics.auction_scanner"
     search_terms: list[str] = Field(
-        default_factory=lambda: ["IR", "SIR", "ALT ART"], min_length=1, max_length=20
+        default_factory=lambda: ["IR", "SIR", "SAR", "ALT ART", "FULL ART"],
+        min_length=1,
+        max_length=20,
     )
     auction_selection: Mode = "next_closing"
     closing_within_hours: int = Field(default=48, ge=1, le=720, strict=True)
@@ -80,8 +83,10 @@ class Dispatch(StrictConfig):
     )
     @classmethod
     def integer_input(cls, value: object) -> object:
-        if isinstance(value, str) and value.isascii() and value.isdecimal():
+        if isinstance(value, float) and value.is_integer():
             return int(value)
+        if isinstance(value, str) and re.fullmatch(r"[0-9]+(?:\.0+)?", value):
+            return int(value.partition(".")[0])
         return value
 
     def apply(self, raw: dict) -> AuctionConfig:

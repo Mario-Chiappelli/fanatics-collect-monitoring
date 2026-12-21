@@ -20,8 +20,10 @@ from .economics import acquisition, capital_limit
 
 ALIASES = {
     "SIR": r"sir|special[\s-]+illustration[\s-]+rare",
+    "SAR": r"sar|special[\s-]+art[\s-]+rare",
     "IR": r"ir|illustration[\s-]+rare",
     "ALT ART": r"alt(?:ernate|ernative)?[\s-]+art",
+    "FULL ART": r"full[\s-]+art",
 }
 
 

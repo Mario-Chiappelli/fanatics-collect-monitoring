@@ -1,6 +1,6 @@
 id: fanatics-weekly-auctions
 type: fanatics.auction_scanner
-search_terms: [IR, SIR, ALT ART]
+search_terms: [IR, SIR, SAR, ALT ART, FULL ART]
 auction_selection: next_closing
 closing_within_hours: 48
 maximum_acquisition_cost: "150.00"

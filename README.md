@@ -109,7 +109,7 @@ with no confirmed next bid, the lot is also held for review. Set `notify: false`
 | `additional_costs` | 0.00 | All other acquisition expenses per card in USD. Include applicable taxes and fees conservatively |
 | `minimum_markup` | 0.20 | Required profit divided by estimated all-in cost |
 | `resale_fee_rate`, `resale_costs` | 0, 0 | Fraction of resale and fixed USD selling costs |
-| `search_terms` | [IR, SIR, ALT ART] | Any matching title term. Accepts spelled-out aliases and other literal keywords |
+| `search_terms` | [IR, SIR, SAR, ALT ART, FULL ART] | Any matching title term. Accepts spelled-out aliases and other literal keywords |
 | `auction_selection` | next_closing | Also accepts closing_soon (default 48 hours) or all_live |
 | `benchmark` | ladder | Card Ladder. Alternatives are smart_price, median_7d, median or fanatics (90-day comparable median) |
 | `max_crawlora_requests`, `max_details` | 0 manual / 125 local, 100 | Optional run cap including retries (0 disables it), and distinct fresh detail requests |
