@@ -32,12 +32,14 @@ class Services:
     def fanatics(self) -> FanaticsClient:
         limit = int(os.environ.get("CRAWLORA_MONTHLY_ATTEMPT_LIMIT") or "1800")
         budget = AttemptBudget(
-            JsonStateStore(self.data_root / "_shared"), limit,
+            JsonStateStore(self.data_root / "_shared"),
+            limit,
             enforce_daily_limit=os.getenv("GITHUB_EVENT_NAME") != "workflow_dispatch",
         )
         transport = self.stack.enter_context(
             CrawloraClient(
-                os.environ["CRAWLORA_API_KEY"], budget.reserve,
+                os.environ["CRAWLORA_API_KEY"],
+                budget.reserve,
                 reserve_detail=budget.reserve_detail,
                 remaining_budget=lambda: budget.remaining,
             )
@@ -49,14 +51,21 @@ class Services:
         token = os.getenv("PPT_STATE_TOKEN")
         if repo and token:
             try:
-                http = self.stack.enter_context(httpx.Client(
-                    headers={"Authorization": f"Bearer {token}"},timeout=15,trust_env=False))
-                return LadderCache(PrivateRepoStore(http,repo),dry_run=dry_run)
+                http = self.stack.enter_context(
+                    httpx.Client(
+                        headers={"Authorization": f"Bearer {token}"},
+                        timeout=15,
+                        trust_env=False,
+                    )
+                )
+                return LadderCache(PrivateRepoStore(http, repo), dry_run=dry_run)
             except ValueError:
-                logging.getLogger(__name__).warning("Invalid private cache configuration")
+                logging.getLogger(__name__).warning(
+                    "Invalid private cache configuration"
+                )
         if repo or os.getenv("GITHUB_ACTIONS"):
             return LadderCache()
-        return LadderCache(LocalPrivateStore(Path(".local-data/ppt")),dry_run=dry_run)
+        return LadderCache(LocalPrivateStore(Path(".local-data/ppt")), dry_run=dry_run)
 
     def tracker(self, config: TrackerConfig, dry_run: bool) -> MarketProvider | None:
         if not config.enabled:

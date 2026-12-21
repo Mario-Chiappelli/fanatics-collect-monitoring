@@ -60,12 +60,23 @@ def heading(text: str) -> str:
     )
 
 
-def card_art(image_url: str | None, title: str, index: int, width: int = 44, *, catalog: str | None = None) -> str:
+def card_art(
+    image_url: str | None,
+    title: str,
+    index: int,
+    width: int = 44,
+    *,
+    catalog: str | None = None,
+) -> str:
     src = thumbnail(image_url)
-    if not src and catalog and re.fullmatch(
-        r"https://(?:images[.]pokemontcg[.]io/[a-z0-9]+/[0-9]+"
-        r"|assets[.]tcgdex[.]net/en/me/me0(?:[1-5]|2[.]5)/[0-9]{3}/low)[.]png",
-        catalog,
+    if (
+        not src
+        and catalog
+        and re.fullmatch(
+            r"https://(?:images[.]pokemontcg[.]io/[a-z0-9]+/[0-9]+"
+            r"|assets[.]tcgdex[.]net/en/me/me0(?:[1-5]|2[.]5)/[0-9]{3}/low)[.]png",
+            catalog,
+        )
     ):
         src = catalog
     if src:
@@ -83,7 +94,9 @@ background-image:linear-gradient(145deg,#263983 5%,#405cba 48%,#274697 49%,#1628
     return art
 
 
-def card_header(item: Opportunity, index: int, *, image_width: int = 44, catalog: str | None = None) -> str:
+def card_header(
+    item: Opportunity, index: int, *, image_width: int = 44, catalog: str | None = None
+) -> str:
     title, details = identity(item)
     badge = ""
     art = card_art(item.image_url, title, index, image_width, catalog=catalog)
@@ -100,7 +113,7 @@ def card_header(item: Opportunity, index: int, *, image_width: int = 44, catalog
             f'<span class="gain" style="display:inline-block;color:{COLORS["gain"]};'
             f'font-size:11px;font-weight:bold">↓ Previous alert: ${item.previous_notified_price:.2f}</span>'
         )
-    return f"""<table {TABLE}><tr><td width="{image_width+10}" valign="middle">{art}</td>
+    return f"""<table {TABLE}><tr><td width="{image_width + 10}" valign="middle">{art}</td>
 <td style="overflow-wrap:anywhere">{badge} {previous}
 <div class="name" style="font-size:26px;letter-spacing:-.6px;line-height:1.25;font-weight:bold">{escape(title)}</div>
 <div class="sub detail" style="font-size:13px;color:{MUTED};line-height:1.45">{escape(details)}</div>
@@ -285,9 +298,9 @@ def comparison_button(url: str | None) -> str:
         return ""
     return (
         f'<a href="{escape(url)}" style="display:block;margin-top:9px;padding:11px;'
-        'border:1px solid #b3c8eb;border-radius:8px;background:#eaf2fc;color:#23458a;'
+        "border:1px solid #b3c8eb;border-radius:8px;background:#eaf2fc;color:#23458a;"
         'font-size:14px;font-weight:bold;text-decoration:none;text-align:center">'
-        'Compare Buy Now listings ↗</a>'
+        "Compare Buy Now listings ↗</a>"
     )
 
 
@@ -322,8 +335,14 @@ def render(
     return layout(content, summary, f"{search}  ·  {stamp}", preview, footer)
 
 
-def layout(content: str, summary: str, subtitle: str, preview: bool, footer: str,
-           title: str = "Fanatics Collect Market Monitor") -> str:
+def layout(
+    content: str,
+    summary: str,
+    subtitle: str,
+    preview: bool,
+    footer: str,
+    title: str = "Fanatics Collect Market Monitor",
+) -> str:
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark"><title>{escape(title)}</title>

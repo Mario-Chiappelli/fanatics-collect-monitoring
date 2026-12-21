@@ -67,9 +67,11 @@ class ConfigTests(unittest.TestCase):
         with patch.dict("os.environ", BUY_NOW_MAX_PRICE=""):
             self.assertEqual(resolve_job(raw)[1].search.max_price, Decimal("59.99"))
         for value in ("0", "-1", "10.001", "NaN", "$100"):
-            with patch.dict("os.environ", BUY_NOW_MAX_PRICE=value), self.assertRaises(ValueError):
+            with (
+                patch.dict("os.environ", BUY_NOW_MAX_PRICE=value),
+                self.assertRaises(ValueError),
+            ):
                 resolve_job(raw)
-
 
     def test_actual_yaml_and_request(self):
         params = config().search.to_params()
@@ -131,10 +133,14 @@ class FilterTests(unittest.TestCase):
 
     def test_url_sanitized(self):
         self.assertEqual(
-            public_listing_url("https://www.fanaticscollect.com/buy-now/abc?secret=123#x"),
+            public_listing_url(
+                "https://www.fanaticscollect.com/buy-now/abc?secret=123#x"
+            ),
             "https://www.fanaticscollect.com/buy-now/abc",
         )
-        self.assertIsNone(public_listing_url("https://user@fanaticscollect.com/buy-now/x"))
+        self.assertIsNone(
+            public_listing_url("https://user@fanaticscollect.com/buy-now/x")
+        )
 
 
 class StorageBudgetTests(unittest.TestCase):
@@ -167,8 +173,10 @@ class StorageBudgetTests(unittest.TestCase):
 class ApiTests(unittest.TestCase):
     def client(self, handler, reserve=None, sleep=None):
         return CrawloraClient(
-            "fake-api-key", reserve or Mock(),
-            transport=httpx.MockTransport(handler), sleep=sleep or Mock()
+            "fake-api-key",
+            reserve or Mock(),
+            transport=httpx.MockTransport(handler),
+            sleep=sleep or Mock(),
         )
 
     def test_documented_contract(self):
@@ -186,9 +194,13 @@ class ApiTests(unittest.TestCase):
 
     def test_retry_counts_attempts(self):
         responses = iter([429, 503, 200])
+
         def handler(request):
             code = next(responses)
-            return httpx.Response(code, json=sample_payload(), headers={"Retry-After": "1"})
+            return httpx.Response(
+                code, json=sample_payload(), headers={"Retry-After": "1"}
+            )
+
         reserve, sleep = Mock(), Mock()
         with self.client(handler, reserve, sleep) as client:
             client.get("fanaticscollect/search")
@@ -238,6 +250,7 @@ class ApiTests(unittest.TestCase):
                     {**data["data"]["results"][0], "id": f"fixture-{page}"}
                 )
             return httpx.Response(200, json=data)
+
         with self.client(handler) as transport:
             fanatics = FanaticsClient(transport)
             partial = fanatics.collect(config().search, 1)
@@ -269,20 +282,28 @@ class DealJobTests(unittest.TestCase):
         raw.pop("enrichment", None)
         raw["search"].pop("require_vault", None)
         self.job = DealMonitorJob(
-            DealMonitorConfig.model_validate(raw), self.client, self.notifier,
+            DealMonitorConfig.model_validate(raw),
+            self.client,
+            self.notifier,
             clock=lambda: datetime(2026, 12, 15, tzinfo=UTC),
         )
 
     def run_listings(self, *listings: Listing, context=None):
-        self.client.collect.return_value = SearchBatch(tuple(listings), 1, len(listings), True)
+        self.client.collect.return_value = SearchBatch(
+            tuple(listings), 1, len(listings), True
+        )
         self.job.execute(context or self.context)
 
     def test_new_and_repeat_only_one_alert(self):
         self.run_listings(priced("42"))
         self.run_listings(priced("42"))
         self.assertEqual(self.notifier.send.call_count, 1)
-        self.assertEqual(self.store.read("state")["notification_history"]["fixture-1"]
-                         ["last_notified_price"], "42")
+        self.assertEqual(
+            self.store.read("state")["notification_history"]["fixture-1"][
+                "last_notified_price"
+            ],
+            "42",
+        )
         self.assertEqual(len(self.store.read("price_history_2026_12")), 1)
 
     def test_relative_price_drop_and_reappearance(self):
@@ -314,7 +335,9 @@ class DealJobTests(unittest.TestCase):
         self.run_listings(priced("50"))
         before = self.store.read("state")
         reports = []
-        preview = JobContext("test-job", self.store, self.context.logger, True, reports.append)
+        preview = JobContext(
+            "test-job", self.store, self.context.logger, True, reports.append
+        )
         self.run_listings(priced("50"), context=preview)
         self.run_listings(priced("42"), context=preview)
         self.assertIn("No new or repriced listings", reports[0])
@@ -346,7 +369,9 @@ class DealJobTests(unittest.TestCase):
 
     def test_target_rounded_up(self):
         item = PublicListing.from_listing(priced("42.01"))
-        email = format_opportunities("test", [Opportunity(item)], config().notifications)
+        email = format_opportunities(
+            "test", [Opportunity(item)], config().notifications
+        )
         self.assertIn("$50.42", email.body)
         self.assertIn("not guaranteed", email.body)
 
@@ -405,7 +430,10 @@ class RunnerAndEmailTests(unittest.TestCase):
             self.assertEqual((usage["attempts"], usage["detail_attempts"]), (346, 209))
 
     def test_disabled_job_and_validate_do_not_need_credentials(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.dict("os.environ", {}, clear=True):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.dict("os.environ", {}, clear=True),
+        ):
             root = Path(tmp)
             run_job(CONFIG, root, validate_only=True)
             run_job(ROOT / "configs/jobs/fanatics-charizard-example.yaml", root)
@@ -415,7 +443,9 @@ class RunnerAndEmailTests(unittest.TestCase):
     def test_smtp_delivery(self, smtp):
         connection = smtp.return_value.__enter__.return_value
         connection.send_message.return_value = {}
-        notifier = EmailNotifier("sender@example.com", "fake-password", "recipient@example.com")
+        notifier = EmailNotifier(
+            "sender@example.com", "fake-password", "recipient@example.com"
+        )
         notifier.send(Notification("Subject", "Body"))
         connection.login.assert_called_once_with("sender@example.com", "fake-password")
         message = connection.send_message.call_args.args[0]

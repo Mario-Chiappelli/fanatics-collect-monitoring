@@ -22,6 +22,7 @@ from decimal import Decimal
 from uuid import UUID
 
 from automation.clients.crawlora.fanatics.auctions import Auction, WeeklyLot
+from automation.clients.crawlora.fanatics.models import Money
 from automation.clients.pokemon_price_tracker.identity import parse_title
 from automation.jobs.auction.config import AuctionConfig
 from automation.jobs.auction.discovery import Bids
@@ -56,7 +57,7 @@ def fixture(case: str = "multiple") -> Notification:
                 ).is_file()
                 else None,
                 url=f"https://www.fanaticscollect.com/weekly/{UUID(int=i)}",
-                current_price={"amount": price, "currency": "USD"},
+                current_price=Money(amount=Decimal(str(price)), currency="USD"),
             )
             for i, (name, number, price) in enumerate(
                 [

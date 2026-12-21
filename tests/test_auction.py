@@ -552,6 +552,9 @@ class ScanTests(unittest.TestCase):
         self.mail.send.assert_not_called()
         self.assertFalse(list(self.root.rglob("*.json")))
         self.assertIn("Weekly", fixture().html)
+        limited = fixture("limited").body
+        self.assertIn("prices unverified", limited)
+        self.assertIn("Rapidash #189 PSA 10 GEM MINT · $15.00", limited)
 
     def test_multiple_next_quotes_use_highest_and_cap_prevents_lookups(self):
         self.pages = [[lot(1, next_bid=money(126)), lot(2), lot(3)]]
@@ -824,7 +827,14 @@ class ScanTests(unittest.TestCase):
         with ThreadPoolExecutor(max_workers=8) as pool:
             self.assertEqual(sum(pool.map(reserve, range(32))), 7)
         workflow = yaml.safe_load((ROOT / ".github/workflows/run-job.yml").read_text())
-        self.assertEqual(workflow["concurrency"]["queue"], "max")
+        self.assertEqual(
+            workflow["concurrency"],
+            {
+                "group": "fanatics-collect-monitoring-state-writer",
+                "queue": "max",
+                "cancel-in-progress": False,
+            },
+        )
         for name in ("auction-scanner", "fanatics-monitor"):
             self.assertIn(
                 "./.github/workflows/run-job.yml",

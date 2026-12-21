@@ -40,9 +40,17 @@ class IntegrationTests(unittest.TestCase):
                 return httpx.Response(200, json=payload)
             key = request.url.path.split("/")[-1]
             vault = {"origin_type": "VAULT_SUBMISSION"} if key == "fixture-1" else None
-            return httpx.Response(200, json={"code": 200, "data": {
-                "id": key, "listing_type": "FIXED", "vault_item": vault,
-            }})
+            return httpx.Response(
+                200,
+                json={
+                    "code": 200,
+                    "data": {
+                        "id": key,
+                        "listing_type": "FIXED",
+                        "vault_item": vault,
+                    },
+                },
+            )
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -57,11 +65,12 @@ class IntegrationTests(unittest.TestCase):
                 budget = AttemptBudget(JsonStateStore(root / "_shared"), 10)
                 store = JsonStateStore(root / cfg.id)
                 with CrawloraClient(
-                    "test-key", budget.reserve,
-                    transport=httpx.MockTransport(respond)
+                    "test-key", budget.reserve, transport=httpx.MockTransport(respond)
                 ) as http:
                     job = DealMonitorJob(cfg, FanaticsClient(http), notifier)
-                    job.execute(JobContext(cfg.id, store, logging.getLogger("integration")))
+                    job.execute(
+                        JobContext(cfg.id, store, logging.getLogger("integration"))
+                    )
 
             execute(42)
             execute(42)
@@ -75,8 +84,9 @@ class IntegrationTests(unittest.TestCase):
             history = state["notification_history"]
             self.assertEqual(set(history), {"fixture-1"})
             self.assertEqual(history["fixture-1"]["last_notified_price"], "39")
-            self.assertEqual(JsonStateStore(root / "_shared").read("crawlora_usage")
-                             ["attempts"], 5)
+            self.assertEqual(
+                JsonStateStore(root / "_shared").read("crawlora_usage")["attempts"], 5
+            )
             for path in root.rglob("*.json"):
                 self.assertNotIn("DO-NOT-PERSIST", path.read_text())
                 self.assertNotIn("test-key", path.read_text())

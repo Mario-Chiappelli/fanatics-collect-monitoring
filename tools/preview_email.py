@@ -163,7 +163,9 @@ def examples() -> dict[str, list[Opportunity]]:
 
 def main() -> None:
     parser = ArgumentParser(description="Render offline email previews from fixtures.")
-    parser.add_argument("--open", action="store_true", help="Open the gallery in your browser")
+    parser.add_argument(
+        "--open", action="store_true", help="Open the gallery in your browser"
+    )
     args = parser.parse_args()
     links = []
     output = Path(".local-data/email-previews")
@@ -183,7 +185,7 @@ def main() -> None:
     index.write_text(
         '<!doctype html><html lang="en"><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        '<title>Email previews</title>'
+        "<title>Email previews</title>"
         """<style>
         body{font:15px/1.5 system-ui,sans-serif;color:#122343;background:#edf1f8;
         max-width:980px;margin:0 auto;display:grid;grid-template-columns:280px 1fr}
@@ -199,7 +201,7 @@ def main() -> None:
         p{margin:4px 0}iframe{height:85vh}}
         </style><nav><h1>Email previews</h1>
         <p>Offline samples with illustrative prices and placeholder links.</p>"""
-        f'<ul>{"".join(links)}</ul></nav>'
+        f"<ul>{''.join(links)}</ul></nav>"
         '<iframe title="Email design" name="digest" src="single.html"></iframe></html>',
         encoding="utf-8",
     )

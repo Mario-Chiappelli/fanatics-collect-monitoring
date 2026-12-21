@@ -28,9 +28,12 @@ class JsonStateStore:
 
     def write(self, key: str, value: Any) -> None:
         path = self._path(key)
-        serialized = json.dumps(
-            value, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False
-        ) + "\n"
+        serialized = (
+            json.dumps(
+                value, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False
+            )
+            + "\n"
+        )
         self.directory.mkdir(parents=True, exist_ok=True)
         if path.exists() and path.read_text(encoding="utf-8") == serialized:
             return

@@ -39,7 +39,9 @@ class DealMonitorJob:
         client: SearchClient,
         notifier: Notifier | None,
         clock: Callable[[], datetime] = utc_now,
-        *, market: MarketProvider | None = None, ladder: LadderCache | None = None,
+        *,
+        market: MarketProvider | None = None,
+        ladder: LadderCache | None = None,
     ):
         self.config = config
         self.client = client
@@ -50,9 +52,7 @@ class DealMonitorJob:
 
     def execute(self, context: JobContext) -> None:
         state = DealState.model_validate(context.storage.read("state", default={}))
-        batch = self.client.collect(
-            self.config.search, self.config.execution.max_pages
-        )
+        batch = self.client.collect(self.config.search, self.config.execution.max_pages)
         now = self.clock()
         timestamp = now.isoformat()
         qualified = [
@@ -65,11 +65,15 @@ class DealMonitorJob:
         candidates = []
         for item in qualified:
             alert = state.notification_history.get(item.id)
-            if alert is None or item.price <= alert.last_notified_price * (1 - threshold):
+            if alert is None or item.price <= alert.last_notified_price * (
+                1 - threshold
+            ):
                 candidates.append(item)
 
         require_vault = self.config.search.require_vault
-        enrich_alerts = self.config.enrichment.enabled and self.config.notifications.enabled
+        enrich_alerts = (
+            self.config.enrichment.enabled and self.config.notifications.enabled
+        )
         lookups = list(candidates) if enrich_alerts or require_vault else []
         actionable = {item.id for item in lookups}
         if require_vault:
@@ -79,8 +83,12 @@ class DealMonitorJob:
         if lookups:
             fetch = getattr(self.client, "get_listing", None)
             if not callable(fetch):
-                raise TypeError("Vault verification and enrichment require a detail client")
-            analyses = load_analyses(lookups, fetch, context, self.config, now, actionable, self.ladder)
+                raise TypeError(
+                    "Vault verification and enrichment require a detail client"
+                )
+            analyses = load_analyses(
+                lookups, fetch, context, self.config, now, actionable, self.ladder
+            )
 
         if require_vault:
             verified = {key for key, result in analyses.items() if result.vaulted}
@@ -91,15 +99,22 @@ class DealMonitorJob:
         opportunities: list[Opportunity] = []
         for item in candidates:
             result = analyses.get(item.id) if enrich_alerts else None
-            if enrich_alerts and (result is None or not result.matches(self.config.enrichment)):
+            if enrich_alerts and (
+                result is None or not result.matches(self.config.enrichment)
+            ):
                 continue
             alert = state.notification_history.get(item.id)
             previous_price = alert.last_notified_price if alert else None
             source = originals[item.id]
-            opportunities.append(Opportunity(
-                item, previous_price, result, grader=source.grading_service,
-                image_url=source.image_primary or source.image_secondary,
-            ))
+            opportunities.append(
+                Opportunity(
+                    item,
+                    previous_price,
+                    result,
+                    grader=source.grading_service,
+                    image_url=source.image_primary or source.image_secondary,
+                )
+            )
 
         if self.market and self.config.notifications.enabled and opportunities:
             opportunities = self._market_findings(context, opportunities, now)
@@ -116,10 +131,16 @@ class DealMonitorJob:
             elif previous.listing.great_price != listing.great_price:
                 event = "deal_changed"
             if event is not None:
-                events.append(PriceEvent.model_validate({
-                    "timestamp": timestamp, "listing": listing,
-                    "previous_price": previous_price, "event": event,
-                }))
+                events.append(
+                    PriceEvent.model_validate(
+                        {
+                            "timestamp": timestamp,
+                            "listing": listing,
+                            "previous_price": previous_price,
+                            "event": event,
+                        }
+                    )
+                )
 
             state.sightings[listing.id] = Sighting(
                 listing=listing,
@@ -138,17 +159,31 @@ class DealMonitorJob:
         )
         context.logger.info(
             "Returned=%d matched=%d opportunities=%d pages=%d reported_total=%d complete=%s",
-            len(batch.listings), len(qualified), len(opportunities),
-            batch.pages_fetched, batch.reported_total, batch.complete,
+            len(batch.listings),
+            len(qualified),
+            len(opportunities),
+            batch.pages_fetched,
+            batch.reported_total,
+            batch.complete,
         )
         if not batch.complete:
-            context.logger.warning("Partial search coverage; missing IDs are not evidence of sale")
+            context.logger.warning(
+                "Partial search coverage; missing IDs are not evidence of sale"
+            )
 
         if context.dry_run:
-            if (context.preview_report or context.preview_notification) and self.config.notifications.enabled:
-                context.emit_preview(format_opportunities(
-                    context.job_id, opportunities, self.config.notifications, now, preview=True
-                ))
+            if (
+                context.preview_report or context.preview_notification
+            ) and self.config.notifications.enabled:
+                context.emit_preview(
+                    format_opportunities(
+                        context.job_id,
+                        opportunities,
+                        self.config.notifications,
+                        now,
+                        preview=True,
+                    )
+                )
             context.logger.info("Preview only: no job state changes")
             return
 
@@ -166,9 +201,11 @@ class DealMonitorJob:
         if opportunities and self.config.notifications.enabled:
             if self.notifier is None:
                 raise RuntimeError("Notification transport was not configured")
-            self.notifier.send(format_opportunities(
-                context.job_id, opportunities, self.config.notifications, now
-            ))
+            self.notifier.send(
+                format_opportunities(
+                    context.job_id, opportunities, self.config.notifications, now
+                )
+            )
             for opportunity in opportunities:
                 item = opportunity.listing
                 state.notification_history[item.id] = AlertRecord(
@@ -189,16 +226,23 @@ class DealMonitorJob:
         for opportunity in opportunities:
             listing = opportunity.listing
             result = MarketResult(provider=self.market.name)
-            if (listing.grade == 10 and (opportunity.grader or "").upper() == "PSA"
-                    and self.config.search.sub_category == "Pokémon (English)"):
+            if (
+                listing.grade == 10
+                and (opportunity.grader or "").upper() == "PSA"
+                and self.config.search.sub_category == "Pokémon (English)"
+            ):
                 try:
                     result = self.market.lookup(opportunity.listing.title, now)
                 except Exception as exc:  # noqa: BLE001 - optional provider boundary
-                    context.logger.warning("market event=failure reason=%s", type(exc).__name__)
+                    context.logger.warning(
+                        "market event=failure reason=%s", type(exc).__name__
+                    )
             enriched += int(result.data is not None)
             findings.append(replace(opportunity, market=result))
         context.logger.info(
             "market enriched=%d unavailable=%d seconds=%.3f",
-            enriched, len(opportunities) - enriched, time.monotonic() - started,
+            enriched,
+            len(opportunities) - enriched,
+            time.monotonic() - started,
         )
         return findings
