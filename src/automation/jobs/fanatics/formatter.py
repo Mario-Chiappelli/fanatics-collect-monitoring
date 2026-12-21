@@ -98,9 +98,16 @@ def format_opportunities(
         cards.append((opportunity, trade))
         cost, target = trade.cost, trade.target
         lines.append(listing.title)
+        if opportunity.previous_notified_price is None:
+            lines.append(opportunity.alert_label)
+        else:
+            lines.append(f"{opportunity.alert_label} · Now ${listing.price:.2f}")
+            lines.append(
+                f"Previous alert price: ${opportunity.previous_notified_price:.2f}"
+            )
         if listing.great_price:
             lines.append("Fanatics · Great Deal")
-        if cost != listing.price:
+        if opportunity.previous_notified_price is None and cost != listing.price:
             lines.append(f"Listed: ${listing.price:.2f}")
         lines.extend(
             [
@@ -148,13 +155,11 @@ def format_opportunities(
                 lines.append("Valuation unavailable")
         if opportunity.market:
             lines.extend(market_lines(opportunity.market))
-        if opportunity.previous_notified_price is not None:
-            lines.append(
-                f"Previous alert price: ${opportunity.previous_notified_price:.2f}"
-            )
         lines.extend(
             note for tone, note in indicators(opportunity, trade) if tone != "gain"
         )
+        if sales := opportunity.ebay.text:
+            lines.append(sales)
         if url := public_listing_url(listing.url):
             lines.append(f"View on Fanatics Collect: {url}")
         if comparison := comparison_url(listing.title):

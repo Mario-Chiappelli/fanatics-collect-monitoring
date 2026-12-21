@@ -143,6 +143,25 @@ class ReportTests(unittest.TestCase):
         self.assertNotIn("View on Fanatics", self.mail("zero").html)
         self.assertIn("No new or repriced listings", self.mail("zero").html)
 
+    def test_listing_status_uses_alert_prices_before_fees(self):
+        mail = self.mail("multiple", acquisition_fee_rate=Decimal("0.05"))
+        for part in (mail.html, mail.body):
+            self.assertEqual(part.count("New listing"), 2)
+            self.assertEqual(part.count("Price reduction"), 1)
+            self.assertEqual(part.count("Previous alert"), 1)
+            self.assertIn("Now $32.00", part)
+            self.assertIn("$33.60", part)
+            self.assertLess(part.index("Price reduction"), part.index("$33.60"))
+        self.assertEqual(mail.html.count("New listing</b></div>"), 2)
+        self.assertEqual(mail.body.splitlines().count("New listing"), 2)
+        self.assertIn("Previous alert: $36.00 → Now $32.00", mail.html)
+        self.assertIn(
+            "Price reduction · Now $32.00\nPrevious alert price: $36.00", mail.body
+        )
+        for part in (self.mail().html, self.mail().body):
+            self.assertIn("New listing", part)
+            self.assertNotIn("Previous alert", part)
+
     def test_market_and_fees(self):
         positive = self.mail("positive").html
         for label in (

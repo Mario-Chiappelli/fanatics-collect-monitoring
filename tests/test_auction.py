@@ -1325,3 +1325,5 @@ class ScanTests(unittest.TestCase):
         for label in ("Hammer", "Est. all-in", "Effective max bid"):
             self.assertEqual(report.html.count(f"{label}<br>"), 44)
         self.assertEqual(report.html.count("View auction lot"), 44)
+        self.assertEqual(report.html.count("View Recent eBay Sales"), 44)
+        self.assertEqual(report.body.count("View Recent eBay Sales"), 44)

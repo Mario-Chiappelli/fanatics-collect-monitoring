@@ -107,17 +107,25 @@ def card_header(
             '<span class="badge" style="display:inline-block;background:#e6edff;color:#2a4892;'
             'font-size:11px;font-weight:bold;padding:3px 8px;border-radius:12px">Fanatics · Great Deal</span>'
         )
-    previous = ""
-    if item.previous_notified_price is not None:
-        previous = (
-            f'<span class="gain" style="display:inline-block;color:{COLORS["gain"]};'
-            f'font-size:11px;font-weight:bold">↓ Previous alert: ${item.previous_notified_price:.2f}</span>'
-        )
     return f"""<table {TABLE}><tr><td width="{image_width + 10}" valign="middle">{art}</td>
-<td style="overflow-wrap:anywhere">{badge} {previous}
+<td style="overflow-wrap:anywhere">{badge}
 <div class="name" style="font-size:26px;letter-spacing:-.6px;line-height:1.25;font-weight:bold">{escape(title)}</div>
 <div class="sub detail" style="font-size:13px;color:{MUTED};line-height:1.45">{escape(details)}</div>
 </td></tr></table>"""
+
+
+def listing_status(item: Opportunity) -> str:
+    previous = item.previous_notified_price
+    color = BLUE if previous is None else COLORS["gain"]
+    price = ""
+    if previous is not None:
+        price = f"Previous alert: ${previous:.2f} → Now ${item.listing.price:.2f}"
+    return (
+        f'<div style="margin-top:12px;padding:10px 12px;background:{color};'
+        'border-radius:8px;color:#ffffff;font-size:15px;line-height:1.5">'
+        f'<b style="display:block;font-size:13px;letter-spacing:.6px;text-transform:uppercase">{item.alert_label}</b>'
+        f"{price}</div>"
+    )
 
 
 def financials(item: Opportunity, trade: Trade) -> str:
@@ -313,8 +321,8 @@ def render_card(item: Opportunity, trade: Trade, index: int) -> str:
 font-size:15px;font-weight:bold;text-decoration:none;line-height:46px">View on Fanatics Collect &nbsp; ↗</a></td></tr></table>"""
     return f"""<tr><td style="padding-top:14px"><table {TABLE}><tr>
 <td class="pad panel" bgcolor="#ffffff" style="padding:22px;border:1px solid #dbe3ec;border-radius:14px;color:{INK}">
-{card_header(item, index)}{financials(item, trade)}{valuations(item, trade)}
-{sales(item, trade)}{tracker(item)}{notes}{button}{comparison_button(comparison_url(item.listing.title))}</td></tr></table></td></tr>"""
+{card_header(item, index)}{listing_status(item)}{financials(item, trade)}{valuations(item, trade)}
+{sales(item, trade)}{tracker(item)}{notes}{item.ebay.html}{button}{comparison_button(comparison_url(item.listing.title))}</td></tr></table></td></tr>"""
 
 
 def render(
