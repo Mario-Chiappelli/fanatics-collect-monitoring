@@ -226,9 +226,13 @@ class DiscoveryTests(unittest.TestCase):
         for text, expected in [
             ("Special Illustration Rare", "SIR"),
             ("sir", "SIR"),
+            ("sar", "SAR"),
+            ("Special Art Rare", "SAR"),
             ("IR", "IR"),
             ("illustration rare", "IR"),
             ("Alt-Art", "ALT ART"),
+            ("Full Art", "FULL ART"),
+            ("Full-Art", "FULL ART"),
             ("alternate art", "ALT ART"),
             ("Alternative Art", "ALT ART"),
         ]:
@@ -356,6 +360,21 @@ class DiscoveryTests(unittest.TestCase):
             key: v["default"]
             for key, v in spec[True]["workflow_dispatch"]["inputs"].items()
         }
+        self.assertEqual(args["search_terms"].split(","), CFG.search_terms)
+        self.assertEqual(raw["search_terms"], CFG.search_terms)
+        numbers = {k: v for k, v in args.items() if type(v) is int}
+        for inputs in (
+            {k: float(v) for k, v in numbers.items()},
+            {k: f"{v}.00" for k, v in numbers.items()},
+        ):
+            cfg = Dispatch.model_validate_json(json.dumps(args | inputs)).apply(raw)
+            for key, expected in numbers.items():
+                self.assertIs(type(getattr(cfg, key)), int)
+                self.assertEqual(getattr(cfg, key), expected)
+        for value in (99.5, "99.5", True, "", 101.0, "101.00"):
+            with self.subTest(value=value), self.assertRaises(ValidationError):
+                payload = json.dumps(args | {"max_results": value})
+                Dispatch.model_validate_json(payload).apply(raw)
         for key in (
             "max_listings",
             "max_details",

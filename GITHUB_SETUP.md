@@ -501,7 +501,7 @@ Before rollout, run the offline preview and mocked tests in README.
 2. Open **Actions → Auction Opportunity Scanner → Run workflow** and
    select a reviewed revision. Choose `next_closing`, `all_live` or
    `closing_soon` with a positive hour window. Set comma-separated terms,
-   e.g. `IR,SIR,ALT ART,Pikachu`. Enter markup as a percent (20),
+   e.g. `IR,SIR,SAR,ALT ART,FULL ART,Pikachu`. Enter markup as a percent (20),
    the all-in per-card maximum in USD (150.00) and a result count (100).
    Leave the request cap at 0 for monthly accounting only. The defaults
    allow 100 detail checks, 5 new tracker lookups and 2,400 search rows.

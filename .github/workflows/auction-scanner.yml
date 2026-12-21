@@ -10,7 +10,7 @@ on:
         description: Comma-separated title terms
         type: string
         required: true
-        default: IR,SIR,ALT ART
+        default: IR,SIR,SAR,ALT ART,FULL ART
       auction_selection:
         type: choice
         options: [next_closing, closing_soon, all_live]
@@ -81,7 +81,7 @@ jobs:
       dry_run: true
       email_preview: true
       auction_inputs: >-
-        {"search_terms":"IR,SIR,ALT ART","auction_selection":"next_closing",
+        {"search_terms":"IR,SIR,SAR,ALT ART,FULL ART","auction_selection":"next_closing",
          "closing_within_hours":48,"minimum_markup_percent":"20",
          "maximum_acquisition_cost":"150.00","max_results":5,
          "max_crawlora_requests":12,"max_details":5,"max_new_lookups":3,
