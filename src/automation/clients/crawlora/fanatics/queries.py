@@ -10,9 +10,17 @@ from automation.core.config import StrictConfig
 Marketplace = Literal["FIXED", "WEEKLY", "PREMIER"]
 Status = Literal["LIVE", "SOLD", "ALL"]
 Sort = Literal[
-    "recommended", "recently_added", "best_deals", "lot_number",
-    "lowest_price", "highest_price", "best_value", "earliest_year",
-    "latest_year", "earliest_sale_date", "latest_sale_date",
+    "recommended",
+    "recently_added",
+    "best_deals",
+    "lot_number",
+    "lowest_price",
+    "highest_price",
+    "best_value",
+    "earliest_year",
+    "latest_year",
+    "earliest_sale_date",
+    "latest_sale_date",
 ]
 
 

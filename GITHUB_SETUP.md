@@ -152,8 +152,9 @@ https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-f
 ## 7. Run CI and review the code before using credentials
 
 Open the **Actions** tab and select **Continuous Integration**. Its first push
-run should install pinned runtime dependencies, compile Python, run offline
-tests and validate both example YAML configurations. It does not use your
+run should pass [Engineering quality](CONTRIBUTING.md#reproduce-ci).
+Review the [state writer requirements](CONTRIBUTING.md#required-checks-for-maintainers)
+before requiring this check. It does not use your
 production secrets.
 
 If CI fails, open the failed step and resolve it before continuing. If the
@@ -162,7 +163,7 @@ automatically replace pins with unbounded versions.
 
 ## Private market data
 
-Pokémon Price Tracker is optional and disabled in the shipped Pokémon job.
+Pokémon Price Tracker is optional and enabled in both active job configurations.
 Leave these settings unset when using only Fanatics. Read the
 [usage and licensing notes](README.md#optional-pokémon-price-tracker) first.
 
@@ -177,7 +178,7 @@ Leave these settings unset when using only Fanatics. Read the
    Missing credentials or inaccessible private storage disable enrichment
    without preventing Fanatics alerts. The application never falls back to
    the public checkout for tracker storage.
-4. On a trusted feature branch set `pokemon_price_tracker.enabled: true` in
+4. On a trusted feature branch confirm `pokemon_price_tracker.enabled: true` in
    the Pokémon YAML. Push the workflows and code with the branch. Select it
    in **Actions → Fanatics Pokemon Monitor → Run workflow**, leaving both
    preview options checked. The workflow must already exist on the default
@@ -192,8 +193,8 @@ Leave these settings unset when using only Fanatics. Read the
    transport. Never upload the decrypted report as a public artifact.
 6. With the integration enabled, scheduled runs persist verified identities
    and normalized snapshots in the private repo. The first successful
-   production lookup populates the cache. Restore the disabled setting
-   before merging if you want testing only.
+   production lookup populates the cache. Set enabled to false before merging
+   if you want testing only.
 
 The daily budget defaults to 90 credits at midnight UTC. Account-level
 remaining headers can reduce available capacity. Unreported charges and

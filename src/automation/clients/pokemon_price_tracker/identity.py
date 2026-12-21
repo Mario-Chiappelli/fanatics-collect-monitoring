@@ -74,11 +74,13 @@ def parse_title(title: str) -> CardIdentity | None:
         return None
     promo = PROMO_PREFIX.match(before)
     if promo:
-        before = MEGA_PROMO + before[promo.end():]
+        before = MEGA_PROMO + before[promo.end() :]
     if match["after"]:
         parts = re.fullmatch(rf"(.+?) ({VARIANT})", normalize(match["after"]))
         expansion = before
-        name, variant = parts.groups() if parts else (normalize(match["after"]), "unspecified")
+        name, variant = (
+            parts.groups() if parts else (normalize(match["after"]), "unspecified")
+        )
     else:
         parts = re.fullmatch(rf"(.+?) ({VARIANT}) (.+)", before)
         if parts:

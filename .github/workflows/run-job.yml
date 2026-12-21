@@ -118,7 +118,8 @@ jobs:
           # The checkout and Python process do not retain it in .git/config.
           export GIT_CONFIG_COUNT=1
           export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
-          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$STATE_PUSH_TOKEN" | base64 -w0)"
+          GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$STATE_PUSH_TOKEN" | base64 -w0)"
+          export GIT_CONFIG_VALUE_0
           if ! git push origin "HEAD:$STATE_BRANCH"; then
             git pull --rebase origin "$STATE_BRANCH"
             git push origin "HEAD:$STATE_BRANCH"

@@ -33,4 +33,6 @@ class EmailNotifier:
                     raise AutomationError("Email recipient refused delivery")
         except (OSError, smtplib.SMTPException):
             # SMTP exceptions may include account info. Avoid public log leakage.
-            raise AutomationError("Email delivery failed; check SMTP settings") from None
+            raise AutomationError(
+                "Email delivery failed; check SMTP settings"
+            ) from None

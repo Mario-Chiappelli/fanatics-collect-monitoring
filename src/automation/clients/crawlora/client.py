@@ -58,8 +58,12 @@ class CrawloraClient:
         )
 
     def get(
-        self, endpoint: str, params: Mapping[str, Any] | None = None,
-        *, retry_rate_limit: bool = True, listing_detail: bool = False,
+        self,
+        endpoint: str,
+        params: Mapping[str, Any] | None = None,
+        *,
+        retry_rate_limit: bool = True,
+        listing_detail: bool = False,
     ) -> dict[str, Any]:
         if not re.fullmatch(r"[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*", endpoint):
             raise ValueError("Endpoint must be a relative provider path")
@@ -87,7 +91,9 @@ class CrawloraClient:
                 response = self.session.get(endpoint, params=params)
             except httpx.TransportError:
                 if attempt == self.max_attempts:
-                    raise CrawloraUnavailable("Crawlora network request failed") from None
+                    raise CrawloraUnavailable(
+                        "Crawlora network request failed"
+                    ) from None
             else:
                 status = response.status_code
                 if 200 <= status < 300:
@@ -95,7 +101,12 @@ class CrawloraClient:
                         payload = response.json(parse_float=Decimal)
                     except ValueError:
                         raise CrawloraError("Crawlora returned invalid JSON") from None
-                    if isinstance(payload, dict) and payload.get("code") in (401, 402, 403, 429):
+                    if isinstance(payload, dict) and payload.get("code") in (
+                        401,
+                        402,
+                        403,
+                        429,
+                    ):
                         raise CrawloraUnavailable("Crawlora denied the request")
                     if (
                         not isinstance(payload, dict)
@@ -120,7 +131,11 @@ class CrawloraClient:
                     delay = max(delay, int(retry_after))
             if self.deadline:
                 self.deadline.check(delay)
-            LOG.warning("Transient Crawlora failure; retrying (%d/%d)", attempt, self.max_attempts)
+            LOG.warning(
+                "Transient Crawlora failure; retrying (%d/%d)",
+                attempt,
+                self.max_attempts,
+            )
             self.sleep(delay)
 
         raise AssertionError("Retry loop exhausted unexpectedly")

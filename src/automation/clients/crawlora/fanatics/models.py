@@ -10,7 +10,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class ApiModel(BaseModel):
     # Upstream may add fields; ignore extras rather than publishing raw responses.
-    model_config = ConfigDict(extra="ignore", allow_inf_nan=False, coerce_numbers_to_str=True)
+    model_config = ConfigDict(
+        extra="ignore", allow_inf_nan=False, coerce_numbers_to_str=True
+    )
 
 
 class Money(ApiModel):

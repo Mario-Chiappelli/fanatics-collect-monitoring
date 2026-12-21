@@ -36,20 +36,29 @@ def money(amount, currency="USD"):
 
 
 def sale(days, amount, currency="USD"):
-    return {"sold_date": (NOW - timedelta(days=days)).isoformat(),
-            "sold_for": money(amount, currency)}
+    return {
+        "sold_date": (NOW - timedelta(days=days)).isoformat(),
+        "sold_for": money(amount, currency),
+    }
 
 
 def payload(key="fixture-1"):
     return {
-        "id": key, "listing_type": "FIXED", "seller_id": "PRIVATE",
+        "id": key,
+        "listing_type": "FIXED",
+        "seller_id": "PRIVATE",
         "card_ladder": {"estimated_value": money(60), "estimated_min": money(45)},
         "vault_item": {
             "grading_service_url": "https://example.org/?token=PRIVATE",
             "safe_market_value": money(50),
             "similar_item_transactions": [
-                sale(90, 40), sale(2, 55), sale(91, 100), sale(-1, 75),
-                sale(3, 100, "EUR"), sale(0, 0), {},
+                sale(90, 40),
+                sale(2, 55),
+                sale(91, 100),
+                sale(-1, 75),
+                sale(3, 100, "EUR"),
+                sale(0, 0),
+                {},
             ],
         },
         "sale_history": [sale(1, 200)],
@@ -59,14 +68,20 @@ def payload(key="fixture-1"):
 class DetailTests(unittest.TestCase):
     def test_request_and_identity(self):
         reserve = Mock()
-        handler = Mock(return_value=httpx.Response(200, json={"code": 200, "data": payload()}))
-        with CrawloraClient("key", reserve, transport=httpx.MockTransport(handler)) as http:
+        handler = Mock(
+            return_value=httpx.Response(200, json={"code": 200, "data": payload()})
+        )
+        with CrawloraClient(
+            "key", reserve, transport=httpx.MockTransport(handler)
+        ) as http:
             client = FanaticsClient(http)
             detail = client.get_listing("fixture-1")
             self.assertEqual(detail.card_ladder.estimated_min.amount, 45)
             self.assertEqual(detail.sale_history[0].sold_for.amount, 200)
-            self.assertEqual(str(handler.call_args.args[0].url),
-                             "https://api.crawlora.net/api/v1/fanaticscollect/listing/fixture-1?type=FIXED")
+            self.assertEqual(
+                str(handler.call_args.args[0].url),
+                "https://api.crawlora.net/api/v1/fanaticscollect/listing/fixture-1?type=FIXED",
+            )
             with self.assertRaises(CrawloraError):
                 client.get_listing("other")
             with self.assertRaises(CrawloraError):
@@ -76,20 +91,39 @@ class DetailTests(unittest.TestCase):
     def test_provider_wide_errors(self):
         for status in (401, 402, 403, 429, 503):
             handler = Mock(return_value=httpx.Response(status))
-            with self.subTest(status=status), CrawloraClient(
-                "key", Mock(), transport=httpx.MockTransport(handler), max_attempts=1
-            ) as http, self.assertRaises(CrawloraUnavailable):
+            with (
+                self.subTest(status=status),
+                CrawloraClient(
+                    "key",
+                    Mock(),
+                    transport=httpx.MockTransport(handler),
+                    max_attempts=1,
+                ) as http,
+                self.assertRaises(CrawloraUnavailable),
+            ):
                 FanaticsClient(http).get_listing("a")
 
     def test_highs_are_independent_of_filter_window(self):
-        detail = ListingDetail.model_validate({
-            "id": "spiritomb",
-            "vault_item": {"similar_item_transactions": [
-                sale(7, 56), sale(2, 56), sale(1, 45), sale(30, 58), sale(90, 62),
-                sale(91, 100), sale(-1, 99), sale(1, 80, "CAD"), sale(0, 0), {},
-            ]},
-            "sale_history": [sale(1, 200)],
-        })
+        detail = ListingDetail.model_validate(
+            {
+                "id": "spiritomb",
+                "vault_item": {
+                    "similar_item_transactions": [
+                        sale(7, 56),
+                        sale(2, 56),
+                        sale(1, 45),
+                        sale(30, 58),
+                        sale(90, 62),
+                        sale(91, 100),
+                        sale(-1, 99),
+                        sale(1, 80, "CAD"),
+                        sale(0, 0),
+                        {},
+                    ]
+                },
+                "sale_history": [sale(1, 200)],
+            }
+        )
         result = analyze(detail, Decimal(42), NOW, 1)
         self.assertEqual(result.sales, 1)
         self.assertEqual(result.median_price, 45)
@@ -97,7 +131,9 @@ class DetailTests(unittest.TestCase):
         self.assertEqual(week.high, (56, NOW - timedelta(days=2)))
         self.assertEqual(month.high, (58, NOW - timedelta(days=30)))
         self.assertEqual(quarter.high, (62, NOW - timedelta(days=90)))
-        self.assertEqual([w.at_or_above(Decimal("50.40")) for w in result.windows], [2, 3, 4])
+        self.assertEqual(
+            [w.at_or_above(Decimal("50.40")) for w in result.windows], [2, 3, 4]
+        )
 
     def test_sources_and_window(self):
         detail = ListingDetail.model_validate(payload())
@@ -106,7 +142,9 @@ class DetailTests(unittest.TestCase):
         self.assertEqual(result.sales, 2)
         self.assertEqual(result.latest, NOW - timedelta(days=2))
         self.assertEqual(result.median_price, Decimal("47.5"))
-        self.assertTrue(result.matches(EnrichmentConfig(min_discount="0.30", min_sales=2)))
+        self.assertTrue(
+            result.matches(EnrichmentConfig(min_discount="0.30", min_sales=2))
+        )
         self.assertFalse(result.matches(EnrichmentConfig(min_sales=3)))
         detail.card_ladder.estimated_value.currency = "EUR"
         result = analyze(detail, Decimal(42), NOW, 90)
@@ -121,8 +159,14 @@ class DetailTests(unittest.TestCase):
         self.assertFalse(result.matches(EnrichmentConfig(require_vault=True)))
 
     def test_validation(self):
-        for field, value in (("cache_hours", 0), ("min_discount", 2), ("min_sales", -1),
-                             ("lookback_days", -1), ("max_requests_per_run", -1), ("typo", 1)):
+        for field, value in (
+            ("cache_hours", 0),
+            ("min_discount", 2),
+            ("min_sales", -1),
+            ("lookback_days", -1),
+            ("max_requests_per_run", -1),
+            ("typo", 1),
+        ):
             with self.subTest(field=field), self.assertRaises(ValidationError):
                 EnrichmentConfig.model_validate({field: value})
         with self.assertRaises(ValidationError):
@@ -140,7 +184,9 @@ class EnrichmentTests(unittest.TestCase):
         self.cfg.search.require_vault = False
         self.cfg.enrichment = EnrichmentConfig(enabled=True)
         self.client = Mock()
-        self.client.get_listing.side_effect = lambda key: ListingDetail.model_validate(payload(key))
+        self.client.get_listing.side_effect = lambda key: ListingDetail.model_validate(
+            payload(key)
+        )
         self.mail = Mock()
 
     def scan(self, *items, now=NOW, dry=False):
@@ -155,8 +201,13 @@ class EnrichmentTests(unittest.TestCase):
         store = LocalPrivateStore(self.root / "private")
         self.cfg.search.require_vault = True
         for now in (NOW, NOW + timedelta(hours=20)):
-            job = DealMonitorJob(self.cfg, self.client, self.mail, clock=lambda now=now: now,
-                                 ladder=LadderCache(store))
+            job = DealMonitorJob(
+                self.cfg,
+                self.client,
+                self.mail,
+                clock=lambda now=now: now,
+                ladder=LadderCache(store),
+            )
             job.execute(self.context)
         self.client.get_listing.assert_called_once()
         self.assertEqual(LadderCache(store).read(title, NOW + timedelta(hours=23)), 60)
@@ -170,14 +221,23 @@ class EnrichmentTests(unittest.TestCase):
         self.assertIn("fixture-1", self.store.read("state")["sightings"])
         self.scan(priced("40"))
         body = self.mail.send.call_args.args[0].body
-        for text in ("Card Ladder: $60.00", "30.0%", "Median: $47.50", "Vault market value: $50.00"):
+        for text in (
+            "Card Ladder: $60.00",
+            "30.0%",
+            "Median: $47.50",
+            "Vault market value: $50.00",
+        ):
             self.assertIn(text, body)
-        self.assertNotIn("PRIVATE", (self.root / "listing_details.json").read_text() + body)
+        self.assertNotIn(
+            "PRIVATE", (self.root / "listing_details.json").read_text() + body
+        )
         self.scan(priced("40"), now=NOW + timedelta(days=1))
         self.client.get_listing.assert_called_once()
         self.scan(priced("38"), now=NOW + timedelta(days=1))
         self.assertEqual(self.client.get_listing.call_count, 2)
-        self.assertIn("Previous alert price: $40.00", self.mail.send.call_args.args[0].body)
+        self.assertIn(
+            "Previous alert price: $40.00", self.mail.send.call_args.args[0].body
+        )
 
     def test_search_requires_vault_even_without_email_enrichment(self):
         self.cfg.search.require_vault = True
@@ -188,7 +248,12 @@ class EnrichmentTests(unittest.TestCase):
             ListingDetail(id="missing"),
             ListingDetail.model_validate(payload("verified")),
         ]
-        self.scan(*(sample_listing(id=k) for k in ("empty", "missing", "verified", "deferred")))
+        self.scan(
+            *(
+                sample_listing(id=k)
+                for k in ("empty", "missing", "verified", "deferred")
+            )
+        )
         self.assertEqual(self.client.get_listing.call_count, 3)
         state = self.store.read("state")
         self.assertEqual(state["active_listing_ids"], ["verified"])
@@ -198,8 +263,10 @@ class EnrichmentTests(unittest.TestCase):
 
     def test_pokemon_email_includes_every_new_deal_on_page(self):
         self.cfg = config()
-        items = [sample_listing(id=f"deal-{i}", title=f"Card [{i}]")
-                 for i in range(self.cfg.search.per_page)]
+        items = [
+            sample_listing(id=f"deal-{i}", title=f"Card [{i}]")
+            for i in range(self.cfg.search.per_page)
+        ]
         self.scan(*items)
         self.mail.send.assert_called_once()
         body = self.mail.send.call_args.args[0].body
@@ -221,20 +288,30 @@ class EnrichmentTests(unittest.TestCase):
         self.cfg = config()
         self.scan(priced("42"))
         self.client.get_listing.side_effect = [
-            ListingDetail.model_validate(payload("new")), DetailBudgetExceeded(),
+            ListingDetail.model_validate(payload("new")),
+            DetailBudgetExceeded(),
         ]
-        self.scan(sample_listing(id="new", title="Fresh deal"),
-                  sample_listing(id="later"), sample_listing(id="also-later"), priced("39"))
+        self.scan(
+            sample_listing(id="new", title="Fresh deal"),
+            sample_listing(id="later"),
+            sample_listing(id="also-later"),
+            priced("39"),
+        )
         self.assertEqual(self.client.get_listing.call_count, 3)
         body = self.mail.send.call_args.args[0].body
         self.assertIn("Fresh deal", body)
         self.assertIn("Previous alert price: $42.00", body)
-        self.assertEqual(set(self.store.read("state")["notification_history"]),
-                         {"new", "fixture-1"})
+        self.assertEqual(
+            set(self.store.read("state")["notification_history"]), {"new", "fixture-1"}
+        )
 
     def test_cap_and_retry(self):
         self.cfg.enrichment.max_requests_per_run = 1
-        items = (sample_listing(great_price=False), sample_listing(id="a"), sample_listing(id="b"))
+        items = (
+            sample_listing(great_price=False),
+            sample_listing(id="a"),
+            sample_listing(id="b"),
+        )
         self.scan(*items)
         self.client.get_listing.assert_called_once_with("a")
         self.assertEqual(set(self.store.read("state")["notification_history"]), {"a"})
@@ -245,17 +322,29 @@ class EnrichmentTests(unittest.TestCase):
     def test_email_highs_use_rounded_fee_adjusted_target(self):
         self.cfg.notifications.acquisition_fee_rate = Decimal("0.05")
         self.cfg.notifications.target_markup = Decimal("0.25")
-        self.client.get_listing.side_effect = [ListingDetail.model_validate({
-            "id": "fixture-1", "vault_item": {"similar_item_transactions": [
-                sale(8, "55.12"), sale(31, "55.13")
-            ]},
-        })]
+        self.client.get_listing.side_effect = [
+            ListingDetail.model_validate(
+                {
+                    "id": "fixture-1",
+                    "vault_item": {
+                        "similar_item_transactions": [
+                            sale(8, "55.12"),
+                            sale(31, "55.13"),
+                        ]
+                    },
+                }
+            )
+        ]
         self.scan(priced("42"))
         body = self.mail.send.call_args.args[0].body
         self.assertIn("25% markup target: $55.13", body)
         self.assertIn("7 days: no comparable USD sales returned", body)
-        self.assertIn("30-day high: $55.12 on 2026-12-07 | 0 of 1 at or above target", body)
-        self.assertIn("90-day high: $55.13 on 2026-11-14 | 1 of 2 at or above target", body)
+        self.assertIn(
+            "30-day high: $55.12 on 2026-12-07 | 0 of 1 at or above target", body
+        )
+        self.assertIn(
+            "90-day high: $55.13 on 2026-11-14 | 1 of 2 at or above target", body
+        )
 
     def test_preview_report_includes_enriched_findings_without_writes(self):
         reports = []
@@ -263,7 +352,9 @@ class EnrichmentTests(unittest.TestCase):
         self.scan(sample_listing(), dry=True)
         self.assertIn("Card Ladder: $60.00", reports[0])
         self.assertIn("20% markup target: $50.40", reports[0])
-        self.assertIn("7-day high: $55.00 on 2026-12-13 | 1 of 1 at or above target", reports[0])
+        self.assertIn(
+            "7-day high: $55.00 on 2026-12-13 | 1 of 1 at or above target", reports[0]
+        )
         self.assertIn("Comparable USD sales (90 days): 2", reports[0])
         self.assertFalse(list(self.root.glob("*.json")))
         self.mail.send.assert_not_called()
@@ -280,7 +371,10 @@ class EnrichmentTests(unittest.TestCase):
         self.mail.send.assert_not_called()
 
     def test_failure_does_not_advance_history(self):
-        self.client.get_listing.side_effect = [CrawloraError(), ListingDetail(id="fixture-1")]
+        self.client.get_listing.side_effect = [
+            CrawloraError(),
+            ListingDetail(id="fixture-1"),
+        ]
         self.scan(sample_listing())
         self.assertFalse(self.store.read("state")["notification_history"])
         self.scan(sample_listing(), now=NOW + timedelta(hours=1))
@@ -300,28 +394,40 @@ class EnrichmentTests(unittest.TestCase):
             "sold": {"status": "BO_STATUS_SOLD"},
             "changed": {"asking_price": money(70)},
             "foreign": {"asking_price": money(42, "EUR")},
-            "available": {"status": "BO_STATUS_LISTED", "is_closed": False,
-                          "asking_price": money(42)},
+            "available": {
+                "status": "BO_STATUS_LISTED",
+                "is_closed": False,
+                "asking_price": money(42),
+            },
         }
         self.cfg.enrichment.max_requests_per_run = len(updates)
         self.client.get_listing.side_effect = lambda key: ListingDetail(
             id=key, **updates[key]
         )
         self.scan(*(sample_listing(id=key) for key in updates))
-        self.assertEqual(set(self.store.read("state")["notification_history"]), {"available"})
-        self.assertNotIn("asking_price", self.store.read("listing_details")["available"]["detail"])
+        self.assertEqual(
+            set(self.store.read("state")["notification_history"]), {"available"}
+        )
+        self.assertNotIn(
+            "asking_price", self.store.read("listing_details")["available"]["detail"]
+        )
 
     def test_failed_lookup_does_not_block_other_ids(self):
         self.cfg.enrichment.max_requests_per_run = 1
         items = [sample_listing(id=k) for k in "abc"]
         self.client.get_listing.side_effect = [
-            CrawloraError(), ListingDetail(id="b"), ListingDetail(id="c")
+            CrawloraError(),
+            ListingDetail(id="b"),
+            ListingDetail(id="c"),
         ]
         for hour in range(3):
             self.scan(*items, now=NOW + timedelta(hours=hour))
-        self.assertEqual([c.args[0] for c in self.client.get_listing.call_args_list],
-                         ["a", "b", "c"])
-        self.assertEqual(set(self.store.read("state")["notification_history"]), {"b", "c"})
+        self.assertEqual(
+            [c.args[0] for c in self.client.get_listing.call_args_list], ["a", "b", "c"]
+        )
+        self.assertEqual(
+            set(self.store.read("state")["notification_history"]), {"b", "c"}
+        )
 
     def test_rate_limit_stops_network_but_keeps_cache_hits(self):
         self.cfg.enrichment.min_sales = 10
@@ -332,10 +438,16 @@ class EnrichmentTests(unittest.TestCase):
             "key", Mock(), transport=httpx.MockTransport(handler), sleep=Mock()
         ) as http:
             self.client.get_listing.side_effect = FanaticsClient(http).get_listing
-            self.scan(sample_listing(id="a"), sample_listing(id="b"), sample_listing(id="cached"))
+            self.scan(
+                sample_listing(id="a"),
+                sample_listing(id="b"),
+                sample_listing(id="cached"),
+            )
         handler.assert_called_once()
         self.assertEqual(set(self.store.read("listing_details")), {"cached"})
-        self.assertEqual(set(self.store.read("state")["notification_history"]), {"cached"})
+        self.assertEqual(
+            set(self.store.read("state")["notification_history"]), {"cached"}
+        )
 
     def test_budget_exhaustion_keeps_completed_fetches(self):
         self.client.get_listing.side_effect = [ListingDetail(id="a"), BudgetExceeded()]

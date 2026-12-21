@@ -14,6 +14,10 @@ Run workflow** and enter the maximum Buy Now listing price in USD without a
 dollar sign. Both previews and live runs include listings at that price.
 Scheduled runs keep the configured $59.99 maximum.
 
+For development, start with [contributing](CONTRIBUTING.md) and the
+[engineering audit](docs/DEVELOPMENT_STATUS.md). Coding agents must read
+[AGENTS.md](AGENTS.md) before changes.
+
 ## Quick start
 
 At the repository root (Python 3.12):
@@ -227,15 +231,18 @@ retains its separate vault filter.
 .github/workflows/
   run-job.yml                     # Shared job execution + state persistence
   fanatics-monitor.yml            # Scheduled trigger and manual preview
-  ci.yml                          # Offline tests; no production secrets
+  auction-scanner.yml             # Weekly auction scan
+  ci.yml                          # Engineering quality checks
 configs/jobs/
   fanatics-pokemon-deals.yaml      # Initial strategy
+  fanatics-weekly-auctions.yaml    # Auction strategy
   fanatics-charizard-example.yaml  # Disabled example
 src/automation/
   __main__.py, runner.py, registry.py
   core/                           # Configuration, context, errors, composition
   clients/crawlora/               # Shared HTTP + budget
     fanatics/                     # Search query, DTOs, marketplace API
+  jobs/auction/                   # Discovery, economics, ranking, reports
   jobs/fanatics/                  # Business logic, filtering, alert formatting, state
   notifications/                  # Generic protocol + SMTP implementation
   storage/                        # Generic protocol + atomic JSON implementation
@@ -449,36 +456,19 @@ structured fields, but trusts Crawlora for free-text matching.
    composition root; do not pass credentials into YAML.
 5. Add tests using mocks or fixtures. CI should never call a billable endpoint.
 
-See [architecture notes](ARCHITECTURE.md) for failure semantics, budgeting and
+See [architecture notes](docs/ARCHITECTURE.md) for failure semantics, budgeting and
 scalability tradeoffs.
 
 ## Validation
 
-```sh
-python -m compileall -q src tests
-python -m unittest discover -s tests -v
-python -m automation --config configs/jobs/fanatics-pokemon-deals.yaml --validate
-python -m automation --config configs/jobs/fanatics-charizard-example.yaml --validate
-```
-
-Optional development tools are declared in pyproject.toml:
-
-```sh
-python -m pip install -e ".[dev]"
-ruff check .
-ruff format .
-mypy src/
-```
-
-The delivered build uses Python's standard unittest instead of requiring pytest;
-the production HTTP transport uses HTTPX. Runtime dependencies are pinned to
-the tested environment in requirements.lock. A clean online dependency install,
-external static tools and GitHub-hosted execution still need verification.
+After [development setup](CONTRIBUTING.md#reproduce-ci), run
+`bash tools/quality.sh`. Tests use simulated providers. A live dry run
+consumes credits and is outside the engineering gate.
 
 ## Documentation
 
 - [GitHub setup guide](GITHUB_SETUP.md)
-- [Architecture, operational limits and senior review](ARCHITECTURE.md)
+- [Architecture and operational limits](docs/ARCHITECTURE.md)
 - [Crawlora Fanatics Search API](https://crawlora.net/docs/fanatics-collect/fanaticscollect-search)
 - [Crawlora categories](https://crawlora.net/docs/fanatics-collect/fanaticscollect-categories)
 

@@ -30,7 +30,13 @@ def build_deal_monitor(config: JobConfig, services: Services, dry_run: bool) -> 
         services.email() if config.notifications.enabled and not dry_run else None
     )
     market = services.tracker(config.pokemon_price_tracker, dry_run)
-    return DealMonitorJob(config, services.fanatics(), notifier, market=market, ladder=services.ladder(dry_run))
+    return DealMonitorJob(
+        config,
+        services.fanatics(),
+        notifier,
+        market=market,
+        ladder=services.ladder(dry_run),
+    )
 
 
 def build_auction(config: JobConfig, services: Services, dry_run: bool) -> Job:
@@ -39,7 +45,9 @@ def build_auction(config: JobConfig, services: Services, dry_run: bool) -> Job:
     client = services.fanatics()
     transport = client.client
     transport.remaining_requests = config.max_crawlora_requests or None
-    transport.min_interval_seconds = 12.5  # Keep auction traffic below five starts per minute.
+    transport.min_interval_seconds = (
+        12.5  # Keep auction traffic below five starts per minute.
+    )
     market = services.tracker(config.pokemon_price_tracker, dry_run)
     if isinstance(market, TrackerProvider):
         market.remaining_lookups = config.max_new_lookups
@@ -49,7 +57,7 @@ def build_auction(config: JobConfig, services: Services, dry_run: bool) -> Job:
 
 JOB_REGISTRY: dict[str, JobDefinition] = {
     "fanatics.auction_scanner": JobDefinition(AuctionConfig, build_auction),
-    "fanatics.deal_monitor": JobDefinition(DealMonitorConfig, build_deal_monitor)
+    "fanatics.deal_monitor": JobDefinition(DealMonitorConfig, build_deal_monitor),
 }
 
 
@@ -58,9 +66,13 @@ def resolve_job(raw: dict[str, Any]) -> tuple[JobDefinition, JobConfig]:
     if not isinstance(job_type, str) or job_type not in JOB_REGISTRY:
         raise ValueError("Unknown or missing job type")
     definition = JOB_REGISTRY[job_type]
-    if definition.config_type is AuctionConfig and (inputs := os.getenv("AUCTION_INPUTS")):
+    if definition.config_type is AuctionConfig and (
+        inputs := os.getenv("AUCTION_INPUTS")
+    ):
         return definition, Dispatch.model_validate_json(inputs).apply(raw)
-    if definition.config_type is DealMonitorConfig and (price := os.getenv("BUY_NOW_MAX_PRICE")):
+    if definition.config_type is DealMonitorConfig and (
+        price := os.getenv("BUY_NOW_MAX_PRICE")
+    ):
         price = price.strip()
         if not re.fullmatch(r"[0-9]+(?:[.][0-9]{1,2})?", price) or Decimal(price) <= 0:
             raise ValueError("Enter a positive Buy Now maximum in USD, such as 100.00")

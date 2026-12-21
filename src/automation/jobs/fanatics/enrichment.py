@@ -66,9 +66,9 @@ def load_analyses(
     paused = False
     results = {}
     # Prioritize untried IDs, then retry the oldest failures first.
-    ordered = sorted(candidates, key=lambda c: (
-        c.id in failures, failures.get(c.id, now)
-    ))
+    ordered = sorted(
+        candidates, key=lambda c: (c.id in failures, failures.get(c.id, now))
+    )
     try:
         for item in ordered:
             current = cache.get(item.id)
@@ -85,33 +85,49 @@ def load_analyses(
                     detail = fetch(item.id)
                     check_fresh_detail(detail, item)
                 except DetailBudgetExceeded:
-                    context.logger.info("Daily listing allowance exhausted, using cached details")
+                    context.logger.info(
+                        "Daily listing allowance exhausted, using cached details"
+                    )
                     paused = True
                     deferred += 1
                     continue
                 except CrawloraUnavailable:
-                    context.logger.warning("Provider unavailable, using cached details only")
+                    context.logger.warning(
+                        "Provider unavailable, using cached details only"
+                    )
                     paused = True
                     deferred += 1
                     continue
                 except (CrawloraError, ValidationError):
-                    context.logger.warning("Listing detail unavailable or changed, deferring alert")
+                    context.logger.warning(
+                        "Listing detail unavailable or changed, deferring alert"
+                    )
                     cache[item.id] = CachedDetail(fetched_at=now, detail=None)
                     deferred += 1
                     continue
                 cache[item.id] = CachedDetail(fetched_at=now, detail=detail)
-            cost = acquisition_cost(item.price, config.notifications.acquisition_fee_rate)
+            cost = acquisition_cost(
+                item.price, config.notifications.acquisition_fee_rate
+            )
             results[item.id] = analyze(detail, cost, now, settings.lookback_days)
-            if (ladder and not context.dry_run and item.grade == 10
+            if (
+                ladder
+                and not context.dry_run
+                and item.grade == 10
                 and config.search.grading_service == "PSA"
-                and config.search.sub_category == "Pokémon (English)"):
+                and config.search.sub_category == "Pokémon (English)"
+            ):
                 # Reusing a seven-day detail must not renew a 24-hour quote.
-                ladder.record(item.title, results[item.id].ladder, cache[item.id].fetched_at)
+                ladder.record(
+                    item.title, results[item.id].ladder, cache[item.id].fetched_at
+                )
     finally:
         if ladder and not context.dry_run:
             ladder.flush(now)
         # Keep successful lookups even if the shared attempt budget runs out.
         if not context.dry_run and cache != stored:
-            context.storage.write("listing_details", CACHE.dump_python(cache, mode="json"))
+            context.storage.write(
+                "listing_details", CACHE.dump_python(cache, mode="json")
+            )
     context.logger.info("Detail requests=%d deferred=%d", requests, deferred)
     return results

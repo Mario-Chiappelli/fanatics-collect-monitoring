@@ -58,10 +58,16 @@ class DetailBudgetTests(unittest.TestCase):
         self.store.write("crawlora_usage", {"month": "2026-11", "attempts": 1602})
         budget = self.budget(30)
         handler = Mock(return_value=httpx.Response(503))
-        with CrawloraClient(
-            "test", budget.reserve, reserve_detail=budget.reserve_detail,
-            transport=httpx.MockTransport(handler), sleep=Mock(),
-        ) as client, self.assertRaises(DetailBudgetExceeded):
+        with (
+            CrawloraClient(
+                "test",
+                budget.reserve,
+                reserve_detail=budget.reserve_detail,
+                transport=httpx.MockTransport(handler),
+                sleep=Mock(),
+            ) as client,
+            self.assertRaises(DetailBudgetExceeded),
+        ):
             FanaticsClient(client).get_listing("example")
         handler.assert_called_once()
         self.assertEqual(self.store.read("crawlora_usage")["attempts"], 1603)

@@ -12,7 +12,11 @@ from automation.storage.json_store import JsonStateStore
 
 
 def run_job(
-    config_path: Path, data_root: Path, *, dry_run: bool = False, validate_only: bool = False,
+    config_path: Path,
+    data_root: Path,
+    *,
+    dry_run: bool = False,
+    validate_only: bool = False,
     preview_report: Callable[[str], None] | None = None,
     preview_notification: Callable[[Notification], None] | None = None,
 ) -> None:
@@ -29,8 +33,12 @@ def run_job(
         services = Services(data_root, stack)
         job = definition.build(config, services, dry_run)
         context = JobContext(
-            config.id, JsonStateStore(data_root / config.id), logger, dry_run,
-            preview_report, preview_notification,
+            config.id,
+            JsonStateStore(data_root / config.id),
+            logger,
+            dry_run,
+            preview_report,
+            preview_notification,
         )
         logger.info("Starting job (preview=%s)", dry_run)
         job.execute(context)

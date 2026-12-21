@@ -1,0 +1,6 @@
+# actionlint 1.7.12 predates queue support. test_shared_reservations checks
+# this exact concurrency block. Remove the exception on parser support.
+paths:
+  ".github/workflows/run-job.yml":
+    ignore:
+      - '^unexpected key "queue" for "concurrency" section\. expected one of "cancel-in-progress", "group"$'

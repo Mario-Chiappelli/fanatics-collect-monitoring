@@ -39,23 +39,35 @@ def matches(listing: Listing, query: SearchQuery) -> bool:
         return False
 
     for field in (
-        "marketplace", "status", "category_parent", "grading_service",
-        "certified_seller", "seller_id", "brand", "auction_urn",
+        "marketplace",
+        "status",
+        "category_parent",
+        "grading_service",
+        "certified_seller",
+        "seller_id",
+        "brand",
+        "auction_urn",
     ):
         wanted = getattr(query, field)
-        if wanted is not None and normalized(getattr(listing, field)) != normalized(wanted):
+        if wanted is not None and normalized(getattr(listing, field)) != normalized(
+            wanted
+        ):
             return False
 
     if query.sub_category is not None:
         categories = {normalized(category) for category in listing.sub_categories or []}
         wanted = normalized(query.sub_category)
         if ">" not in wanted:
-            categories |= {category.rsplit(">", 1)[-1].strip() for category in categories}
+            categories |= {
+                category.rsplit(">", 1)[-1].strip() for category in categories
+            }
         if wanted not in categories:
             return False
 
     for dimension, value in (
-        ("price", price.amount), ("grade", listing.grade), ("year", listing.year)
+        ("price", price.amount),
+        ("grade", listing.grade),
+        ("year", listing.year),
     ):
         lower = getattr(query, f"min_{dimension}")
         upper = getattr(query, f"max_{dimension}")

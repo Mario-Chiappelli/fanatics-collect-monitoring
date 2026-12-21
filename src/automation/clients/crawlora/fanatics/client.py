@@ -24,8 +24,11 @@ class FanaticsClient:
 
     def search(self, query: SearchQuery) -> SearchResponse:
         data = self.client.get("fanaticscollect/search", query.to_params())
-        response = (WeeklyPage.parse_page(data) if query.marketplace == "WEEKLY"
-                    else SearchResponse.model_validate(data))
+        response = (
+            WeeklyPage.parse_page(data)
+            if query.marketplace == "WEEKLY"
+            else SearchResponse.model_validate(data)
+        )
         if response.page != query.page:
             raise CrawloraError("Search returned an unexpected page number")
         return response
@@ -64,8 +67,10 @@ class FanaticsClient:
         if not re.fullmatch(r"[A-Za-z0-9_-]+", listing_id):
             raise CrawloraError("Invalid listing ID")
         data = self.client.get(
-            f"fanaticscollect/listing/{listing_id}", {"type": "FIXED"},
-            retry_rate_limit=False, listing_detail=True,
+            f"fanaticscollect/listing/{listing_id}",
+            {"type": "FIXED"},
+            retry_rate_limit=False,
+            listing_detail=True,
         )
         detail = ListingDetail.model_validate(data)
         if detail.id != listing_id:
@@ -82,8 +87,10 @@ class FanaticsClient:
         if not re.fullmatch(r"[A-Za-z0-9_-]+", listing_id):
             raise CrawloraError("Invalid listing ID")
         data = self.client.get(
-            f"fanaticscollect/listing/{listing_id}", {"type": "WEEKLY"},
-            retry_rate_limit=False, listing_detail=True,
+            f"fanaticscollect/listing/{listing_id}",
+            {"type": "WEEKLY"},
+            retry_rate_limit=False,
+            listing_detail=True,
         )
         detail = WeeklyDetail.model_validate(data)
         if detail.id != listing_id:

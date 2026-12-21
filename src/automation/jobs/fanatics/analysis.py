@@ -67,9 +67,10 @@ class Analysis:
             (not config.require_card_ladder or self.ladder is not None)
             and (not config.require_vault or self.vaulted)
             and self.sales >= config.min_sales
-            and (config.min_discount is None or (
-                self.discount is not None and self.discount >= config.min_discount
-            ))
+            and (
+                config.min_discount is None
+                or (self.discount is not None and self.discount >= config.min_discount)
+            )
         )
 
 
@@ -98,16 +99,32 @@ def analyze(detail: DetailBase, cost: Decimal, now: datetime, days: int) -> Anal
     sample = next((w for w in windows if w.days == days), None) or window(days)
     midpoint = sample.median_price
     source, discount = None, None
-    for label, value in (("Card Ladder", ladder), ("Vault", safe), ("Comp median", midpoint)):
+    for label, value in (
+        ("Card Ladder", ladder),
+        ("Vault", safe),
+        ("Comp median", midpoint),
+    ):
         if value is not None:
             source, discount = label, (value - cost) / value
             break
     vaulted = vault is not None and bool(
-        (vault.origin_type or "").strip() or vault.safe_market_value
-        or vault.suggested_asking_price or transactions
+        (vault.origin_type or "").strip()
+        or vault.safe_market_value
+        or vault.suggested_asking_price
+        or transactions
     )
-    return Analysis(ladder, vaulted, safe, source, discount,
-                    days, len(sample.sales), midpoint, sample.latest, windows)
+    return Analysis(
+        ladder,
+        vaulted,
+        safe,
+        source,
+        discount,
+        days,
+        len(sample.sales),
+        midpoint,
+        sample.latest,
+        windows,
+    )
 
 
 @dataclass(frozen=True)
