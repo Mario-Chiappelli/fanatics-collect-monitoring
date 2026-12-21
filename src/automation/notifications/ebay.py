@@ -6,7 +6,12 @@ from decimal import Decimal
 from html import escape
 from urllib.parse import urlencode
 
-from automation.clients.pokemon_price_tracker.identity import NUMBER, number
+from automation.clients.pokemon_price_tracker.identity import (
+    NUMBER,
+    VARIANT,
+    normalize,
+    number,
+)
 from automation.market import CardIdentity, MarketData
 
 LABEL = "View Recent eBay Sales"
@@ -16,11 +21,23 @@ GRADE = re.compile(
     re.IGNORECASE,
 )
 COLLECTOR = re.compile(rf"(?:#\s*|\b(?=\w+/))({NUMBER})\b", re.IGNORECASE)
+RARITY = re.compile(
+    rf"\b(?:{VARIANT}|UR|MA|FA|rainbow rare|gold rare|mega attack rare|trainer gallery)\b",
+    re.IGNORECASE,
+)
+# Seller formats without a rarity delimiter sometimes join set and name.
+SET = re.compile(
+    r"\b(?:scarlet (?:& |and )?violet|sword (?:& |and )?shield|mega evolution|"
+    r"base set|destined rivals|ascended heroes|evolving skies|ascended rivals|surging sparks|phantasmal flames|"
+    r"rebel clash|shining fates|silver tempest|black bolt|prismatic evolutions|"
+    r"hidden fates|chaos rising|phantasmal overdrive|old maid|swsh|sv|dri|blk|scr|asc|meg|perfect order)\b",
+    re.IGNORECASE,
+)
 NOISE = re.compile(
-    r"\b(?:19\d\d|20\d\d|pok[eé]mon|tcg|english|fanatics(?: collect)?|"
-    r"gem[ -]?(?:mint|mt)|great deal|buy now|weekly auction|\d{8,})\b"
-    r"|\[[a-z]+\d+:|\b(?:scarlet & violet|sword & shield) (?=\w)"
-    r"|\bmega evolution (?=\w+ \w+ (?:ir|sir|sar|full art|alt art)\b)",
+    r"\[[^\]]*\]|\b[a-z]+\d+:|\b[a-z]{3} en-|\b(?:19\d\d|20\d\d|tcg|english|en|japanese|jpn|korean|chinese|"
+    r"german|french|spanish|italian|fanatics(?: collect)?|gem(?:[ -]?(?:mint|mt))?|"
+    r"great deal|buy now|weekly auction|\d{8,}|first edition|1st edition|shadowless|"
+    r"black star promos?|promos?|first partner(?: illustration| collection)?|sc1|premium poster collection|box|tin)\b",
     re.IGNORECASE,
 )
 
@@ -41,57 +58,40 @@ def _meaningful(text: str) -> bool:
     return bool(re.search(r"[^\W\d_]{2}", words))
 
 
-def _collector(title: str, verified: str) -> str:
-    # Identity matching strips leading zeros. Restore only corroborated digits.
-    original = COLLECTOR.search(title)
-    verified = verified.strip().lstrip("#")
-    if not original or not verified:
-        return verified
-    raw = original[1]
-    numerator, _, denominator = verified.partition("/")
-    if number(raw.split("/")[0]) != number(numerator):
-        return verified
-    if denominator:
-        if "/" not in raw:
-            return f"{raw}/{denominator}"
-        if number(raw) != number(verified):
-            return verified
-    return raw
+def _name(text: str) -> str:
+    # A rarity before the name separates it from the expansion. A trailing
+    # rarity describes the printing and can simply be dropped.
+    parts = RARITY.split(SET.sub(" ", text))
+    for part in reversed(parts):
+        candidate = _clean(part.strip(" /-"))
+        if _meaningful(candidate):
+            return candidate
+    return ""
 
 
 def _terms(title: str, card: CardIdentity | None) -> str:
-    if card and _meaningful(card.name):
-        collector = _collector(title, card.number)
-        language = (
-            ""
-            if card.language.lower() in {"en", "english", "unknown"}
-            else card.language
-        )
-        variant = card.variant
-        if variant.lower() in {"unspecified", "normal", "standard", "unknown"}:
-            variant = ""
-        # Numbered rarities often appear only as abbreviations in seller titles.
-        if collector and variant.lower() in {
-            "illustration rare",
-            "special illustration rare",
-            "double rare",
-            "special art rare",
-        }:
-            variant = ""
-        terms = _clean(f"{card.name} {collector} {card.set_name} {variant} {language}")
-        # Some resolved identities omit printing qualifiers from the seller title.
-        for qualifier in re.findall(
-            r"\b(?:1st edition|first edition|shadowless|reverse holo(?:foil)?|promo)\b",
-            title,
-            re.IGNORECASE,
-        ):
-            if qualifier.lower() not in terms.lower():
-                terms += f" {qualifier}"
-        return terms
-    if re.search(r"[<>]|https?://", title, re.IGNORECASE):
+    if re.search(r"[<>]|https?://", title, re.IGNORECASE) and not card:
         return ""
-    terms = _clean(NOISE.sub(" ", GRADE.sub(" ", title)))
-    return terms if _meaningful(terms) else ""
+    text = NOISE.sub(" ", GRADE.sub(" ", title))
+    match = COLLECTOR.search(text) or re.search(r"\b(\d{1,4})\b", text)
+    collector = match[1].split("/")[0] if match else ""
+    before = text[: match.start()] if match else text
+    after = text[match.end() :] if match else ""
+    if "=" in after or re.search(r"\bPok[eé]mon\b", after, re.IGNORECASE):
+        after = ""
+    # Some sellers put the name first, others put it after the number.
+    parts = re.split(r"\bPok[eé]mon\b", before, maxsplit=1, flags=re.IGNORECASE)
+    prefix = parts[0] if len(parts) == 2 else ""
+    name = _name(prefix) or _name(after) or _name(parts[-1])
+    if card and _meaningful(card.name):
+        verified = card.number.lstrip("#").split("/")[0]
+        if verified and number(collector) != number(verified):
+            collector = verified
+        # Preserve original apostrophes and capitalization when corroborated.
+        matched = _name(card.name)
+        if matched and normalize(name) != normalize(matched):
+            name = matched
+    return f"{name} {collector}".strip() if name else ""
 
 
 def ebay_sales_url(
@@ -136,7 +136,7 @@ class SalesLink:
         if not self.url:
             return ""
         return (
-            f'<a href="{escape(self.url)}" style="display:block;margin:12px 0 9px;'
+            f'<a href="{escape(self.url)}" style="display:block;'
             "padding:12px 6px;background:#08695f;color:#ffffff;border-radius:8px;"
             "font-size:15px;line-height:21px;font-weight:bold;text-decoration:none;"
             f'text-align:center">{LABEL}</a>'
