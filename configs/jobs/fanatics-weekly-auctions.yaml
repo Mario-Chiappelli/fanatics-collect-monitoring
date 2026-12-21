@@ -23,3 +23,19 @@ pokemon_price_tracker:
   daily_credit_budget: 90
   market_data_cache_ttl_hours: 24
   search_result_limit: 1
+
+competition:
+  enabled: true
+  filtering_enabled: false
+  daily_cards: 20
+  max_attempts: 40
+  max_pages: 2
+  max_seconds: 270
+  min_reference_sales: 3
+  timezone: America/New_York
+  cache_hours: 24
+  display_limit: 5
+  undercut: "1.00"
+  overpriced_ratio: "1.25"
+  strong_advantage_pct: "10"
+  crowded_below: 3

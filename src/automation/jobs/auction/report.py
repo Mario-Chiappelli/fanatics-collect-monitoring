@@ -20,6 +20,7 @@ from automation.jobs.fanatics.email_html import (
     tracker,
 )
 from automation.jobs.fanatics.report import comparison_url, thumbnail
+from automation.notifications.competition import render_supply
 from automation.notifications.ebay import SalesLink, ebay_sales_url
 from automation.notifications.models import Notification
 
@@ -107,6 +108,7 @@ def listing(
         )
         for key, price in row.prices.items()
     ]
+    panel, supply = render_supply(item.competition, row.adjusted_bid)
     ebay = item.ebay
     text = "\n".join(
         [
@@ -117,6 +119,7 @@ def listing(
             *refs,
             *extra,
             *row.flags,
+            *([supply] if supply else []),
             *([ebay.text] if ebay.url else []),
             url,
         ]
@@ -163,7 +166,7 @@ def listing(
 <td class="pad panel" bgcolor="#ffffff" style="padding:20px;border-radius:12px;color:{INK};font-size:13px;line-height:1.6">
 {card_header(item, index, image_width=76, catalog=catalog)}<p>{escape(event)}</p>
 <table {TABLE} class="soft" style="background:#eaf2fc;border-radius:8px"><tr>{cells}</tr></table>
-<table {TABLE} style="margin-top:10px;font-size:12px">{"".join(lines)}</table>{bars}{ceilings}{tracker(item)}
+<table {TABLE} style="margin-top:10px;font-size:12px">{"".join(lines)}</table>{bars}{ceilings}{tracker(item)}{panel}
 <div style="margin-top:10px">{flags}</div>
 {listing_buttons(ebay, url, "View auction lot", comparison)}
 </td></tr></table></td></tr>"""
@@ -315,6 +318,8 @@ def render(scan: Scan, cfg: AuctionConfig, preview: bool = False) -> Notificatio
     if scan.unchecked and remaining:
         label = "Matching lots · prices unverified"
         note = "Search prices only. Verify the next bid and all-in cost."
+        if cfg.competition.enabled:
+            note += " Competition unavailable without verified lot details."
         body.extend([label, note])
         html += f'<tr><td>{heading(label)}</td></tr><tr><td class="sub" style="padding:8px;font-size:13px;color:#506480">{note}</td></tr>'
         for lot in scan.unchecked[:remaining]:

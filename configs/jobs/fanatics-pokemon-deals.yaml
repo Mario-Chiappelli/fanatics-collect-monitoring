@@ -37,3 +37,19 @@ notifications:
   price_drop_threshold: 0.05
   target_markup: 0.20
   acquisition_fee_rate: 0.00
+
+competition:
+  enabled: true
+  filtering_enabled: false
+  daily_cards: 5
+  max_attempts: 10
+  max_pages: 2
+  max_seconds: 120
+  min_reference_sales: 3
+  timezone: America/New_York
+  cache_hours: 24
+  display_limit: 5
+  undercut: "1.00"
+  overpriced_ratio: "1.25"
+  strong_advantage_pct: "10"
+  crowded_below: 3

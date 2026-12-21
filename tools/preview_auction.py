@@ -24,12 +24,15 @@ from uuid import UUID
 from automation.clients.crawlora.fanatics.auctions import Auction, WeeklyLot
 from automation.clients.crawlora.fanatics.models import Money
 from automation.clients.pokemon_price_tracker.identity import parse_title
+from automation.competition.model import Reference
 from automation.jobs.auction.config import AuctionConfig
 from automation.jobs.auction.discovery import Bids
+from automation.jobs.auction.economics import competitive_bid, resale_target
 from automation.jobs.auction.ranking import Scan
 from automation.jobs.auction.report import render
 from automation.notifications.models import Notification
 from tools.preview_email import NOW, examples
+from tools.sample_supply import example_supply
 
 
 def fixture(case: str = "multiple") -> Notification:
@@ -86,6 +89,7 @@ def fixture(case: str = "multiple") -> Notification:
     sample = examples()["positive"][0]
     cases = {
         "multiple": (1, 2, 3),
+        "competition": (1, 2, 3),
         "full": range(1, 45),
         "success": (1,),
         "photo": (1,),
@@ -136,7 +140,7 @@ def fixture(case: str = "multiple") -> Notification:
             }
         )
         market = None
-        if i != 2:
+        if i != 2 and case != "competition":
             assert sample.market and sample.market.data
             data = sample.market.data.model_copy(
                 update={"card": parse_title(title), "tcgplayer_id": str(i)}
@@ -174,6 +178,24 @@ def fixture(case: str = "multiple") -> Notification:
             status_confirmed=case not in {"ladder", "palkia"},
         )
     scan.finalize(NOW, cfg)
+    if case == "competition":
+        for group in (scan.ranked, scan.uncertain):
+            for i, row in enumerate(group):
+                target = resale_target(row.bids.basis, cfg)
+                ref = (
+                    Reference("Card Ladder", row.prices["ladder"])
+                    if row.estimate
+                    else None
+                )
+                prices = [38, 44, 49, 59, 79, 95] if i == 0 else []
+                supply = example_supply(
+                    row.item, target, NOW, prices, ref, partial=not row.estimate
+                )
+                group[i] = replace(
+                    row,
+                    item=replace(row.item, competition=supply),
+                    adjusted_bid=competitive_bid(supply, cfg, row.bids.minimum),
+                )
     return render(scan, cfg, True)
 
 
@@ -182,6 +204,7 @@ if __name__ == "__main__":
     directory.mkdir(parents=True, exist_ok=True)
     for name in (
         "multiple",
+        "competition",
         "full",
         "success",
         "missing",
