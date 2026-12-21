@@ -3204,5 +3204,131 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-21T00:45:38.572355+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "9c5a2f94-f5fb-48cc-b38f-f911ca20c5f7",
+      "price": "55",
+      "title": "2025 Pokemon Mega Evolution IR Ivysaur #134 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/9c5a2f94-f5fb-48cc-b38f-f911ca20c5f7",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-21T07:29:52.564581+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "18ee992c-27b0-4727-85f3-02a0be76e3a1",
+      "price": "57",
+      "title": "2025 Pokemon Mega Evolution Full Art Mega Venusaur Ex #155 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/18ee992c-27b0-4727-85f3-02a0be76e3a1",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-21T07:29:52.564581+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "8442a88f-ed4a-4e79-b257-fc29f0067cb5",
+      "price": "59",
+      "title": "2025 Pokemon Mega Promo Ultra Premium Collection Full Art Oricorio EX #24 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/8442a88f-ed4a-4e79-b257-fc29f0067cb5",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-21T07:29:52.564581+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "190db4d4-7b4b-4a78-aa39-039d3ab6954f",
+      "price": "37",
+      "title": "2025 Pokemon Scarlet & Violet Destined Rivals Full Art Team Rocket's Petrel #226 PSA 10 GEM",
+      "url": "https://www.fanaticscollect.com/buy-now/190db4d4-7b4b-4a78-aa39-039d3ab6954f",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-21T07:29:52.564581+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "5aaa42ca-53cd-4dcd-9be9-16f74f9af23d",
+      "price": "46",
+      "title": "2026 Pokemon Mega Promo Premium Poster Collection Full Art Mega Lucario Ex #33 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/5aaa42ca-53cd-4dcd-9be9-16f74f9af23d",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-21T07:29:52.564581+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "1141edeb-ef03-454d-9353-1ec4a25a4f78",
+      "price": "45",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes MA Mega Scrafty Ex #270 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/1141edeb-ef03-454d-9353-1ec4a25a4f78",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-21T07:29:52.564581+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "219f3627-daad-47af-8682-bf86ba54ae86",
+      "price": "45",
+      "title": "2024 Pokemon Scarlet & Violet Surging Sparks Full Art Slaking Ex #227 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/219f3627-daad-47af-8682-bf86ba54ae86",
+      "year": 2024
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-21T07:29:52.564581+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "f9db4f24-a4fb-4240-a75d-8e0fb684a710",
+      "price": "50",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames SIR Mega Sharpedo EX #127 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/f9db4f24-a4fb-4240-a75d-8e0fb684a710",
+      "year": 2025
+    },
+    "previous_price": "55",
+    "timestamp": "2026-12-21T07:29:52.564581+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "221fa8cf-a499-45c0-8a00-25309c8db5e0",
+      "price": "49",
+      "title": "2020 Pokemon Sword & Shield Vivid Voltage Full Art Togekiss VMAX #141 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/221fa8cf-a499-45c0-8a00-25309c8db5e0",
+      "year": 2020
+    },
+    "previous_price": "50",
+    "timestamp": "2026-12-21T07:29:52.564581+00:00"
   }
 ]
