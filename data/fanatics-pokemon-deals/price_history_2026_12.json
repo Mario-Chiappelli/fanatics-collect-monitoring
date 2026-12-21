@@ -3330,5 +3330,103 @@
     },
     "previous_price": "50",
     "timestamp": "2026-12-21T07:29:52.564581+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "c8c4fac8-0784-460e-9215-7c27b462eef3",
+      "price": "30",
+      "title": "2026 Pokemon Mega Promo First Partner Illustration S1 Full Art Turtwig #40 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/c8c4fac8-0784-460e-9215-7c27b462eef3",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-21T18:30:42.911604+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "4839d4c5-43a3-45f5-8e6b-0cc504237317",
+      "price": "60",
+      "title": "2022 Pokemon Sword and Shield Astral Radiance 187 Kamado FULL ART UR PSA 10 GEM",
+      "url": "https://www.fanaticscollect.com/buy-now/4839d4c5-43a3-45f5-8e6b-0cc504237317",
+      "year": 2022
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-21T18:30:42.911604+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "463cff32-4dd9-4ad5-8bdd-bed58c398bcd",
+      "price": "60",
+      "title": "2025 Pokemon Scarlet Violet Destined Rivals 215 Cynthia's Garchomp ex UR PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/463cff32-4dd9-4ad5-8bdd-bed58c398bcd",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-21T18:30:42.911604+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "4827dc02-e090-420c-8424-c45569687a75",
+      "price": "40",
+      "title": "2026 Pokemon Mega Evolution Black Star Promos 041 Chimchar First Partner PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/4827dc02-e090-420c-8424-c45569687a75",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-21T18:30:42.911604+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "d42f27b7-b589-494a-b2af-2c0a596b05d1",
+      "price": "40",
+      "title": "2025 Pokemon Scarlet Violet Prismatic Evolutions 136 Eri UR Ultra Rare PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/d42f27b7-b589-494a-b2af-2c0a596b05d1",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-21T18:30:42.911604+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "c16fc18b-b316-453f-a028-c762a99c99b7",
+      "price": "40",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes 268 Mega Hawlucha EX MA PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/c16fc18b-b316-453f-a028-c762a99c99b7",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-21T18:30:42.911604+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "687ca6e3-56c2-4e95-8e20-6c518aa25ecf",
+      "price": "70",
+      "title": "2026 Pokemon Mega Evolution Promo Tin Mega Charizard X Ex #29 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/687ca6e3-56c2-4e95-8e20-6c518aa25ecf",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-21T18:30:42.911604+00:00"
   }
 ]
