@@ -3106,5 +3106,103 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-20T20:38:00.739014+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "d4f7e4ec-e329-4c68-82c1-29f1b94e07cb",
+      "price": "40",
+      "title": "2026 Pokemon Mega Evolution Phantasmal Overdrive Mega Starmie Ex #102 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/d4f7e4ec-e329-4c68-82c1-29f1b94e07cb",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-21T00:45:38.572355+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "9c67b8a4-9a1d-4739-9257-e913b2af76cc",
+      "price": "45",
+      "title": "2026 Pokemon Mega Evolution Perfect Order IR Dedenne #93 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/9c67b8a4-9a1d-4739-9257-e913b2af76cc",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-21T00:45:38.572355+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "ffeb8995-ad63-4e67-a745-4c468209fcf3",
+      "price": "55",
+      "title": "2025 Pokemon Mega Promo Charizard X Ultra Premium Full Art Oricorio Ex #024 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/ffeb8995-ad63-4e67-a745-4c468209fcf3",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-21T00:45:38.572355+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "2f28395b-06d8-44a2-9a71-2af3a0e485ff",
+      "price": "50",
+      "title": "2026 Pokemon Mega Promo Premium Poster Collection Full Art Mega Lucario Ex #33 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/2f28395b-06d8-44a2-9a71-2af3a0e485ff",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-21T00:45:38.572355+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "d8fd11a9-f1aa-42cd-b449-5c7b0ca6380e",
+      "price": "58.5",
+      "title": "2025 Pokemon Mega Promo Ultra Premium Collection Full Art Oricorio EX #24 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/d8fd11a9-f1aa-42cd-b449-5c7b0ca6380e",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-21T00:45:38.572355+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "69525d25-5c48-4325-8b21-bfdf1fc1ba65",
+      "price": "45",
+      "title": "2026 Pokemon Mega Evolution Chaos Rising IR Metang #094 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/69525d25-5c48-4325-8b21-bfdf1fc1ba65",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-21T00:45:38.572355+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "df45334a-cf73-461d-bb42-cecb649f8c59",
+      "price": "50",
+      "title": "2026 Pokemon Mega 30th Celebration Promo First Partner Illustration S1 Full Art Litten PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/df45334a-cf73-461d-bb42-cecb649f8c59",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-21T00:45:38.572355+00:00"
   }
 ]
