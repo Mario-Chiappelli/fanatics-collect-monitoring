@@ -14,9 +14,9 @@ from automation.jobs.fanatics.email_html import (
     card_art,
     card_header,
     comparison_bars,
-    comparison_button,
     heading,
     layout,
+    listing_buttons,
     tracker,
 )
 from automation.jobs.fanatics.report import comparison_url, thumbnail
@@ -164,9 +164,8 @@ def listing(
 {card_header(item, index, image_width=76, catalog=catalog)}<p>{escape(event)}</p>
 <table {TABLE} class="soft" style="background:#eaf2fc;border-radius:8px"><tr>{cells}</tr></table>
 <table {TABLE} style="margin-top:10px;font-size:12px">{"".join(lines)}</table>{bars}{ceilings}{tracker(item)}
-<div style="margin:10px 0">{flags}</div>
-{ebay.html}<a class="action" href="{escape(url)}" style="display:block;background:{INK};padding:12px;text-align:center;color:white;text-decoration:none;border-radius:8px;font-weight:bold">View auction lot ↗</a>
-{comparison_button(comparison)}
+<div style="margin-top:10px">{flags}</div>
+{listing_buttons(ebay, url, "View auction lot", comparison)}
 </td></tr></table></td></tr>"""
     return html, text
 
@@ -234,9 +233,7 @@ def compact_card(
 <b style="font-size:18px">{escape(title)}</b>
 <div class="sub" style="font-size:12px;color:#526580;margin:4px 0 10px">{escape(meta)}</div>
 <small class="sub">{label}</small><br><b style="font-size:21px">{amount}</b>
-</td></tr></table>{more}{ebay.html}
-<a class="action" style="display:block;text-align:center;background:#23458a;color:white;border-radius:8px;padding:12px;font-size:15px;font-weight:bold;text-decoration:none" href="{escape(url)}">View lot ↗</a>
-{comparison_button(comparison)}</td></tr>"""
+</td></tr></table>{more}{listing_buttons(ebay, url, "View lot", comparison)}</td></tr>"""
 
 
 def render(scan: Scan, cfg: AuctionConfig, preview: bool = False) -> Notification:

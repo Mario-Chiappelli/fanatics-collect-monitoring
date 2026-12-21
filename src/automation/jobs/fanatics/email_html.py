@@ -4,6 +4,8 @@ import re
 from decimal import Decimal
 from html import escape
 
+from automation.notifications.ebay import SalesLink
+
 from .analysis import Trade
 from .filters import public_listing_url
 from .report import (
@@ -48,7 +50,7 @@ CSS = """
  .basis{background:#e1eaf4!important}
  .rule{border-color:#3b4d5e!important}
  .track{background:#3b4d5e!important}
- .action{background:#e3efff!important;color:#122343!important}
+ .action{background:#122343!important;color:#ffffff!important}
 }
 """
 
@@ -305,24 +307,45 @@ def comparison_button(url: str | None) -> str:
     if not url:
         return ""
     return (
-        f'<a href="{escape(url)}" style="display:block;margin-top:9px;padding:11px;'
+        f'<a href="{escape(url)}" style="display:block;padding:11px 5px;line-height:21px;'
         "border:1px solid #b3c8eb;border-radius:8px;background:#eaf2fc;color:#23458a;"
         'font-size:14px;font-weight:bold;text-decoration:none;text-align:center">'
         "Compare Buy Now listings ↗</a>"
     )
 
 
+def listing_buttons(
+    ebay: SalesLink, url: str | None, label: str, comparison: str | None
+) -> str:
+    primary = ""
+    if url:
+        primary = (
+            f'<a class="action" href="{escape(url)}" style="display:block;background:{INK};'
+            "color:#ffffff;border-radius:8px;padding:12px 6px;text-align:center;"
+            'font-size:15px;font-weight:bold;text-decoration:none;line-height:21px">'
+            f"{escape(label)} ↗</a>"
+        )
+    # Cell padding keeps the gaps consistent in mail clients that ignore margins.
+    rows = "".join(
+        f'<tr><td style="padding-top:10px">{button}</td></tr>'
+        for button in (ebay.html, primary, comparison_button(comparison))
+        if button
+    )
+    return f"<table {TABLE}>{rows}</table>" if rows else ""
+
+
 def render_card(item: Opportunity, trade: Trade, index: int) -> str:
     notes = signals(item, trade)
-    button = ""
-    if url := public_listing_url(item.listing.url):
-        button = f"""<table {TABLE} style="margin-top:15px"><tr><td align="center" bgcolor="{INK}" style="border-radius:8px">
-<a class="action" href="{escape(url)}" style="display:block;border-radius:8px;background:{INK};color:#ffffff;
-font-size:15px;font-weight:bold;text-decoration:none;line-height:46px">View on Fanatics Collect &nbsp; ↗</a></td></tr></table>"""
+    buttons = listing_buttons(
+        item.ebay,
+        public_listing_url(item.listing.url),
+        "View on Fanatics Collect",
+        comparison_url(item.listing.title),
+    )
     return f"""<tr><td style="padding-top:14px"><table {TABLE}><tr>
 <td class="pad panel" bgcolor="#ffffff" style="padding:22px;border:1px solid #dbe3ec;border-radius:14px;color:{INK}">
 {card_header(item, index)}{listing_status(item)}{financials(item, trade)}{valuations(item, trade)}
-{sales(item, trade)}{tracker(item)}{notes}{item.ebay.html}{button}{comparison_button(comparison_url(item.listing.title))}</td></tr></table></td></tr>"""
+{sales(item, trade)}{tracker(item)}{notes}{buttons}</td></tr></table></td></tr>"""
 
 
 def render(

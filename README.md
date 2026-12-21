@@ -53,8 +53,10 @@ eBay may require sign-in. Check dates manually for roughly the last 60 days,
 then compare the same printing, language, grading service and grade before
 using high sales as references. The link sets no date cutoff.
 
-Reports use matched card metadata when available and otherwise clean the
-listing title. Cards without useful search terms keep their Fanatics links
+Searches use the character or card name, collector number and grade, for
+example `Cynthia's Garchomp ex 215 PSA 10`. They omit the expansion,
+rarity, language and set total to match more seller titles. Reports use
+matched metadata when available and otherwise parse the listing title. Cards without useful search terms keep their Fanatics links
 only. The plain-text version includes the same searches. Generating a link
 makes no requests and has no effect on eligibility, valuations or rankings.
 
