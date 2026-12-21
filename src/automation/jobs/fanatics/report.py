@@ -7,6 +7,7 @@ from urllib.parse import urlencode, urlsplit, urlunsplit
 
 from automation.clients.pokemon_price_tracker.identity import parse_title, search_query
 from automation.market import MarketResult
+from automation.notifications.ebay import SalesLink, ebay_sales_url
 
 from .analysis import Analysis, SalesWindow, Trade
 from .state import PublicListing
@@ -20,6 +21,23 @@ class Opportunity:
     market: MarketResult | None = None
     grader: str | None = None
     image_url: str | None = None
+
+    @property
+    def alert_label(self) -> str:
+        return (
+            "New listing" if self.previous_notified_price is None else "Price reduction"
+        )
+
+    @property
+    def ebay(self) -> SalesLink:
+        return SalesLink(
+            ebay_sales_url(
+                self.listing.title,
+                self.grader,
+                self.listing.grade,
+                self.market.data if self.market else None,
+            )
+        )
 
 
 def comparison_url(title: str) -> str | None:

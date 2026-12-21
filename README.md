@@ -6,6 +6,10 @@ PSA 10s under $60 flagged as Great Deal. Alerts require vault metadata and
 accept any seller. It emails new IDs and price drops of at
 least 5% relative to the **last notified** price. It never purchases anything.
 
+Each Buy Now card shows **New listing** for its first alert or **Price reduction**
+with the previous alert price and current asking price. These prices exclude fees.
+A first alert can be for a listing that was already on the marketplace.
+
 **Start with [the GitHub setup guide](GITHUB_SETUP.md).** No personal account data or
 credentials belong in this public repository.
 
@@ -38,6 +42,21 @@ local budget but sends no email and writes no job state. Omit the flag to enable
 normal job behavior. Manual GitHub Actions previews default to emailing a
 separate [PREVIEW] report, including when no new alerts qualify. Uncheck
 **Email preview results** to skip it. Never run two processes against the same data directory.
+
+## Check comparable sales on eBay
+
+In Buy Now and weekly auction emails, **View Recent eBay Sales** opens
+[eBay Advanced Search](https://www.ebay.com/sch/ebayadvsearch) results for
+the card with sold and completed filters. The link uses the
+[public sold-search URL pattern](https://community.ebay.com/forum/selling-57920/topic/is-this-herbal-tea-manufacturing-in-other-countries-139489/).
+eBay may require sign-in. Check dates manually for roughly the last 60 days,
+then compare the same printing, language, grading service and grade before
+using high sales as references. The link sets no date cutoff.
+
+Reports use matched card metadata when available and otherwise clean the
+listing title. Cards without useful search terms keep their Fanatics links
+only. The plain-text version includes the same searches. Generating a link
+makes no requests and has no effect on eligibility, valuations or rankings.
 
 ## Preview the email offline
 

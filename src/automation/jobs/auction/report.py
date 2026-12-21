@@ -20,6 +20,7 @@ from automation.jobs.fanatics.email_html import (
     tracker,
 )
 from automation.jobs.fanatics.report import comparison_url, thumbnail
+from automation.notifications.ebay import SalesLink, ebay_sales_url
 from automation.notifications.models import Notification
 
 from .art import catalog_art
@@ -106,6 +107,7 @@ def listing(
         )
         for key, price in row.prices.items()
     ]
+    ebay = item.ebay
     text = "\n".join(
         [
             item.listing.title,
@@ -115,6 +117,7 @@ def listing(
             *refs,
             *extra,
             *row.flags,
+            *([ebay.text] if ebay.url else []),
             url,
         ]
     )
@@ -162,7 +165,7 @@ def listing(
 <table {TABLE} class="soft" style="background:#eaf2fc;border-radius:8px"><tr>{cells}</tr></table>
 <table {TABLE} style="margin-top:10px;font-size:12px">{"".join(lines)}</table>{bars}{ceilings}{tracker(item)}
 <div style="margin:10px 0">{flags}</div>
-<a class="action" href="{escape(url)}" style="display:block;background:{INK};padding:12px;text-align:center;color:white;text-decoration:none;border-radius:8px;font-weight:bold">View auction lot ↗</a>
+{ebay.html}<a class="action" href="{escape(url)}" style="display:block;background:{INK};padding:12px;text-align:center;color:white;text-decoration:none;border-radius:8px;font-weight:bold">View auction lot ↗</a>
 {comparison_button(comparison)}
 </td></tr></table></td></tr>"""
     return html, text
@@ -182,7 +185,10 @@ def search_card(lot: WeeklyLot, index: int, scan: Scan) -> tuple[str, str]:
     label = "Card Ladder · cached" if lot.id in scan.cached_ladder else "Card Ladder"
     extra = f"{label} {money(price)}" if price else ""
     comparison = comparison_url(lot.title)
+    ebay = SalesLink(ebay_sales_url(lot.title, lot.grading_service, lot.grade))
     text = f"{lot.title} · {amount} · {extra} · {url}"
+    if ebay.url:
+        text += f"\n{ebay.text}"
     if comparison:
         text += f"\nCompare Buy Now listings: {comparison}"
     return compact_card(
@@ -195,6 +201,7 @@ def search_card(lot: WeeklyLot, index: int, scan: Scan) -> tuple[str, str]:
         amount,
         extra,
         comparison=comparison,
+        ebay=ebay,
         catalog=None if src else catalog_art(lot.title),
     ), text
 
@@ -210,6 +217,7 @@ def compact_card(
     extra: str = "",
     *,
     comparison: str | None,
+    ebay: SalesLink,
     catalog: str | None = None,
 ) -> str:
     more = (
@@ -225,9 +233,10 @@ def compact_card(
 <td style="padding-left:8px;overflow-wrap:anywhere">
 <b style="font-size:18px">{escape(title)}</b>
 <div class="sub" style="font-size:12px;color:#526580;margin:4px 0 10px">{escape(meta)}</div>
-<table {TABLE}><tr><td><small class="sub">{label}</small><br><b style="font-size:21px">{amount}</b></td>
-<td align="right"><a class="action" style="display:inline-block;background:#23458a;color:white;border-radius:8px;padding:10px;font-size:13px;text-decoration:none" href="{url}">View lot ↗</a></td></tr></table>
-</td></tr></table>{more}{comparison_button(comparison)}</td></tr>"""
+<small class="sub">{label}</small><br><b style="font-size:21px">{amount}</b>
+</td></tr></table>{more}{ebay.html}
+<a class="action" style="display:block;text-align:center;background:#23458a;color:white;border-radius:8px;padding:12px;font-size:15px;font-weight:bold;text-decoration:none" href="{escape(url)}">View lot ↗</a>
+{comparison_button(comparison)}</td></tr>"""
 
 
 def render(scan: Scan, cfg: AuctionConfig, preview: bool = False) -> Notification:

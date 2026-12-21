@@ -123,7 +123,7 @@ def examples() -> dict[str, list[Opportunity]]:
             data=snapshot.model_copy(
                 update={
                     "card": snapshot.card.model_copy(
-                        update={"name": "dawn", "number": "118"}
+                        update={"name": "dawn", "number": "118", "variant": "full art"}
                     ),
                     "tcgplayer_id": "662149",
                     "trend": "down",
