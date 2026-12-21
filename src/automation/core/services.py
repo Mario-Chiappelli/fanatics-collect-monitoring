@@ -18,10 +18,16 @@ from automation.clients.pokemon_price_tracker.provider import (
     TrackerProvider,
     UnavailableTracker,
 )
+from automation.competition.model import CompetitionConfig
+from automation.competition.service import CompetitionService, Job
 from automation.market import MarketProvider
 from automation.notifications.email import EmailNotifier
 from automation.storage.json_store import JsonStateStore
-from automation.storage.private import LocalPrivateStore, PrivateRepoStore
+from automation.storage.private import (
+    DocumentStore,
+    LocalPrivateStore,
+    PrivateRepoStore,
+)
 
 
 class Services:
@@ -46,7 +52,24 @@ class Services:
         )
         return FanaticsClient(transport)
 
+    def competition(
+        self,
+        client: FanaticsClient,
+        cfg: CompetitionConfig,
+        job: Job,
+        dry_run: bool,
+        force: bool = False,
+    ) -> CompetitionService | None:
+        if not cfg.enabled:
+            return None
+        return CompetitionService(
+            client, self.private_store(), cfg, job, dry_run=dry_run, force=force
+        )
+
     def ladder(self, dry_run: bool) -> LadderCache:
+        return LadderCache(self.private_store(), dry_run=dry_run)
+
+    def private_store(self) -> DocumentStore | None:
         repo = os.getenv("PPT_STATE_REPOSITORY")
         token = os.getenv("PPT_STATE_TOKEN")
         if repo and token:
@@ -58,14 +81,14 @@ class Services:
                         trust_env=False,
                     )
                 )
-                return LadderCache(PrivateRepoStore(http, repo), dry_run=dry_run)
+                return PrivateRepoStore(http, repo)
             except ValueError:
                 logging.getLogger(__name__).warning(
                     "Invalid private cache configuration"
                 )
         if repo or os.getenv("GITHUB_ACTIONS"):
-            return LadderCache()
-        return LadderCache(LocalPrivateStore(Path(".local-data/ppt")), dry_run=dry_run)
+            return None
+        return LocalPrivateStore(Path(".local-data/ppt"))
 
     def tracker(self, config: TrackerConfig, dry_run: bool) -> MarketProvider | None:
         if not config.enabled:

@@ -12,6 +12,8 @@ from automation.clients.crawlora.fanatics.auctions import Auction, WeeklyLot, We
 from automation.clients.crawlora.fanatics.client import FanaticsClient
 from automation.clients.crawlora.fanatics.ladder import LadderCache
 from automation.clients.pokemon_price_tracker.provider import TrackerProvider
+from automation.competition.model import Competition
+from automation.competition.service import CompetitionService
 from automation.core.context import JobContext
 from automation.core.deadline import RequestDeadline
 from automation.core.exceptions import (
@@ -35,7 +37,13 @@ from .discovery import (
     query,
     select,
 )
-from .economics import acquisition, capital_limit, estimate
+from .economics import (
+    acquisition,
+    capital_limit,
+    competitive_bid,
+    estimate,
+    resale_target,
+)
 from .ranking import Scan
 from .report import render
 
@@ -79,6 +87,7 @@ class AuctionJob:
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
         *,
         ladder: LadderCache | None = None,
+        competition: CompetitionService | None = None,
     ):
         self.cfg = config
         self.client = client
@@ -86,6 +95,7 @@ class AuctionJob:
         self.notifier = notifier
         self.clock = clock
         self.ladder = ladder or LadderCache()
+        self.competition = competition
 
     def execute(self, context: JobContext) -> None:
         start = time.monotonic()
@@ -96,6 +106,19 @@ class AuctionJob:
             if not self.cfg.notify or (not context.dry_run and not scan.reportable):
                 outcome = "skipped_mail"
                 return
+            if (
+                self.competition
+                and (scan.ranked or scan.uncertain)
+                and (
+                    not context.dry_run
+                    or context.preview_report
+                    or context.preview_notification
+                )
+            ):
+                self._competition(scan, self.competition)
+                if not context.dry_run and not scan.reportable:
+                    outcome = "skipped_mail"
+                    return
             report = render(scan, self.cfg, context.dry_run)
             if context.dry_run:
                 context.emit_preview(report)
@@ -107,6 +130,56 @@ class AuctionJob:
                 outcome = "sent"
         finally:
             self._summary(context.logger, scan, outcome, time.monotonic() - start)
+
+    def _competition(self, scan: Scan, service: CompetitionService) -> None:
+        remaining = self.cfg.max_results
+        for group in (scan.ranked, scan.uncertain):
+            for i, row in enumerate(group[:remaining]):
+                item = row.item
+                listing = item.listing
+                remaining -= 1
+                if row.stale:
+                    continue
+                report = service.analyze(
+                    title=listing.title,
+                    year=listing.year,
+                    grader=item.grader,
+                    grade=listing.grade,
+                    listing_id=listing.id,
+                    target=resale_target(row.bids.basis, self.cfg),
+                    reference=row.competition_reference(
+                        service.cfg.min_reference_sales
+                    ),
+                )
+                group[i] = replace(row, item=replace(item, competition=report))
+        # Additional requests can outlive a bid or event. Recheck before displaying guidance.
+        scan.finalize(self.clock(), self.cfg)
+        remaining = self.cfg.max_results
+        for group in (scan.ranked, scan.uncertain):
+            for i, row in enumerate(group[:remaining]):
+                result = row.item.competition
+                bid = None
+                if not result or row.stale:
+                    result = Competition(
+                        resale_target(row.bids.basis, self.cfg),
+                        None,
+                        "unavailable",
+                        "Recheck the stale lot price"
+                        if row.stale
+                        else "Not evaluated before the ranking changed",
+                    )
+                else:
+                    result = service.current(result)
+                    if group is scan.ranked:
+                        bid = competitive_bid(
+                            result, self.cfg, row.bids.minimum or row.bids.basis
+                        )
+                        if bid and row.bids.current and bid <= row.bids.current:
+                            bid = None
+                group[i] = replace(
+                    row, item=replace(row.item, competition=result), adjusted_bid=bid
+                )
+                remaining -= 1
 
     def _summary(
         self, logger: logging.Logger, scan: Scan, outcome: str, duration: float

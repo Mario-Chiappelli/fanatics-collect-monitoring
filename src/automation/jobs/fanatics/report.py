@@ -6,6 +6,7 @@ from decimal import Decimal
 from urllib.parse import urlencode, urlsplit, urlunsplit
 
 from automation.clients.pokemon_price_tracker.identity import parse_title, search_query
+from automation.competition.model import Competition
 from automation.market import MarketResult
 from automation.notifications.ebay import SalesLink, ebay_sales_url
 
@@ -21,6 +22,7 @@ class Opportunity:
     market: MarketResult | None = None
     grader: str | None = None
     image_url: str | None = None
+    competition: Competition | None = None
 
     @property
     def alert_label(self) -> str:

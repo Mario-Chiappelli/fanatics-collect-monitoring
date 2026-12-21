@@ -4,6 +4,7 @@ import re
 from decimal import Decimal
 from html import escape
 
+from automation.notifications.competition import render_supply
 from automation.notifications.ebay import SalesLink
 
 from .analysis import Trade
@@ -345,7 +346,7 @@ def render_card(item: Opportunity, trade: Trade, index: int) -> str:
     return f"""<tr><td style="padding-top:14px"><table {TABLE}><tr>
 <td class="pad panel" bgcolor="#ffffff" style="padding:22px;border:1px solid #dbe3ec;border-radius:14px;color:{INK}">
 {card_header(item, index)}{listing_status(item)}{financials(item, trade)}{valuations(item, trade)}
-{sales(item, trade)}{tracker(item)}{notes}{buttons}</td></tr></table></td></tr>"""
+{sales(item, trade)}{tracker(item)}{render_supply(item.competition)[0]}{notes}{buttons}</td></tr></table></td></tr>"""
 
 
 def render(

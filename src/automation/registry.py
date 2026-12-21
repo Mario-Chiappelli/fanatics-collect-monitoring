@@ -30,11 +30,15 @@ def build_deal_monitor(config: JobConfig, services: Services, dry_run: bool) -> 
         services.email() if config.notifications.enabled and not dry_run else None
     )
     market = services.tracker(config.pokemon_price_tracker, dry_run)
+    client = services.fanatics()
     return DealMonitorJob(
         config,
-        services.fanatics(),
+        client,
         notifier,
         market=market,
+        competition=services.competition(
+            client, config.competition, "buy_now", dry_run
+        ),
         ladder=services.ladder(dry_run),
     )
 
@@ -52,7 +56,20 @@ def build_auction(config: JobConfig, services: Services, dry_run: bool) -> Job:
     if isinstance(market, TrackerProvider):
         market.remaining_lookups = config.max_new_lookups
     notifier = services.email() if config.notify and not dry_run else None
-    return AuctionJob(config, client, market, notifier, ladder=services.ladder(dry_run))
+    return AuctionJob(
+        config,
+        client,
+        market,
+        notifier,
+        ladder=services.ladder(dry_run),
+        competition=services.competition(
+            client,
+            config.competition,
+            "auction",
+            dry_run,
+            config.force_competition_refresh,
+        ),
+    )
 
 
 JOB_REGISTRY: dict[str, JobDefinition] = {

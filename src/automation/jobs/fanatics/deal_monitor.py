@@ -11,10 +11,13 @@ from pydantic import TypeAdapter
 from automation.clients.crawlora.fanatics.client import SearchBatch
 from automation.clients.crawlora.fanatics.ladder import LadderCache
 from automation.clients.crawlora.fanatics.queries import SearchQuery
+from automation.competition.model import Reference
+from automation.competition.service import CompetitionService
 from automation.core.context import JobContext
 from automation.market import MarketProvider, MarketResult
 from automation.notifications.base import Notifier
 
+from .analysis import trade_summary
 from .config import DealMonitorConfig
 from .enrichment import load_analyses
 from .filters import matches
@@ -42,6 +45,7 @@ class DealMonitorJob:
         *,
         market: MarketProvider | None = None,
         ladder: LadderCache | None = None,
+        competition: CompetitionService | None = None,
     ):
         self.config = config
         self.client = client
@@ -49,6 +53,7 @@ class DealMonitorJob:
         self.clock = clock
         self.market = market
         self.ladder = ladder
+        self.competition = competition
 
     def execute(self, context: JobContext) -> None:
         state = DealState.model_validate(context.storage.read("state", default={}))
@@ -118,6 +123,17 @@ class DealMonitorJob:
 
         if self.market and self.config.notifications.enabled and opportunities:
             opportunities = self._market_findings(context, opportunities, now)
+
+        if (
+            self.competition
+            and self.config.notifications.enabled
+            and (
+                not context.dry_run
+                or context.preview_report
+                or context.preview_notification
+            )
+        ):
+            opportunities = self._competition(opportunities, self.competition)
 
         events: list[PriceEvent] = []
         for listing in qualified:
@@ -215,6 +231,50 @@ class DealMonitorJob:
             # Only mark alerts delivered after SMTP accepts the message.
             context.storage.write("state", state.model_dump(mode="json"))
             context.logger.info("Email accepted; notification history updated")
+
+    def _competition(
+        self, items: list[Opportunity], service: CompetitionService
+    ) -> list[Opportunity]:
+        cfg = self.config.notifications
+        # Spend scarce lookups on supported discounts first. Preserve digest order.
+        ordered = sorted(
+            items,
+            key=lambda x: (
+                x.analysis is None or x.analysis.discount is None,
+                -(x.analysis.discount or 0) if x.analysis else 0,
+                x.listing.price,
+                x.listing.id,
+            ),
+        )
+        results = {}
+        for item in ordered:
+            listing = item.listing
+            target = trade_summary(
+                listing.price, cfg.acquisition_fee_rate, cfg.target_markup
+            ).target
+            reference = None
+            data = item.analysis
+            if (
+                data
+                and data.median_price
+                and data.sales >= service.cfg.min_reference_sales
+            ):
+                reference = Reference(
+                    f"Fanatics {data.days}d median", data.median_price
+                )
+            results[listing.id] = service.analyze(
+                title=listing.title,
+                year=listing.year,
+                grader=item.grader,
+                grade=listing.grade,
+                listing_id=listing.id,
+                target=target,
+                reference=reference,
+            )
+        return [
+            replace(item, competition=service.current(results[item.listing.id]))
+            for item in items
+        ]
 
     def _market_findings(
         self, context: JobContext, opportunities: list[Opportunity], now: datetime
