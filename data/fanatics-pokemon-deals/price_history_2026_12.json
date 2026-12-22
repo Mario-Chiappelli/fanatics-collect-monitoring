@@ -3428,5 +3428,89 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-21T18:30:42.911604+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "f52a6d7f-afbd-4438-a168-ba007a6a3c86",
+      "price": "59",
+      "title": "2026 Pokemon Mega Evolution Promo Tin Mega Charizard X Ex #29 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/f52a6d7f-afbd-4438-a168-ba007a6a3c86",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-22T02:47:06.654669+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "98e95389-5b03-49a0-837c-006c836eb28d",
+      "price": "55",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Cynthia's Spiritomb #244 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/98e95389-5b03-49a0-837c-006c836eb28d",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-22T02:47:06.654669+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "e12fe1bf-3ad6-454f-9599-3b5dd64a40be",
+      "price": "55",
+      "title": "2026 Pokemon Mega Promo First Partner Illustration S1 Full Art Rowlet #43 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/e12fe1bf-3ad6-454f-9599-3b5dd64a40be",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-22T02:47:06.654669+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "80c4d9ba-d584-4cdb-987c-f8ccac9dc984",
+      "price": "59",
+      "title": "2026 Pokemon Mega Evolution Ascended Rivals IR Marill #232 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/80c4d9ba-d584-4cdb-987c-f8ccac9dc984",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-22T02:47:06.654669+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "32d5b6d3-dafa-4270-bebb-06ce89f04caf",
+      "price": "55",
+      "title": "2026 Pokemon Mega Promo First Partner Illustration S1 Full Art Rowlet #43 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/32d5b6d3-dafa-4270-bebb-06ce89f04caf",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-22T02:47:06.654669+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "df2e8b1e-2330-468d-9dfd-2fb54bfbe43a",
+      "price": "51",
+      "title": "2026 Pokemon Mega Promo First Partner Illustration S1 Full Art Litten #44 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/df2e8b1e-2330-468d-9dfd-2fb54bfbe43a",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-22T02:47:06.654669+00:00"
   }
 ]
