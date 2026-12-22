@@ -3680,5 +3680,131 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-22T17:52:17.064040+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "52618c3b-000d-4a4d-8d2f-fb97c8b592e8",
+      "price": "48",
+      "title": "2020 Pokemon SWSH Champion's Path Holo Gardevoir VMAX #17 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/52618c3b-000d-4a4d-8d2f-fb97c8b592e8",
+      "year": 2020
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-22T19:30:40.348048+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "a0456c35-c5cd-4361-bd43-1aeab65d5d6e",
+      "price": "38",
+      "title": "2026 Pokemon Mega Evolution Perfect Order IR Probopass #96 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/a0456c35-c5cd-4361-bd43-1aeab65d5d6e",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-22T19:30:40.348048+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "f1fbf642-5e38-4db0-9822-eb611c6611a3",
+      "price": "45",
+      "title": "2021 Pokemon Sword & Shield Celebrations Full Art Professor's Research #24 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/f1fbf642-5e38-4db0-9822-eb611c6611a3",
+      "year": 2021
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-22T19:30:40.348048+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "ee9318d7-4502-4150-9c21-f16e56e58a6f",
+      "price": "35",
+      "title": "2025 Pokemon Mega Evolution IR Garganacl #147 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/ee9318d7-4502-4150-9c21-f16e56e58a6f",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-22T19:30:40.348048+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "b1c72b01-7523-458d-ba04-4eb670e1766e",
+      "price": "27",
+      "title": "2024 Pokemon Scarlet & Violet Shrouded Fable Full Art Pecharunt EX #085 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/b1c72b01-7523-458d-ba04-4eb670e1766e",
+      "year": 2024
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-22T19:30:40.348048+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "8a01348f-caa1-4115-bdb3-2001e4cef513",
+      "price": "41",
+      "title": "2025 Pokemon Mega Evolution Mega Venusaur Ex #3 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/8a01348f-caa1-4115-bdb3-2001e4cef513",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-22T19:30:40.348048+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "58aa7f10-2b75-4525-93a1-7c678e291b6f",
+      "price": "40",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames IR Togedemaru #104 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/58aa7f10-2b75-4525-93a1-7c678e291b6f",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-22T19:30:40.348048+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "1984d982-18a2-427d-bcbe-cc87c6080fbf",
+      "price": "55",
+      "title": "2025 Pokemon Scarlet & Violet Prismatic Evolutions Holo Flareon Ex #14 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/1984d982-18a2-427d-bcbe-cc87c6080fbf",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-22T19:30:40.348048+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "1a29a4c6-9c2b-4cdc-a635-69e66f922bac",
+      "price": "35",
+      "title": "2025 Pokemon Japanese Playing Cards Taruka Effect Froakie PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/1a29a4c6-9c2b-4cdc-a635-69e66f922bac",
+      "year": 2025
+    },
+    "previous_price": "40",
+    "timestamp": "2026-12-22T19:30:40.348048+00:00"
   }
 ]
