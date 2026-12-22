@@ -3596,5 +3596,89 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-22T10:34:34.471577+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "b5a8aa75-8758-4e4c-9723-1883d1664a36",
+      "price": "77",
+      "title": "2023 Pokemon Scarlet & Violet Paldea Evolved SIR Quaquaval Ex #260 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/b5a8aa75-8758-4e4c-9723-1883d1664a36",
+      "year": 2023
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-22T17:52:17.064040+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "7a1ed90b-dcfd-494e-952a-5f8e91e344a5",
+      "price": "86",
+      "title": "2023 Pokemon Scarlet & Violet 151 SIR Erika's Invitation #203 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/7a1ed90b-dcfd-494e-952a-5f8e91e344a5",
+      "year": 2023
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-22T17:52:17.064040+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "742a1fe1-0c52-468b-8dc5-36bd119c41e3",
+      "price": "83",
+      "title": "2025 Pokemon SV Promo Prismatic Evolutions Premium Full Art Espeon Ex #175 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/742a1fe1-0c52-468b-8dc5-36bd119c41e3",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-22T17:52:17.064040+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "5f2b811f-76a1-46db-b9db-1f51fa0cff39",
+      "price": "50",
+      "title": "2022 Pokemon Sword & Shield Silver Tempest Full Art Skuntank V #181 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/5f2b811f-76a1-46db-b9db-1f51fa0cff39",
+      "year": 2022
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-22T17:52:17.064040+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "4e753b36-29e9-4e87-9e1a-053c1c5640b5",
+      "price": "65",
+      "title": "2025 Pokemon Mega Evolution Full Art Mega Venusaur ex #155 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/4e753b36-29e9-4e87-9e1a-053c1c5640b5",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-22T17:52:17.064040+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "fb75b197-296b-48a9-ae41-77649efe6854",
+      "price": "65",
+      "title": "2025 Pokemon Mega Evolution Mega Brave IR Shuckle #136 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/fb75b197-296b-48a9-ae41-77649efe6854",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-22T17:52:17.064040+00:00"
   }
 ]
