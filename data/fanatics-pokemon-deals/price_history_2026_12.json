@@ -4086,5 +4086,75 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-23T19:12:33.834613+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "a3926095-0ab6-4910-bb43-2458bf504434",
+      "price": "35",
+      "title": "Litten ME: Mega Evolution Promo #044 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/a3926095-0ab6-4910-bb43-2458bf504434",
+      "year": null
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-23T23:47:48.240912+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "2cb27b1c-2c08-4020-b9eb-e3c3d6114e06",
+      "price": "34",
+      "title": "2026 Pokemon Mega Evolution Promo Premium Poster Collection Mega Gardevoir Ex #32 PSA 10 GEM",
+      "url": "https://www.fanaticscollect.com/buy-now/2cb27b1c-2c08-4020-b9eb-e3c3d6114e06",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-23T23:47:48.240912+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "0c63e8fb-8ddc-4d6a-b1e0-7156db1e0e61",
+      "price": "55",
+      "title": "2026 Pokemon Mega Evolution Promo Bulbasaur #37 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/0c63e8fb-8ddc-4d6a-b1e0-7156db1e0e61",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-23T23:47:48.240912+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "e5e5a164-a643-4448-8060-9b510a76abf8",
+      "price": "39",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Dreepy #247 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/e5e5a164-a643-4448-8060-9b510a76abf8",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-23T23:47:48.240912+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "81236156-3ea0-4e94-b036-3fa1f5981e7a",
+      "price": "49",
+      "title": "2025 Pokemon Mega Evolution IR Delibird #152 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/81236156-3ea0-4e94-b036-3fa1f5981e7a",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-23T23:47:48.240912+00:00"
   }
 ]
