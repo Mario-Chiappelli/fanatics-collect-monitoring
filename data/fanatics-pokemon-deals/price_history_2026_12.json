@@ -3918,5 +3918,103 @@
     },
     "previous_price": "42",
     "timestamp": "2026-12-23T00:37:25.290133+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "3a67c88d-dc3a-4310-a036-5bcd3de5acaf",
+      "price": "38",
+      "title": "2026 Pokemon Mega Evolution Perfect Order IR Probopass #96 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/3a67c88d-dc3a-4310-a036-5bcd3de5acaf",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-23T07:29:58.866786+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "588d7cc7-a332-4d7b-82e8-db64ef724592",
+      "price": "45",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames SIR Mega Lopunny Ex #128 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/588d7cc7-a332-4d7b-82e8-db64ef724592",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-23T07:29:58.866786+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "e694cfbe-41e7-4c96-8d22-6f2d52eb64ad",
+      "price": "56",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Snorunt #227 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/e694cfbe-41e7-4c96-8d22-6f2d52eb64ad",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-23T07:29:58.866786+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "f629374d-eb6a-403b-8438-60d6c1fafec8",
+      "price": "50",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes MA Mega Hawlucha EX #268 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/f629374d-eb6a-403b-8438-60d6c1fafec8",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-23T07:29:58.866786+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "6008075a-711b-4af3-bc7d-1207bcb32240",
+      "price": "46",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes Full Art Team Rocket's Transceiver #263 PSA 10 GEM",
+      "url": "https://www.fanaticscollect.com/buy-now/6008075a-711b-4af3-bc7d-1207bcb32240",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-23T07:29:58.866786+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "e981a22a-c09b-4c6d-8bf1-afaaa3301247",
+      "price": "48",
+      "title": "2025 Pokemon Mega Evolution IR Shroodle #149 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/e981a22a-c09b-4c6d-8bf1-afaaa3301247",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-23T07:29:58.866786+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "a7d2e3ff-dc57-4451-8f4d-e9088722661b",
+      "price": "40",
+      "title": "2026 Pokemon Ascended Heroes Mega Hawlucha ex Mega Attack Rare PSA 10 #268",
+      "url": "https://www.fanaticscollect.com/buy-now/a7d2e3ff-dc57-4451-8f4d-e9088722661b",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-23T07:29:58.866786+00:00"
   }
 ]
