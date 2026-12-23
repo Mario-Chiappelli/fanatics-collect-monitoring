@@ -4016,5 +4016,75 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-23T07:29:58.866786+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "dcddf684-0ce4-4ee2-bca9-03db2b3284de",
+      "price": "33",
+      "title": "2026 Pokemon Mega Evolution Promo Premium Poster Collection Mega Gardevoir Ex #32 PSA 10 GEM",
+      "url": "https://www.fanaticscollect.com/buy-now/dcddf684-0ce4-4ee2-bca9-03db2b3284de",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-23T19:12:33.834613+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "049241a3-385e-473d-8d6a-ccfd21fc434a",
+      "price": "42",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Dreepy #247 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/049241a3-385e-473d-8d6a-ccfd21fc434a",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-23T19:12:33.834613+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "51f435eb-3743-47c8-9af6-23bcedd54de5",
+      "price": "40",
+      "title": "2025 Pokemon Mega Evolution Mega Brave IR Spearow #151 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/51f435eb-3743-47c8-9af6-23bcedd54de5",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-23T19:12:33.834613+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "f23c8e39-afc2-4c3e-8f12-643779e3774e",
+      "price": "49",
+      "title": "2026 Pokemon Mega Promo Ascended Heroes Premium Poster Full Art Mega Lucario Ex #33 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/f23c8e39-afc2-4c3e-8f12-643779e3774e",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-23T19:12:33.834613+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "dae2a835-1701-4274-a147-6d1a831ed9b0",
+      "price": "53",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes MA Mega Eelektross Ex #266 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/dae2a835-1701-4274-a147-6d1a831ed9b0",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-23T19:12:33.834613+00:00"
   }
 ]
