@@ -4310,5 +4310,61 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-24T19:02:07.869994+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "d93c0230-8fe5-49b7-96ff-1901a66f45f6",
+      "price": "45",
+      "title": "2026 Pokemon Mega Evolution Ascending Rivals Full Art Canari #257 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/d93c0230-8fe5-49b7-96ff-1901a66f45f6",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-24T23:39:07.897917+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "5127f377-029a-4581-a06e-909a86bb6056",
+      "price": "45",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames SIR Mega Sharpedo Ex #127 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/5127f377-029a-4581-a06e-909a86bb6056",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-24T23:39:07.897917+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "d02f17c4-71d2-4ba5-85c1-a86afff45e46",
+      "price": "43",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Larry's Staraptor #249 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/d02f17c4-71d2-4ba5-85c1-a86afff45e46",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-24T23:39:07.897917+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "c5971058-bf70-411b-90ed-4b7833504779",
+      "price": "53",
+      "title": "2025 Pokemon Mega Evolution IR Delibird #152 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/c5971058-bf70-411b-90ed-4b7833504779",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-24T23:39:07.897917+00:00"
   }
 ]
