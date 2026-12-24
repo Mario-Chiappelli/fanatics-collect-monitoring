@@ -4240,5 +4240,75 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-24T06:30:24.199641+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "53f5b7e8-f68f-4052-9115-7d649d61b921",
+      "price": "55",
+      "title": "2021 Pokemon Sword & Shield Celebrations Classic Collection Holo Cleffa #20 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/53f5b7e8-f68f-4052-9115-7d649d61b921",
+      "year": 2021
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-24T19:02:07.869994+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "2d47c0e6-7eb8-4bc3-aa72-35f91c9127fa",
+      "price": "49",
+      "title": "2025 Pokemon Scarlet & Violet PFL IR Dewgong #97 PSA 10 Gem Mint",
+      "url": "https://www.fanaticscollect.com/buy-now/2d47c0e6-7eb8-4bc3-aa72-35f91c9127fa",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-24T19:02:07.869994+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "9406093f-29d4-4561-976c-123601e4866d",
+      "price": "42",
+      "title": "2020 Pokemon Sword & Shield Vivid Voltage Full Art Nessa #183 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/9406093f-29d4-4561-976c-123601e4866d",
+      "year": 2020
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-24T19:02:07.869994+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "29ea2f7c-1a59-45d4-a37b-b08448e34d4f",
+      "price": "43",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Larry's Staraptor #249 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/29ea2f7c-1a59-45d4-a37b-b08448e34d4f",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-24T19:02:07.869994+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "fb1f8a19-983c-449c-aa3f-ec7d26230e94",
+      "price": "45",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames Holo Mega Gengar Ex #56 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/fb1f8a19-983c-449c-aa3f-ec7d26230e94",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-24T19:02:07.869994+00:00"
   }
 ]
