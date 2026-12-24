@@ -4156,5 +4156,89 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-23T23:47:48.240912+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "c8251620-3264-41f8-98b7-e502f77d0ac0",
+      "price": "47",
+      "title": "2026 Pokemon Mega Promo Ascended Heroes Premium Poster Full Art Mega Lucario Ex #33 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/c8251620-3264-41f8-98b7-e502f77d0ac0",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-24T06:30:24.199641+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "b33bdbaa-a712-4685-a94b-cf9d42f979d5",
+      "price": "46",
+      "title": "2026 Pokemon Mega Evolution Promo Premium Poster Collection Mega Lucario Ex #33 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/b33bdbaa-a712-4685-a94b-cf9d42f979d5",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-24T06:30:24.199641+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "6a898ceb-904a-48a3-82e1-6283029081b3",
+      "price": "55",
+      "title": "2021 Pokemon Shining Fates 072/072 Skyla PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/6a898ceb-904a-48a3-82e1-6283029081b3",
+      "year": 2021
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-24T06:30:24.199641+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "c6aa918d-a1c1-47fa-944a-7c077eab362a",
+      "price": "55",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes MA Mega Froslass Ex #265 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/c6aa918d-a1c1-47fa-944a-7c077eab362a",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-24T06:30:24.199641+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "f7dc95e4-3c1e-4440-a1ad-76c1a6b0cc1a",
+      "price": "55",
+      "title": "2026 Pokemon Mega Evolution Promo Premium Poster Collection Mega Lucario Ex #33 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/f7dc95e4-3c1e-4440-a1ad-76c1a6b0cc1a",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-24T06:30:24.199641+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "b1846fee-a237-498a-9991-78083134b7a1",
+      "price": "54",
+      "title": "2024 Pokemon Scarlet & Violet Paldean Fates SIR Nemona #238 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/b1846fee-a237-498a-9991-78083134b7a1",
+      "year": 2024
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-24T06:30:24.199641+00:00"
   }
 ]
