@@ -4590,5 +4590,75 @@
     },
     "previous_price": "55",
     "timestamp": "2026-12-25T18:53:49.942470+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "eae0763c-9b55-461d-b8a2-b1c3e3a0aaab",
+      "price": "54",
+      "title": "2025 Pokemon Mega Promo Charizard X Ultra Premium Full Art Oricorio Ex #024 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/eae0763c-9b55-461d-b8a2-b1c3e3a0aaab",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-25T23:29:17.815184+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "5132fe3d-1da4-4268-9ff0-91b7ceb78622",
+      "price": "35",
+      "title": "2026 Pokemon Mega Promo Ascended Heroes Premium Full Art Mega Gardevoir Ex #32 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/5132fe3d-1da4-4268-9ff0-91b7ceb78622",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-25T23:29:17.815184+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "ce436b33-9774-47fe-b452-8ff6a6c6e163",
+      "price": "55",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Beautifly #219 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/ce436b33-9774-47fe-b452-8ff6a6c6e163",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-25T23:29:17.815184+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "bc647d4a-5d92-4530-835d-359f189123b5",
+      "price": "59",
+      "title": "2026 Pokemon Mega Evolution Promo Tin Mega Charizard X Ex #29 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/bc647d4a-5d92-4530-835d-359f189123b5",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-25T23:29:17.815184+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "da86a155-d997-46ca-b735-b2b26a45cbef",
+      "price": "40",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames Holo Mega Gengar Ex #56 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/da86a155-d997-46ca-b735-b2b26a45cbef",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-25T23:29:17.815184+00:00"
   }
 ]
