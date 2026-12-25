@@ -4366,5 +4366,89 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-24T23:39:07.897917+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "851dbb26-33fb-4d1a-8d08-d21070b3abd5",
+      "price": "53",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Medicham #241 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/851dbb26-33fb-4d1a-8d08-d21070b3abd5",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-25T06:38:07.756186+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "c614ae0a-f210-472f-800a-fb8eb363a2fe",
+      "price": "35",
+      "title": "2026 Pokemon Mega Evolution Promo 1st Partner Illustration S1 Full Art Chimchar #41 PSA 10 GEM",
+      "url": "https://www.fanaticscollect.com/buy-now/c614ae0a-f210-472f-800a-fb8eb363a2fe",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-25T06:38:07.756186+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "8066caff-87f8-4b7f-b297-fe6b9145121b",
+      "price": "57",
+      "title": "2026 Pokemon Mega Evolution Promo Tin Mega Charizard X Ex #29 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/8066caff-87f8-4b7f-b297-fe6b9145121b",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-25T06:38:07.756186+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "52a9a53d-bb42-485b-b429-069d2d147d81",
+      "price": "52",
+      "title": "2021 Pokemon SWSH Celebrations Classic Collection Holo Rocket's Admin #86 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/52a9a53d-bb42-485b-b429-069d2d147d81",
+      "year": 2021
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-25T06:38:07.756186+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "94015971-489e-474c-851e-13ceb94b4127",
+      "price": "42",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Larry's Staraptor #249 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/94015971-489e-474c-851e-13ceb94b4127",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-25T06:38:07.756186+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "53f5b7e8-f68f-4052-9115-7d649d61b921",
+      "price": "54",
+      "title": "2021 Pokemon Sword & Shield Celebrations Classic Collection Holo Cleffa #20 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/53f5b7e8-f68f-4052-9115-7d649d61b921",
+      "year": 2021
+    },
+    "previous_price": "55",
+    "timestamp": "2026-12-25T06:38:07.756186+00:00"
   }
 ]
