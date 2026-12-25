@@ -4450,5 +4450,145 @@
     },
     "previous_price": "55",
     "timestamp": "2026-12-25T06:38:07.756186+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "c78e2ddf-c1fb-44c5-85f9-ac2d7f325de8",
+      "price": "57",
+      "title": "2025 Pokemon Mega Evolution IR Steelix #150 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/c78e2ddf-c1fb-44c5-85f9-ac2d7f325de8",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-25T18:53:49.942470+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "f810d0ef-1048-41bd-b3de-06eee7d5f729",
+      "price": "52",
+      "title": "2025 Pokemon Mega Evolution Full Art Lillie's Determination #169 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/f810d0ef-1048-41bd-b3de-06eee7d5f729",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-25T18:53:49.942470+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "11f2e670-3f43-4689-9a2d-41daf4f69eed",
+      "price": "50",
+      "title": "2026 Pokemon Mega Promo Ascended Heroes Premium Poster Full Art Mega Lucario Ex #33 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/11f2e670-3f43-4689-9a2d-41daf4f69eed",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-25T18:53:49.942470+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "8046b54e-7d29-47de-869e-8ebe29d4c941",
+      "price": "34",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Budew #221 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/8046b54e-7d29-47de-869e-8ebe29d4c941",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-25T18:53:49.942470+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "5c83b90f-2fe1-4784-87d8-ead5e3aa1c0b",
+      "price": "41",
+      "title": "2026 Pokemon Mega Evolution Perfect Order Full Art Salazzle Ex #101 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/5c83b90f-2fe1-4784-87d8-ead5e3aa1c0b",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-25T18:53:49.942470+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "52a9a53d-bb42-485b-b429-069d2d147d81",
+      "price": "50",
+      "title": "2021 Pokemon SWSH Celebrations Classic Collection Holo Rocket's Admin #86 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/52a9a53d-bb42-485b-b429-069d2d147d81",
+      "year": 2021
+    },
+    "previous_price": "52",
+    "timestamp": "2026-12-25T18:53:49.942470+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "53f5b7e8-f68f-4052-9115-7d649d61b921",
+      "price": "53",
+      "title": "2021 Pokemon Sword & Shield Celebrations Classic Collection Holo Cleffa #20 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/53f5b7e8-f68f-4052-9115-7d649d61b921",
+      "year": 2021
+    },
+    "previous_price": "54",
+    "timestamp": "2026-12-25T18:53:49.942470+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "a8612445-f81b-4349-afd8-780d230dff6c",
+      "price": "45",
+      "title": "Giovanni's Exile Pokemon Hidden Fates Full Art #67 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/a8612445-f81b-4349-afd8-780d230dff6c",
+      "year": null
+    },
+    "previous_price": "50",
+    "timestamp": "2026-12-25T18:53:49.942470+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "4cda7d39-f071-4d28-a831-cd8047124691",
+      "price": "36",
+      "title": "Mega Charizard X ex Pokemon Phantasmal Flames Ultra Rare #109 PSA 10 #2",
+      "url": "https://www.fanaticscollect.com/buy-now/4cda7d39-f071-4d28-a831-cd8047124691",
+      "year": null
+    },
+    "previous_price": "40",
+    "timestamp": "2026-12-25T18:53:49.942470+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "60f727a3-b1b3-4947-bc44-5fb4228a7a6c",
+      "price": "49.5",
+      "title": "Skuntank V Pokemon Silver Tempest Full Art #181 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/60f727a3-b1b3-4947-bc44-5fb4228a7a6c",
+      "year": null
+    },
+    "previous_price": "55",
+    "timestamp": "2026-12-25T18:53:49.942470+00:00"
   }
 ]
