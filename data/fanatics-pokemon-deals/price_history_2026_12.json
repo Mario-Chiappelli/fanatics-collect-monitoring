@@ -4660,5 +4660,75 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-25T23:29:17.815184+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "bc4ddaa2-7f4c-4cd9-9ed9-4e9203f97a3c",
+      "price": "59",
+      "title": "2025 Pokemon Mega Evolution IR Marshadow #146 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/bc4ddaa2-7f4c-4cd9-9ed9-4e9203f97a3c",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-26T03:15:30.665649+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "71b6cd63-42e2-464d-83c0-103525289f55",
+      "price": "50",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames Holo Mega Gengar Ex #56 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/71b6cd63-42e2-464d-83c0-103525289f55",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-26T03:15:30.665649+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "271ba385-6462-4d3c-95cc-f3bfed4c2e3a",
+      "price": "40",
+      "title": "2026 Pokemon Mega Evolution Promo Premium Poster Collection Mega Gardevoir Ex #32 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/271ba385-6462-4d3c-95cc-f3bfed4c2e3a",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-26T03:15:30.665649+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "2a1e75ce-caa5-4fb1-b27d-868c33283515",
+      "price": "54",
+      "title": "2025 Pokemon Mega Evolution Holo Mega Absol EX #86 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/2a1e75ce-caa5-4fb1-b27d-868c33283515",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-26T03:15:30.665649+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "577d5728-1882-45d1-98b3-a5a8536e16a4",
+      "price": "54",
+      "title": "2026 Pokemon Mega Evolution Perfect Order IR Dedenne #93 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/577d5728-1882-45d1-98b3-a5a8536e16a4",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-26T03:15:30.665649+00:00"
   }
 ]
