@@ -4814,5 +4814,75 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-26T10:26:23.691207+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "91a00639-0481-4589-b87a-198cbe1ff65a",
+      "price": "54",
+      "title": "2025 Pokemon Mega Promo Ultra Premium Collection Full Art Oricorio Ex #24 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/91a00639-0481-4589-b87a-198cbe1ff65a",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-26T17:47:12.999833+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "33cc193e-fb2e-4c8d-989c-c46ebdaec9d0",
+      "price": "38",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Dreepy #247 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/33cc193e-fb2e-4c8d-989c-c46ebdaec9d0",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-26T17:47:12.999833+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "1a6c268e-cfe7-4055-839c-cc264bccd422",
+      "price": "45",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames SIR Dawn #129 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/1a6c268e-cfe7-4055-839c-cc264bccd422",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-26T17:47:12.999833+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "25338776-ab27-4e6a-af17-25f54f51ee38",
+      "price": "59",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames SIR Mega Sharpedo Ex #127 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/25338776-ab27-4e6a-af17-25f54f51ee38",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-26T17:47:12.999833+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "4f33845f-6b80-47d5-aec4-a22070871aa3",
+      "price": "47",
+      "title": "2019 Pokemon Old Maid Squirtle PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/4f33845f-6b80-47d5-aec4-a22070871aa3",
+      "year": 2019
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-26T17:47:12.999833+00:00"
   }
 ]
