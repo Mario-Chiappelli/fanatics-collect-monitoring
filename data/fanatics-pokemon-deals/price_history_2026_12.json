@@ -4730,5 +4730,89 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-26T03:15:30.665649+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "4cba6e62-7a2d-4e24-97e2-3af0ac0b7793",
+      "price": "58",
+      "title": "2025 Pokemon Mega Evolution IR Marshadow #146 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/4cba6e62-7a2d-4e24-97e2-3af0ac0b7793",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-26T10:26:23.691207+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "7d27347a-eb91-4651-983f-97b8cecbd384",
+      "price": "57",
+      "title": "2025 Pokemon Mega Evolution IR Ivysaur #134 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/7d27347a-eb91-4651-983f-97b8cecbd384",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-26T10:26:23.691207+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "851dbb26-33fb-4d1a-8d08-d21070b3abd5",
+      "price": "40",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Medicham #241 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/851dbb26-33fb-4d1a-8d08-d21070b3abd5",
+      "year": 2026
+    },
+    "previous_price": "53",
+    "timestamp": "2026-12-26T10:26:23.691207+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "3c2b5539-2dfc-44c0-874b-b946d68b2565",
+      "price": "37",
+      "title": "2026 Pokemon Mega Evolution Perfect Order IR Aurorus #92 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/3c2b5539-2dfc-44c0-874b-b946d68b2565",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-26T10:26:23.691207+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "bd112798-1718-4a30-b1e3-81136f43ff46",
+      "price": "54",
+      "title": "Rapid Strike Urshifu VMAX Pokemon Brilliant Stars Full Art #TG21 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/bd112798-1718-4a30-b1e3-81136f43ff46",
+      "year": null
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-26T10:26:23.691207+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "6ffe400a-dae2-48c0-9e19-d8fba5221ba4",
+      "price": "35",
+      "title": "2026 Pokemon Mega Evolution Promo First Partner Illustration S1 Full Art Litten #44 PSA 10 GEM",
+      "url": "https://www.fanaticscollect.com/buy-now/6ffe400a-dae2-48c0-9e19-d8fba5221ba4",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-26T10:26:23.691207+00:00"
   }
 ]
