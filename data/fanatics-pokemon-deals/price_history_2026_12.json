@@ -4884,5 +4884,75 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-26T17:47:12.999833+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "453ac358-c864-466a-905b-37c73ee0bae7",
+      "price": "57",
+      "title": "2025 Pokemon Mega Evolution IR Ivysaur #134 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/453ac358-c864-466a-905b-37c73ee0bae7",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-26T22:12:04.666251+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "11ee8d4b-e707-442e-8e2f-7efa7e7ab54f",
+      "price": "40",
+      "title": "2026 Pokemon Black Star Promos #041 Chimchar First Partner Illustration PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/11ee8d4b-e707-442e-8e2f-7efa7e7ab54f",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-26T22:12:04.666251+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "56845425-315c-471e-abf3-f446effb6e0e",
+      "price": "40",
+      "title": "2026 Pokemon Ascended Heroes #231/217 Iono's Wattrel Illustration Rare PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/56845425-315c-471e-abf3-f446effb6e0e",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-26T22:12:04.666251+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "ad799d0a-d714-4a6c-a6bf-4ff245f9738f",
+      "price": "50",
+      "title": "2026 Pokemon MEP Black Star Promos #042 Piplup First Partner Illustration PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/ad799d0a-d714-4a6c-a6bf-4ff245f9738f",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-26T22:12:04.666251+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "db9a71b6-b805-46f5-998e-6f19670274a8",
+      "price": "35",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Budew #221 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/db9a71b6-b805-46f5-998e-6f19670274a8",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-26T22:12:04.666251+00:00"
   }
 ]
