@@ -4954,5 +4954,103 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-26T22:12:04.666251+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "bd2db7b4-e6e6-4d20-9d90-7da15ed5d7af",
+      "price": "43",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes MA Mega Diancie Ex #267 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/bd2db7b4-e6e6-4d20-9d90-7da15ed5d7af",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-27T01:45:07.585061+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "7d65a747-12f8-409c-879b-06a4c11182cd",
+      "price": "35",
+      "title": "2025 Pokemon Inferno X Rotom ex 112/080 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/7d65a747-12f8-409c-879b-06a4c11182cd",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-27T01:45:07.585061+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "df2014b8-4395-4702-a52a-d785682602b1",
+      "price": "50",
+      "title": "2025 Pokemon Mega Evolution Promo Ultra Premium Collection Full Art Oricorio Ex #24 PSA 10 GEM",
+      "url": "https://www.fanaticscollect.com/buy-now/df2014b8-4395-4702-a52a-d785682602b1",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-27T01:45:07.585061+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "820d9c22-9a94-4b5d-a37b-5c8ea417b84e",
+      "price": "50",
+      "title": "2025 Pokemon Mega Evolution IR Ivysaur #134 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/820d9c22-9a94-4b5d-a37b-5c8ea417b84e",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-27T01:45:07.585061+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "705d51f3-2d15-465f-a6b0-9600ccbcd1f5",
+      "price": "31",
+      "title": "2026 Pokemon Mega Promo First Partner Illustration S1 Full Art Litten #44 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/705d51f3-2d15-465f-a6b0-9600ccbcd1f5",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-27T01:45:07.585061+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "91a00639-0481-4589-b87a-198cbe1ff65a",
+      "price": "54.5",
+      "title": "2025 Pokemon Mega Promo Ultra Premium Collection Full Art Oricorio Ex #24 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/91a00639-0481-4589-b87a-198cbe1ff65a",
+      "year": 2025
+    },
+    "previous_price": "54",
+    "timestamp": "2026-12-27T01:45:07.585061+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "bc4ddaa2-7f4c-4cd9-9ed9-4e9203f97a3c",
+      "price": "50",
+      "title": "2025 Pokemon Mega Evolution IR Marshadow #146 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/bc4ddaa2-7f4c-4cd9-9ed9-4e9203f97a3c",
+      "year": 2025
+    },
+    "previous_price": "59",
+    "timestamp": "2026-12-27T01:45:07.585061+00:00"
   }
 ]
