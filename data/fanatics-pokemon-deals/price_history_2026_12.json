@@ -5052,5 +5052,103 @@
     },
     "previous_price": "59",
     "timestamp": "2026-12-27T01:45:07.585061+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "4c84ba40-66d4-4ccc-b53f-8ac00f3f58c6",
+      "price": "42",
+      "title": "2025 Pokemon Mega Evolution IR Exeggutor #135 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/4c84ba40-66d4-4ccc-b53f-8ac00f3f58c6",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-27T09:05:43.638347+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "6d91fd2b-5d78-457d-bac0-ef15841d98a6",
+      "price": "50",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames Holo Mega Gengar Ex #56 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/6d91fd2b-5d78-457d-bac0-ef15841d98a6",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-27T09:05:43.638347+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "0d288d7d-dbb2-461a-9bf5-7902f5ed9c2c",
+      "price": "59",
+      "title": "2026 Pokemon Mega Evolution Chaos Rising IR Chespin #87 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/0d288d7d-dbb2-461a-9bf5-7902f5ed9c2c",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-27T09:05:43.638347+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "b11c4eaa-2127-4a4c-b995-f2fab3787f20",
+      "price": "45",
+      "title": "2019 Pokemon Sun & Moon Hidden Fates Full Art Giovanni's Exile #67 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/b11c4eaa-2127-4a4c-b995-f2fab3787f20",
+      "year": 2019
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-27T09:05:43.638347+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "215e0d91-bcb8-41f2-8452-e51e67b434a4",
+      "price": "52.5",
+      "title": "2025 Pokemon Mega Evolution IR Marshadow #146 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/215e0d91-bcb8-41f2-8452-e51e67b434a4",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-27T09:05:43.638347+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "91a00639-0481-4589-b87a-198cbe1ff65a",
+      "price": "54",
+      "title": "2025 Pokemon Mega Promo Ultra Premium Collection Full Art Oricorio Ex #24 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/91a00639-0481-4589-b87a-198cbe1ff65a",
+      "year": 2025
+    },
+    "previous_price": "54.5",
+    "timestamp": "2026-12-27T09:05:43.638347+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "6008075a-711b-4af3-bc7d-1207bcb32240",
+      "price": "39",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes Full Art Team Rocket's Transceiver #263 PSA 10 GEM",
+      "url": "https://www.fanaticscollect.com/buy-now/6008075a-711b-4af3-bc7d-1207bcb32240",
+      "year": 2026
+    },
+    "previous_price": "46",
+    "timestamp": "2026-12-27T09:05:43.638347+00:00"
   }
 ]
