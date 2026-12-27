@@ -5248,5 +5248,103 @@
     },
     "previous_price": "43",
     "timestamp": "2026-12-27T18:09:58.254470+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "592b8552-be93-43b6-919c-12b05c186d58",
+      "price": "20",
+      "title": "2026 Pokemon Mega Evolution Perfect Order Full Art Tarragon #116 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/592b8552-be93-43b6-919c-12b05c186d58",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-27T22:32:39.226552+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "26da0537-1bc8-4ef0-b60b-5cb95fe60f7f",
+      "price": "59",
+      "title": "2026 Pokemon Mega Evolution Promo Tin Mega Charizard X Ex #29 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/26da0537-1bc8-4ef0-b60b-5cb95fe60f7f",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-27T22:32:39.226552+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "9be79c36-ffb8-4af1-8ebc-64f8711c8d5b",
+      "price": "33",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames Full Art Dawn #118 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/9be79c36-ffb8-4af1-8ebc-64f8711c8d5b",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-27T22:32:39.226552+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "7afa8530-6282-4492-9444-8f55b7bcd91b",
+      "price": "54",
+      "title": "2024 Pokemon Scarlet & Violet Paldean Fates SIR Iono #237 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/7afa8530-6282-4492-9444-8f55b7bcd91b",
+      "year": 2024
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-27T22:32:39.226552+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "2743d36b-f948-4eec-8e00-c0d86401b1df",
+      "price": "57",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames Holo Mega Gengar EX #56 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/2743d36b-f948-4eec-8e00-c0d86401b1df",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-27T22:32:39.226552+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "94015971-489e-474c-851e-13ceb94b4127",
+      "price": "40",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Larry's Staraptor #249 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/94015971-489e-474c-851e-13ceb94b4127",
+      "year": 2026
+    },
+    "previous_price": "42",
+    "timestamp": "2026-12-27T22:32:39.226552+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "b1846fee-a237-498a-9991-78083134b7a1",
+      "price": "52",
+      "title": "2024 Pokemon Scarlet & Violet Paldean Fates SIR Nemona #238 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/b1846fee-a237-498a-9991-78083134b7a1",
+      "year": 2024
+    },
+    "previous_price": "54",
+    "timestamp": "2026-12-27T22:32:39.226552+00:00"
   }
 ]
