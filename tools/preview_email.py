@@ -25,11 +25,13 @@ if __name__ == "__main__":
 from datetime import UTC, datetime, timedelta
 
 from automation.clients.crawlora.fanatics.models import ListingDetail
-from automation.jobs.fanatics.analysis import analyze
+from automation.competition.model import Reference
+from automation.jobs.fanatics.analysis import analyze, trade_summary
 from automation.jobs.fanatics.config import NotificationConfig
 from automation.jobs.fanatics.formatter import Opportunity, format_opportunities
 from automation.jobs.fanatics.state import PublicListing
 from automation.market import CardIdentity, MarketData, MarketResult
+from tools.sample_supply import example_supply
 
 NOW = datetime(2026, 12, 17, 14, 30, tzinfo=UTC)
 PROVIDER = "Pokémon Price Tracker"
@@ -148,7 +150,35 @@ def examples() -> dict[str, list[Opportunity]]:
             }
         ),
     )
+    supply = []
+    for item, prices in [
+        (dawn, [48, 54, 59, 60, 65, 79, 94]),
+        (strong, [45, 48, 62]),
+        (missing, [36]),
+    ]:
+        target = trade_summary(item.listing.price, Decimal(0), Decimal("0.20")).target
+        data = item.analysis
+        ref = (
+            Reference("Fanatics 90d median", data.median_price)
+            if data and data.median_price and data.sales >= 3
+            else None
+        )
+        supply.append(
+            replace(
+                item,
+                competition=example_supply(
+                    item,
+                    target,
+                    NOW,
+                    prices,
+                    ref,
+                    cached=item is strong,
+                    partial=item is missing,
+                ),
+            )
+        )
     return {
+        "competition": supply,
         "single": [dawn],
         "multiple": [dawn, strong, missing],
         "positive": [strong],

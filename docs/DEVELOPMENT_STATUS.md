@@ -60,3 +60,38 @@ From a fresh Python 3.12 virtual environment, both install commands in
 | E11 | PARTIAL | Full local gate passed. A hosted run is NOT VERIFIED. |
 | E12 | PARTIAL | Offline compatibility passed. State push with new repository rules is NOT VERIFIED. No rules enabled. |
 | E13, E14 | PASS | Reviewed modified files, new tooling, state diff and documentation links. No runtime schema migration. Revert the engineering changes together to restore previous CI. |
+
+## Competitive supply review
+
+2026-12-21 · feature/competitive-market-intelligence based on 797b444.
+[Cases and standards](ACCEPTANCE_CRITERIA.md) evaluated offline.
+
+| Case | Status | Evidence |
+| --- | --- | --- |
+| F1 | PASS | test_identity_and_price and test_cache_target_and_exclusion check identity mismatches, USD and subject removal. |
+| F2 | PASS | test_positions and test_distribution_and_reference exercise ties, counts and supported outliers. |
+| F3 | PASS | test_page_limit_partial_duplicate_and_empty and test_expiry_during_scan_and_search_cutoff distinguish incomplete and stale observations. |
+| F4 | PASS | test_daily_concurrent_limits_and_rollover and test_budget_failure_and_conflict_fail_closed exercise reservations and day boundaries. |
+| F5 | PASS | test_cache_target_and_exclusion, test_manual_refresh_respects_daily_cap, test_failure_and_request_limits and test_dry_runs_charge_without_saving_observations. |
+| F6 | PASS | test_bid_floor_and_fee_roundtrip, auction integration and test_monitor_integration. Stale lots lose adjusted guidance after enrichment. |
+| F7 | PASS | test_report_limit_and_safe_links and both generated fixture reports. Buy Now shows 7 active and rank 4. Auction shows $25.69 and separate empty and partial cases. |
+| F8 | PASS | test_config, test_private_state_safety, existing workflow and job regressions. Manual input defaults off. |
+| E1, E2 | PASS | Reviewed registry, typed snapshots and shared renderer against ADR 0002. Invalid rows cannot establish empty supply. |
+| E3 | PASS | Job validation, strict integral input cases, workflow payload tests and actionlint. |
+| E4 | PASS | Search contract reviewed against linked Crawlora reference in README. Mocked timeout, pagination and request failures. |
+| E5 | PASS | Decimal fee and rounding tests. Existing caps preserved separately from adjusted hammer. |
+| E6, E7 | PASS | Cross-job cache and concurrent reservation tests. Reviewed private conditional writes, isolation and retention in ADR 0002. |
+| E8, E9 | PASS | Reviewed safe public URLs, private store failure paths, lookup status and attempt logging. No new credentials or dependencies. |
+| E10, E11 | PASS | bash tools/quality.sh exited 0. 174 tests, 93% total coverage, 95–97% for search, model, service and renderer. Ruff, formatting, mypy (68 files), shell and workflow lint, compilation, config validation and dependency audit passed. |
+| E12 | PASS | Existing regression suite and disabled path reviewed. Disable per job without migrating state. |
+| E13 | PASS | Reviewed changed and new files. Fixed bid freshness and repeated lookup expiry. Reran gate. No tracked data changes. |
+| E14 | PASS | README, GITHUB_SETUP, architecture and ADR cover limits, rollout, verification and recovery. |
+
+**Release review remains open.** Existing High H1 applies to reliance on
+live auction amounts. Medium verification gaps include actual provider
+matching and pagination, hosted token permissions and email rendering.
+The operator should verify these on an approved revision per GITHUB_SETUP.
+Only unambiguous supported English PSA 10 identities receive analysis.
+Fanatics sales samples cannot guarantee complete volume, so days of supply
+remains unavailable. No live requests to marketplaces, mail, deployment
+or production state changes were part of verification.

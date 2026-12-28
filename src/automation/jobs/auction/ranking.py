@@ -6,6 +6,7 @@ from uuid import uuid4
 from automation.clients.crawlora.fanatics.auctions import Auction, WeeklyLot
 from automation.clients.pokemon_price_tracker.cache import compatible
 from automation.clients.pokemon_price_tracker.identity import parse_title
+from automation.competition.model import Reference
 from automation.jobs.fanatics.report import Opportunity
 
 from .config import AuctionConfig
@@ -21,6 +22,12 @@ BENCHMARKS = {
 }
 
 
+def divergent(prices: dict[str, Decimal]) -> bool:
+    return bool(prices) and max(prices.values()) >= min(prices.values()) * Decimal(
+        "1.20"
+    )
+
+
 @dataclass(frozen=True)
 class Candidate:
     event: Auction
@@ -32,6 +39,28 @@ class Candidate:
     estimate: Estimate | None
     flags: tuple[str, ...]
     bid_source: str | None
+    adjusted_bid: Decimal | None = None
+
+    stale: bool = False
+
+    def competition_reference(self, minimum_sales: int) -> Reference | None:
+        source = self.bid_source
+        if not source or not self.estimate or self.stale or divergent(self.prices):
+            return None
+        supported = source == "ladder"
+        if source == "fanatics":
+            supported = bool(
+                self.item.analysis and self.item.analysis.sales >= minimum_sales
+            )
+        elif source in {"smart_price", "median_7d", "median"}:
+            data = self.item.market.data if self.item.market else None
+            supported = bool(
+                data
+                and data.confidence == "high"
+                and not data.outlier
+                and (data.count or 0) >= minimum_sales
+            )
+        return Reference(BENCHMARKS[source], self.prices[source]) if supported else None
 
     @property
     def effective_bid(self) -> Decimal | None:
@@ -151,7 +180,7 @@ class Scan:
                 flags.append("Downward trend")
             if (data.confidence or "").lower() == "low":
                 flags.append("Low confidence")
-        if prices and max(prices.values()) >= min(prices.values()) * Decimal("1.20"):
+        if divergent(prices):
             flags.append("References differ by ≥20%")
         ceilings = {
             k: valuation_limit(v, cfg)
@@ -219,7 +248,11 @@ class Scan:
                         replace(
                             row,
                             estimate=None,
-                            flags=(*row.flags, "Stale bid · recheck lot"),
+                            adjusted_bid=None,
+                            stale=True,
+                            flags=tuple(
+                                dict.fromkeys((*row.flags, "Stale bid · recheck lot"))
+                            ),
                         )
                     )
                 else:

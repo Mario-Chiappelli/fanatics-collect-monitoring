@@ -230,3 +230,23 @@ and inbox rendering of real auction results remain outstanding.
 5. Sort by descending potential markup, daily PSA sales over seven days,
    confidence and freshness, then ascending lot UUID. Render ranked lots
    before uncertain lots through the existing multipart transport.
+
+## Competitive supply
+
+The registry supplies both jobs with a CompetitionService backed by their
+existing paced Crawlora client and the private DocumentStore. Buy Now
+prioritizes supported discounts then price and ID after alert selection.
+Auctions use finalized ranked then uncertain candidates within report limits
+and recheck event and bid freshness after I/O. Neither path changes acquisition
+selection based on supply.
+
+`competition/search.py` queries LIVE FIXED listings by name and number across
+sellers without acquisition price ceilings. Lowest-price pages are validated
+against the parsed identity, year, set, edition, language, grader and grade.
+Ambiguous coverage, invalid prices and truncated pages cannot establish zero.
+`service.py` checks run memory and scoped private observations before reserving
+a daily identity. It bounds page attempts within the existing request budget.
+`model.py` removes the subject ID and recomputes comparisons per target.
+`notifications/competition.py` renders both formats. Only auction economics
+converts an independently supported resale ceiling into a maximum hammer.
+See [ADR 0002](decisions/0002-competition.md).

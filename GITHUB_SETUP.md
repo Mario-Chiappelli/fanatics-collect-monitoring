@@ -543,3 +543,29 @@ credits. The existing accounting jobs record usage in the default branch
 ledger and private tracker store. No Buy Now scan is requested.
 Before merging, remove the marker, push trigger, feature_preview job and
 temporary push guard in branch_preview. Update the corresponding workflow tests.
+
+## Competition verification
+
+1. From the repository root with dependencies installed, run
+   `PYTHONPATH=src python -m tools.preview_email` and
+   `PYTHONPATH=src python -m tools.preview_auction`. Open
+   `.local-data/email-previews/competition.html` and
+   `auction-competition.html` and compare their .txt siblings. These fixtures
+   use no credentials. Inspect the sorted prices, highlighted target, links,
+   partial example and the theoretical $25.69 hammer in the auction example.
+2. For hosted use, follow **Private market data** above for the private
+   repository variable PPT_STATE_REPOSITORY and secret PPT_STATE_TOKEN.
+   Grant contents read/write only on that private repository. Competition
+   uses the existing CRAWLORA_API_KEY and needs no tracker API key.
+   Missing private storage leaves competition unavailable.
+3. After approval on a trusted revision, check the job's competition.enabled
+   and run a manual dry run with a small result limit. Confirm the lookup
+   status and attempt counts in logs. Real previews spend credits and
+   reserve daily slots but do not publish cached observations. Keep branch
+   guards in place. Compare one result with current active asks, excluding
+   the subject listing. Check the auction minimum and premium independently.
+4. After an authorized normal run, repeat within 24 hours for the same card
+   with the same search scope. Expect a cache hit. The auction checkbox
+   force_competition_refresh defaults off. Select it only to request a
+   fresh search within existing budgets. Verify that a budget skip still
+   leaves the candidate in the report. Disable competition per job to roll back.

@@ -5,6 +5,7 @@ from pydantic import Field, model_validator
 
 from automation.clients.crawlora.fanatics.queries import SearchQuery
 from automation.clients.pokemon_price_tracker.config import TrackerConfig
+from automation.competition.model import CompetitionConfig
 from automation.core.config import JobConfig, StrictConfig
 
 
@@ -43,6 +44,7 @@ class MonitorSearch(SearchQuery):
 
 class DealMonitorConfig(JobConfig):
     type: Literal["fanatics.deal_monitor"]
+    competition: CompetitionConfig = Field(default_factory=CompetitionConfig)
     search: MonitorSearch
     pokemon_price_tracker: TrackerConfig = Field(default_factory=TrackerConfig)
     enrichment: EnrichmentConfig = Field(default_factory=EnrichmentConfig)

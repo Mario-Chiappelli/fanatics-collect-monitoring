@@ -18,3 +18,4 @@ rationale. Replace decisions with a new record and a superseded-by link.
 ## Index
 
 - [0001 Shared local and CI checks](0001-quality.md)
+- [0002 Shared active supply observations](0002-competition.md)

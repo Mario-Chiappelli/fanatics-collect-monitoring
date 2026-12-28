@@ -2,6 +2,7 @@ from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
 from automation.market import MarketResult
+from automation.notifications.competition import render_supply
 from automation.notifications.models import Notification
 
 from .analysis import trade_summary
@@ -158,6 +159,8 @@ def format_opportunities(
         lines.extend(
             note for tone, note in indicators(opportunity, trade) if tone != "gain"
         )
+        if supply := render_supply(opportunity.competition)[1]:
+            lines.append(supply)
         if sales := opportunity.ebay.text:
             lines.append(sales)
         if url := public_listing_url(listing.url):

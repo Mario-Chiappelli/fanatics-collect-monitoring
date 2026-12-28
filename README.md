@@ -182,14 +182,14 @@ valuation-based max bid, flags the lot for rechecking and removes it from
 ranking and profit estimates.
 
 Manual GitHub auction runs, including previews, skip the local daily detail
-allowance. There is no weekly quota. Every attempt still counts toward
+allowance. Competition card limits still apply. There is no weekly quota. Every attempt still counts toward
 `CRAWLORA_MONTHLY_ATTEMPT_LIMIT` (default 1,800) and can reduce capacity
 for scheduled scans. This ledger cannot read the account balance. Provider
 limits and the separate Pokémon Price Tracker budget still apply.
 
 Auction requests start at least 12.5 seconds apart, including retries.
 This targets the [five requests per minute tier](https://crawlora.net/pricing).
-A 511-row scan with 44 detail requests uses 51 attempts without retries
+A 511-row scan with 44 detail requests uses 51 attempts before competition or retries
 and takes at least 10 minutes 25 seconds. At 125 attempts the pacing alone
 takes about 26 minutes. Auction jobs have a 35-minute timeout. At 30 minutes from the
 first workflow step, the scanner stops starting Crawlora and tracker requests.
@@ -306,7 +306,7 @@ triggers verification. The default drop threshold is 5% from the last alert.
 ### Daily Crawlora allowance
 
 Manual GitHub Actions runs of Buy Now and auctions, including previews,
-skip the daily Crawlora allowance. They still consume the shared monthly
+skip the daily Crawlora allowance only. Competition card limits still apply. They still consume the shared monthly
 budget and can reduce the remaining capacity for scheduled runs. The
 optional Pokémon Price Tracker has its own credit budget.
 
@@ -515,3 +515,44 @@ curl -G "https://api.crawlora.net/api/v1/fanaticscollect/search" \
 
 Do not save the raw output into the public repository. Direct diagnostic API
 requests are not tracked by the shared GitHub attempt ledger.
+
+## Competitive market intelligence
+
+Buy Now alerts and weekly auction reports compare the proposed resale price
+with active Fanatics Buy Now asks. An ask provides evidence of supply only.
+The feature never places bids or changes alert eligibility. The two files
+`configs/jobs/fanatics-{pokemon-deals,weekly-auctions}.yaml` enable it under
+`competition`. Set `enabled: false` in either to restore its prior behavior.
+Leave `filtering_enabled: false`. No migration is required.
+
+| Setting | Buy Now | Weekly auction |
+| --- | ---: | ---: |
+| daily_cards, distinct searches per America/New_York calendar day | 5 | 20 |
+| max_attempts per execution including retries | 10 | 40 |
+| max_seconds for starting additional searches | 120 | 270 |
+| max_pages per identity | 2 | 2 |
+
+The 24-hour shared cache (`cache_hours`, zero disables it) can serve both jobs
+without a slot. Expiry, refresh or failure can lead to another paid search for
+the same identity. Reservations survive failure. A repeat identity on the same
+day uses no extra card slot. A full first pass over 25 distinct cards costs
+about 25 credits at one successful page each or 50 at two, in addition to
+normal scans. These are examples, not daily ceilings. The
+[Crawlora Search API](https://crawlora.net/docs/fanatics-collect/fanaticscollect-search)
+charges one credit per successful page. Every attempted request counts
+against local controls, including failed requests. Pacing, other workloads
+and the shared monthly attempt limit can reduce coverage.
+
+Default `display_limit` shows five competitors. Rank counts all cheaper asks
+plus one. Three cheaper asks (`crowded_below`) take precedence over ties.
+Strong requires at least a 10% advantage (`strong_advantage_pct`) and no
+conflict with supported value. `overpriced_ratio` flags high asks at 1.25×
+supported value. They stay in the distribution. `min_reference_sales` defaults
+to three for sample-based valuations. No matches establish no demand signal.
+Incomplete coverage cannot support a rank or bid.
+
+Auction guidance aims to beat the cheapest ask by `undercut` ($1), capped
+by independent value and the existing financial limits. Only set top-level
+`bid_increment` when a fixed step is verified. Otherwise the amount is a
+theoretical cent ceiling. Check the actual next bid, premium and fees.
+See [setup and previews](GITHUB_SETUP.md#competition-verification).

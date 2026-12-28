@@ -3,7 +3,9 @@
 from dataclasses import dataclass
 from decimal import ROUND_DOWN, ROUND_FLOOR, ROUND_UP, Decimal
 
-from .config import Economics
+from automation.competition.model import Competition
+
+from .config import AuctionConfig, Economics
 
 CENT = Decimal("0.01")
 
@@ -58,7 +60,7 @@ class Estimate:
 
 def estimate(hammer: Decimal, resale: Decimal, rules: Economics) -> Estimate:
     cost = acquisition(hammer, rules)
-    target = (cost * (1 + rules.minimum_markup)).quantize(CENT, rounding=ROUND_UP)
+    target = net_target(cost, rules)
     net = proceeds(resale, rules)
     profit = net - cost
     return Estimate(
@@ -70,3 +72,32 @@ def estimate(hammer: Decimal, resale: Decimal, rules: Economics) -> Estimate:
         capital_limit(rules),
         valuation_limit(resale, rules),
     )
+
+
+def net_target(cost: Decimal, rules: Economics) -> Decimal:
+    return (cost * (1 + rules.minimum_markup)).quantize(CENT, rounding=ROUND_UP)
+
+
+def resale_target(hammer: Decimal, rules: Economics) -> Decimal:
+    """Gross asking price required to clear the target after selling costs."""
+    net = net_target(acquisition(hammer, rules), rules)
+    return ((net + rules.resale_costs) / (1 - rules.resale_fee_rate)).quantize(
+        CENT, rounding=ROUND_UP
+    )
+
+
+def competitive_bid(
+    result: Competition, rules: AuctionConfig, minimum: Decimal | None = None
+) -> Decimal | None:
+    if result.status != "complete" or not result.reference or not result.lowest:
+        return None
+    resale = min(result.reference.value, result.lowest - rules.competition.undercut)
+    if resale <= 0:
+        return None
+    limit = min(capital_limit(rules), valuation_limit(resale, rules))
+    if minimum and limit < minimum:
+        return None
+    if rules.bid_increment:
+        start = minimum or Decimal(0)
+        limit = start + ((limit - start) // rules.bid_increment) * rules.bid_increment
+    return limit if limit > 0 else None

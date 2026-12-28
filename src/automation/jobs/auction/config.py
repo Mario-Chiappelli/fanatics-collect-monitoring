@@ -1,11 +1,11 @@
-import re
 from decimal import Decimal
 from typing import Annotated, Literal
 
 from pydantic import Field, StrictBool, field_validator
 
 from automation.clients.pokemon_price_tracker.config import TrackerConfig
-from automation.core.config import JobConfig, StrictConfig
+from automation.competition.model import CompetitionConfig
+from automation.core.config import JobConfig, StrictConfig, integral_input
 
 Amount = Annotated[Decimal, Field(ge=0, max_digits=10, decimal_places=2)]
 Rate = Annotated[Decimal, Field(ge=0, le=10, decimal_places=6)]
@@ -19,6 +19,12 @@ class Economics(StrictConfig):
     minimum_markup: Rate = Decimal("0.20")
     resale_fee_rate: Rate = Field(default=Decimal(0), lt=1)
     resale_costs: Amount = Decimal(0)
+
+
+class AuctionCompetition(CompetitionConfig):
+    max_seconds: int = Field(default=270, ge=1, le=600, strict=True)
+    daily_cards: int = Field(default=20, ge=0, le=100, strict=True)
+    max_attempts: int = Field(default=40, ge=1, le=200, strict=True)
 
 
 class AuctionConfig(JobConfig, Economics):
@@ -45,6 +51,9 @@ class AuctionConfig(JobConfig, Economics):
     pokemon_price_tracker: TrackerConfig = Field(
         default_factory=lambda: TrackerConfig(enabled=True)
     )
+    competition: AuctionCompetition = Field(default_factory=AuctionCompetition)
+    force_competition_refresh: StrictBool = False
+    bid_increment: Amount | None = Field(default=None, gt=0)
     notify: StrictBool = True
 
     @field_validator("search_terms")
@@ -71,6 +80,7 @@ class Dispatch(StrictConfig):
     max_listings: int = Field(default=2400, strict=True)
     dry_run: StrictBool
     email_preview: StrictBool
+    force_competition_refresh: StrictBool = False
 
     @field_validator(
         "closing_within_hours",
@@ -83,11 +93,7 @@ class Dispatch(StrictConfig):
     )
     @classmethod
     def integer_input(cls, value: object) -> object:
-        if isinstance(value, float) and value.is_integer():
-            return int(value)
-        if isinstance(value, str) and re.fullmatch(r"[0-9]+(?:\.0+)?", value):
-            return int(value.partition(".")[0])
-        return value
+        return integral_input(value)
 
     def apply(self, raw: dict) -> AuctionConfig:
         return AuctionConfig.model_validate(
@@ -102,6 +108,7 @@ class Dispatch(StrictConfig):
                     },
                     exclude_unset=True,
                 ),
+                "force_competition_refresh": self.force_competition_refresh,
                 "search_terms": self.search_terms.split(","),
                 "auction_selection": self.auction_selection,
                 "closing_within_hours": self.closing_within_hours,

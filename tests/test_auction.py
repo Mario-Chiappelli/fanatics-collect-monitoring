@@ -23,10 +23,12 @@ from automation.clients.crawlora.fanatics.auctions import (
 )
 from automation.clients.crawlora.fanatics.client import FanaticsClient
 from automation.clients.crawlora.fanatics.ladder import LadderCache
+from automation.clients.crawlora.fanatics.models import SearchResponse
 from automation.clients.pokemon_price_tracker.budget import DailyBudget
 from automation.clients.pokemon_price_tracker.client import TrackerClient
 from automation.clients.pokemon_price_tracker.identity import parse_title
 from automation.clients.pokemon_price_tracker.provider import TrackerProvider
+from automation.competition.service import CompetitionService
 from automation.core.context import JobContext
 from automation.core.deadline import RequestDeadline
 from automation.core.exceptions import BudgetExceeded, DetailBudgetExceeded
@@ -468,6 +470,77 @@ class ScanTests(unittest.TestCase):
             self.mail,
             clock=lambda: NOW,
         )
+
+    def test_competition_is_advisory_and_shares_transport(self):
+        job = self.job()
+        job.market = None
+        self.pages = [[lot(1, 50), lot(2, 60)]]
+        self.details = {i: detail(i, price) for i, price in [(1, 50), (2, 60)]}
+        job.competition = CompetitionService(
+            job.client,
+            LocalPrivateStore(self.root / "competition"),
+            job.cfg.competition,
+            "auction",
+            dry_run=True,
+            clock=lambda: NOW,
+        )
+        fixed = {
+            "page": 1,
+            "total": 1,
+            "total_pages": 1,
+            "per_page": 100,
+            "results": [
+                lot(
+                    3,
+                    120,
+                    marketplace="FIXED",
+                    auction_urn=None,
+                    asking_price=money(120),
+                    url="https://www.fanaticscollect.com/buy-now/example",
+                )
+            ],
+        }
+        original = job.client.search
+
+        def search(query):
+            if query.marketplace == "FIXED":
+                return SearchResponse.model_validate(fixed)
+            return original(query)
+
+        reports = []
+        with patch.object(job.client, "search", side_effect=search) as calls:
+            job.execute(
+                JobContext(
+                    "test",
+                    JsonStateStore(self.root),
+                    logging.getLogger("test"),
+                    True,
+                    preview_notification=reports.append,
+                )
+            )
+        self.assertEqual(calls.call_count, 2)
+        for part in (reports[0].html, reports[0].body):
+            self.assertEqual(part.count("Competition-adjusted max hammer $82.63"), 2)
+            self.assertIn("Target $72.00", part)
+            self.assertIn("Target $86.40", part)
+            self.assertIn("$104.16", part)
+        self.assertEqual(reports[0].html.count("View auction lot"), 2)
+
+    def test_competition_cannot_extend_bid_freshness(self):
+        job = self.job()
+        job.market = None
+        scan = job.scan()
+        self.assertTrue(scan.ranked)
+        service = CompetitionService(
+            job.client, None, job.cfg.competition, "auction", dry_run=True
+        )
+        job.clock = lambda: NOW + timedelta(minutes=5)
+        job._competition(scan, service)
+        self.assertFalse(scan.ranked)
+        self.assertTrue(all(row.adjusted_bid is None for row in scan.uncertain))
+        self.assertIn("Recheck the stale lot price", render(scan, job.cfg, True).body)
+        job._competition(scan, service)
+        self.assertEqual(scan.uncertain[0].flags.count("Stale bid · recheck lot"), 1)
 
     def test_cutoff_delivers_checked_and_unchecked_lots_and_records_usage(self):
         store = JsonStateStore(self.root)

@@ -43,6 +43,10 @@ on:
       max_listings:
         type: number
         default: 2400
+      force_competition_refresh:
+        description: Refresh Buy Now competition (daily and request limits apply)
+        type: boolean
+        default: false
       dry_run:
         type: boolean
         default: true

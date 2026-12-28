@@ -1,10 +1,20 @@
 """Shared configuration and validation."""
 
+import re
 from pathlib import Path
 from typing import Any
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
+
+
+def integral_input(value: object) -> object:
+    """Normalize exact whole numbers only at external input boundaries."""
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, str) and re.fullmatch(r"[0-9]+(?:\.0+)?", value):
+        return int(value.partition(".")[0])
+    return value
 
 
 class StrictConfig(BaseModel):

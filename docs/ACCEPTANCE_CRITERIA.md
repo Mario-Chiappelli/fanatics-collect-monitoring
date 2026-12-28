@@ -74,3 +74,18 @@ Critical means immediate material exposure, loss or unauthorized transactions.
 High covers credible major security, financial or state-integrity harm.
 Medium covers bounded incorrectness, degraded service or verification gaps.
 Low covers minor maintainability or usability debt.
+
+## Competitive supply cases
+
+| ID | Observable outcome |
+| --- | --- |
+| F1 | Keep only identity-matched active fixed USD asks. Exclude self and duplicates. |
+| F2 | Recompute rank, ties, advantage, distribution and high-price flags for each target. |
+| F3 | Distinguish confirmed empty from partial, expired, unavailable and budget skips. |
+| F4 | Persist independent 5/20 distinct-card limits through repeats and races. Reset at Eastern midnight. |
+| F5 | Reuse observations across jobs for 24 hours. Charge refreshes, retries and dry runs against attempt controls. |
+| F6 | Preserve selection and existing caps. Suppress unsupported adjusted bids and round supported bids down. |
+| F7 | Render linked HTML and readable text with bounded distribution and explicit uncertainty. |
+| F8 | Preserve disabled behavior, dispatch validation, private state and branch restrictions. |
+
+See the [dated verification record](DEVELOPMENT_STATUS.md#competitive-supply-review).
