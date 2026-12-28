@@ -5528,5 +5528,61 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-28T14:30:01.037600+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "7cbc2912-091c-4a07-9821-9081283ef616",
+      "price": "28",
+      "title": "2026 Pokemon Mega Promo First Partner Illustration S1 Full Art Popplio #45 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/7cbc2912-091c-4a07-9821-9081283ef616",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-28T22:49:38.474371+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "51e39dbc-94d9-4d96-94d1-9abf52f2f5ee",
+      "price": "50",
+      "title": "2026 POKEMON ASC EN-ASCENDED HEROES #232 MARILL ILLUSTRATION RARE PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/51e39dbc-94d9-4d96-94d1-9abf52f2f5ee",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-28T22:49:38.474371+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "646553de-749c-4533-8c56-74f8903f83b5",
+      "price": "50",
+      "title": "Team Rocket's Dugtrio Ascended Heroes #239/217 Illustration Rare PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/646553de-749c-4533-8c56-74f8903f83b5",
+      "year": null
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-28T22:49:38.474371+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "971223da-3c18-45f1-acb9-a10c2ec8df25",
+      "price": "32",
+      "title": "2022 Pokemon Sword & Shield Brilliant Stars Rainbow Rare Kindler #179 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/971223da-3c18-45f1-acb9-a10c2ec8df25",
+      "year": 2022
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-28T22:49:38.474371+00:00"
   }
 ]
