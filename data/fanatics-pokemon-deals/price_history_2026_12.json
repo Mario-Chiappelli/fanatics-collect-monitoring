@@ -5472,5 +5472,61 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-28T12:00:03.771123+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "916a9a87-3b3e-4d7b-9f92-3a4fa97c4e65",
+      "price": "50",
+      "title": "2026 Pokemon MEP Black Star Promos #053 Scorbunny First Partner Series 2 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/916a9a87-3b3e-4d7b-9f92-3a4fa97c4e65",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-28T14:30:01.037600+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "5d5d04f4-45ca-4945-86a8-a3185a4e17d5",
+      "price": "32",
+      "title": "2026 Pokemon Mega Evolution Ascended Rivals Promo Mega Gardevoir Ex #32 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/5d5d04f4-45ca-4945-86a8-a3185a4e17d5",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-28T14:30:01.037600+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "385f1702-c6bc-4b83-8e42-47041ffe8a61",
+      "price": "33",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames Full Art Dawn #118 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/385f1702-c6bc-4b83-8e42-47041ffe8a61",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-28T14:30:01.037600+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "cbf30015-6b71-4dc5-bc12-247d1655b3bd",
+      "price": "52.5",
+      "title": "2025 Pokemon Mega Promo Ultra Premium Collection Full Art Oricorio Ex #24 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/cbf30015-6b71-4dc5-bc12-247d1655b3bd",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-28T14:30:01.037600+00:00"
   }
 ]
