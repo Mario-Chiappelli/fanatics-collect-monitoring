@@ -5416,5 +5416,61 @@
     },
     "previous_price": null,
     "timestamp": "2026-12-28T03:00:34.837387+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "99907e23-7a74-4ade-a803-85085ad95bda",
+      "price": "39",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes Full Art Mega Audino Ex #253 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/99907e23-7a74-4ade-a803-85085ad95bda",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-28T12:00:03.771123+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "0f3edf73-ec2f-4e42-bfb1-90c030114d76",
+      "price": "49",
+      "title": "2026 Pokemon Mega Evolution Perfect Order IR Dedenne #93 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/0f3edf73-ec2f-4e42-bfb1-90c030114d76",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-28T12:00:03.771123+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "914582f5-47f4-4dd0-ab9b-168dece82b90",
+      "price": "42",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Scorbunny #225 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/914582f5-47f4-4dd0-ab9b-168dece82b90",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-28T12:00:03.771123+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "e51071ad-949a-4c80-a717-70ce586a3763",
+      "price": "57",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames Holo Mega Gengar Ex #56 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/e51071ad-949a-4c80-a717-70ce586a3763",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-28T12:00:03.771123+00:00"
   }
 ]
