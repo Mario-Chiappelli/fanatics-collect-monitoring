@@ -5654,5 +5654,103 @@
     },
     "previous_price": "49",
     "timestamp": "2026-12-29T04:46:34.577005+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "b2c60569-0aed-4444-815f-c9554c264116",
+      "price": "41.5",
+      "title": "2025 Pokemon Mega Evolution IR Exeggutor #135 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/b2c60569-0aed-4444-815f-c9554c264116",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-29T20:15:41.460083+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "ae17d08e-906c-46e7-a9e2-0dc36c5e21a7",
+      "price": "50",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames IR Wigglytuff #105 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/ae17d08e-906c-46e7-a9e2-0dc36c5e21a7",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-29T20:15:41.460083+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "971bc4e2-6dda-4512-8dda-8f52e28523cb",
+      "price": "50",
+      "title": "2025 Pokemon Mega Evolution Promo Ultra Premium Coll. Full Art Oricorio EX #24 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/971bc4e2-6dda-4512-8dda-8f52e28523cb",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-29T20:15:41.460083+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "0c335ab3-308d-4c35-8064-61b1de9628f0",
+      "price": "45",
+      "title": "2022 Pokemon SWSH Silver Tempest Secret Hyper Rare Furisode Girl #205 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/0c335ab3-308d-4c35-8064-61b1de9628f0",
+      "year": 2022
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-29T20:15:41.460083+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "013ddf0c-dd34-4530-aa0a-ea91777143b7",
+      "price": "30",
+      "title": "2025 Pokemon Japanese Playing Cards Taruka Picture Dedenne PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/013ddf0c-dd34-4530-aa0a-ea91777143b7",
+      "year": 2025
+    },
+    "previous_price": "32",
+    "timestamp": "2026-12-29T20:15:41.460083+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "0d288d7d-dbb2-461a-9bf5-7902f5ed9c2c",
+      "price": "45",
+      "title": "2026 Pokemon Mega Evolution Chaos Rising IR Chespin #87 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/0d288d7d-dbb2-461a-9bf5-7902f5ed9c2c",
+      "year": 2026
+    },
+    "previous_price": "50",
+    "timestamp": "2026-12-29T20:15:41.460083+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "ce436b33-9774-47fe-b452-8ff6a6c6e163",
+      "price": "45",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Beautifly #219 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/ce436b33-9774-47fe-b452-8ff6a6c6e163",
+      "year": 2026
+    },
+    "previous_price": "55",
+    "timestamp": "2026-12-29T20:15:41.460083+00:00"
   }
 ]
