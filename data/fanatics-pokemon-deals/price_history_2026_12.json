@@ -5906,5 +5906,117 @@
     },
     "previous_price": "37",
     "timestamp": "2026-12-30T08:09:47.113678+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "da23648f-7709-4380-9969-9e54914151b1",
+      "price": "44",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames IR Yamper #099 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/da23648f-7709-4380-9969-9e54914151b1",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-30T19:47:35.193788+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "b03803d7-3c55-455f-98dc-919390b4f57c",
+      "price": "45.99",
+      "title": "Stufful IR 154/132 Mega Evolution Base PSA 10 171739068",
+      "url": "https://www.fanaticscollect.com/buy-now/b03803d7-3c55-455f-98dc-919390b4f57c",
+      "year": null
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-30T19:47:35.193788+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "2a067017-727f-46ce-85c8-41285cbbe1d8",
+      "price": "42",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Mightyena #243 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/2a067017-727f-46ce-85c8-41285cbbe1d8",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-30T19:47:35.193788+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "bd45c4fc-1a4c-417c-a4eb-09980659e3e3",
+      "price": "34",
+      "title": "2025 Pokemon SV Promo White Tech Sticker Collection Full Art Gothitelle #211 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/bd45c4fc-1a4c-417c-a4eb-09980659e3e3",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-30T19:47:35.193788+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "4cba6e62-7a2d-4e24-97e2-3af0ac0b7793",
+      "price": "55",
+      "title": "2025 Pokemon Mega Evolution IR Marshadow #146 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/4cba6e62-7a2d-4e24-97e2-3af0ac0b7793",
+      "year": 2025
+    },
+    "previous_price": "58",
+    "timestamp": "2026-12-30T19:47:35.193788+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "94015971-489e-474c-851e-13ceb94b4127",
+      "price": "38",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Larry's Staraptor #249 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/94015971-489e-474c-851e-13ceb94b4127",
+      "year": 2026
+    },
+    "previous_price": "40",
+    "timestamp": "2026-12-30T19:47:35.193788+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "53f5b7e8-f68f-4052-9115-7d649d61b921",
+      "price": "35",
+      "title": "2021 Pokemon Sword & Shield Celebrations Classic Collection Holo Cleffa #20 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/53f5b7e8-f68f-4052-9115-7d649d61b921",
+      "year": 2021
+    },
+    "previous_price": "53",
+    "timestamp": "2026-12-30T19:47:35.193788+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "b1846fee-a237-498a-9991-78083134b7a1",
+      "price": "49",
+      "title": "2024 Pokemon Scarlet & Violet Paldean Fates SIR Nemona #238 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/b1846fee-a237-498a-9991-78083134b7a1",
+      "year": 2024
+    },
+    "previous_price": "52",
+    "timestamp": "2026-12-30T19:47:35.193788+00:00"
   }
 ]
