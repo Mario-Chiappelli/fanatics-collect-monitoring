@@ -5752,5 +5752,75 @@
     },
     "previous_price": "55",
     "timestamp": "2026-12-29T20:15:41.460083+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "8956afd0-b486-4417-87a5-cdbfada5bc3d",
+      "price": "55",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Cynthia's Spiritomb #244 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/8956afd0-b486-4417-87a5-cdbfada5bc3d",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-30T01:25:56.054759+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "411fe895-0c72-43a2-b533-481a0549c327",
+      "price": "47",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Cynthia's Spiritomb #244 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/411fe895-0c72-43a2-b533-481a0549c327",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-30T01:25:56.054759+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "d5b1c1a8-b4bb-4088-95d3-f6d6687c9244",
+      "price": "35",
+      "title": "2026 Pokemon Mega Promo First Partner Illustration S1 Full Art Chimchar #41 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/d5b1c1a8-b4bb-4088-95d3-f6d6687c9244",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-30T01:25:56.054759+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "b7600a88-0823-4750-ae89-59299d5e42eb",
+      "price": "35",
+      "title": "2020 Pokemon Sword & Shield Champion's Path Drednaw V Full Art #069 PSA 10",
+      "url": "https://www.fanaticscollect.com/buy-now/b7600a88-0823-4750-ae89-59299d5e42eb",
+      "year": 2020
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-30T01:25:56.054759+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "013ddf0c-dd34-4530-aa0a-ea91777143b7",
+      "price": "28",
+      "title": "2025 Pokemon Japanese Playing Cards Taruka Picture Dedenne PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/013ddf0c-dd34-4530-aa0a-ea91777143b7",
+      "year": 2025
+    },
+    "previous_price": "30",
+    "timestamp": "2026-12-30T01:25:56.054759+00:00"
   }
 ]
