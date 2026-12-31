@@ -6018,5 +6018,75 @@
     },
     "previous_price": "52",
     "timestamp": "2026-12-30T19:47:35.193788+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "a39ab7a0-b7e3-41d6-9433-21d175b608db",
+      "price": "47",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Dustox #220 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/a39ab7a0-b7e3-41d6-9433-21d175b608db",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-31T01:11:06.808256+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "3d64d00c-f33c-4586-9a7b-0155243d6546",
+      "price": "34",
+      "title": "2026 Pokemon Mega Promo First Partner Illustration S1 Full Art Litten #44 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/3d64d00c-f33c-4586-9a7b-0155243d6546",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-31T01:11:06.808256+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "7297ddfd-e5b8-4855-b6e3-ba48caaae539",
+      "price": "35",
+      "title": "2020 Pokemon Sword & Shield Champion's Path Full Art Drednaw VMAX #15 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/7297ddfd-e5b8-4855-b6e3-ba48caaae539",
+      "year": 2020
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-31T01:11:06.808256+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "41a4d413-9a8b-4dfb-9153-b013aac3a679",
+      "price": "50",
+      "title": "2025 Pokemon Mega Evolution IR Gumshoos #153 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/41a4d413-9a8b-4dfb-9153-b013aac3a679",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-31T01:11:06.808256+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "ce436b33-9774-47fe-b452-8ff6a6c6e163",
+      "price": "40",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Beautifly #219 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/ce436b33-9774-47fe-b452-8ff6a6c6e163",
+      "year": 2026
+    },
+    "previous_price": "45",
+    "timestamp": "2026-12-31T01:11:06.808256+00:00"
   }
 ]
