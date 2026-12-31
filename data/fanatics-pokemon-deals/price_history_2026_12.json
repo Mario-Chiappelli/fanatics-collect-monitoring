@@ -6270,5 +6270,61 @@
     },
     "previous_price": "41",
     "timestamp": "2026-12-31T20:02:11.150689+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "649347e2-2253-4471-8bbc-d846a6dd508a",
+      "price": "80",
+      "title": "2020 Pokemon Sword & Shield Base Set Full Art Marnie #200 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/649347e2-2253-4471-8bbc-d846a6dd508a",
+      "year": 2020
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-31T20:04:14.240301+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "cd65bcdf-1096-429a-9c74-644487e4e1c1",
+      "price": "74",
+      "title": "2024 Pokemon Scarlet & Violet Stellar Crown IR Raboot #147 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/cd65bcdf-1096-429a-9c74-644487e4e1c1",
+      "year": 2024
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-31T20:04:14.240301+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "52be8b6c-252c-480c-b98b-ad47f4f46808",
+      "price": "63.5",
+      "title": "2026 Pokemon Mega Evolution Promo First Partner Illustration S1 Squirtle #39 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/52be8b6c-252c-480c-b98b-ad47f4f46808",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-31T20:04:14.240301+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "dc6629c1-813d-4f5f-8e8f-ee363631bb4a",
+      "price": "35",
+      "title": "2026 Pokemon Mega Promo First Partner Illustration S1 Full Art Rowlet #43 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/dc6629c1-813d-4f5f-8e8f-ee363631bb4a",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-31T20:04:14.240301+00:00"
   }
 ]
