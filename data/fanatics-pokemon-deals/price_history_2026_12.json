@@ -6186,5 +6186,89 @@
     },
     "previous_price": "42",
     "timestamp": "2026-12-31T08:08:55.221045+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "bd725117-8a8e-4ba9-8ef8-5c7e36080573",
+      "price": "50",
+      "title": "2019 Pokemon Sun & Moon Hidden Fates Shiny Rockruff #SV23 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/bd725117-8a8e-4ba9-8ef8-5c7e36080573",
+      "year": 2019
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-31T20:02:11.150689+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "827daccf-b5b5-43b6-aee3-b952e807eae7",
+      "price": "35",
+      "title": "2026 Pokemon Mega Promo First Partner Illustration S1 Full Art Litten #44 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/827daccf-b5b5-43b6-aee3-b952e807eae7",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-31T20:02:11.150689+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "c30cf8ff-ebb1-41a1-b417-c732e520a547",
+      "price": "39",
+      "title": "2026 Pokemon Mega Evolution Promo First Partner Illus Coll Ser 1 Rowlet #43 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/c30cf8ff-ebb1-41a1-b417-c732e520a547",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-31T20:02:11.150689+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "06f83776-caed-4d89-854c-4344673d70f2",
+      "price": "36",
+      "title": "2026 Pokemon Mega Promo First Partner Illustration S1 Full Art Litten #44 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/06f83776-caed-4d89-854c-4344673d70f2",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2026-12-31T20:02:11.150689+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "013ddf0c-dd34-4530-aa0a-ea91777143b7",
+      "price": "23",
+      "title": "2025 Pokemon Japanese Playing Cards Taruka Picture Dedenne PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/013ddf0c-dd34-4530-aa0a-ea91777143b7",
+      "year": 2025
+    },
+    "previous_price": "28",
+    "timestamp": "2026-12-31T20:02:11.150689+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "5c83b90f-2fe1-4784-87d8-ead5e3aa1c0b",
+      "price": "40",
+      "title": "2026 Pokemon Mega Evolution Perfect Order Full Art Salazzle Ex #101 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/5c83b90f-2fe1-4784-87d8-ead5e3aa1c0b",
+      "year": 2026
+    },
+    "previous_price": "41",
+    "timestamp": "2026-12-31T20:02:11.150689+00:00"
   }
 ]
