@@ -68,5 +68,61 @@
     },
     "previous_price": "58",
     "timestamp": "2027-01-01T01:29:05.902402+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "497cb29a-8049-4452-8c5f-510e5209bf08",
+      "price": "40",
+      "title": "2026 Pokemon Mega Evolution Perfect Order IR Probopass #96 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/497cb29a-8049-4452-8c5f-510e5209bf08",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2027-01-01T08:45:59.191605+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "c40c19c7-b307-41e8-b5c3-4fa3636cb313",
+      "price": "38",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames Full Art Dawn #118 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/c40c19c7-b307-41e8-b5c3-4fa3636cb313",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2027-01-01T08:45:59.191605+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "56705c29-c063-49d4-b3dc-7a634d97aa54",
+      "price": "40",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Mightyena #243 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/56705c29-c063-49d4-b3dc-7a634d97aa54",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2027-01-01T08:45:59.191605+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "9dfb2a36-eb7c-4249-bc20-021f81e89676",
+      "price": "29.5",
+      "title": "2026 Pokemon Mega Promo First Partner Illustration S1 Full Art Popplio #45 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/9dfb2a36-eb7c-4249-bc20-021f81e89676",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2027-01-01T08:45:59.191605+00:00"
   }
 ]
