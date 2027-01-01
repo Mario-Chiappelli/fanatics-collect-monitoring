@@ -1,0 +1,72 @@
+[
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "1df5e9d7-4293-4f44-bd0d-144b843139f8",
+      "price": "45",
+      "title": "2019 Pokemon Sun & Moon Hidden Fates Shiny Rockruff #SV23 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/1df5e9d7-4293-4f44-bd0d-144b843139f8",
+      "year": 2019
+    },
+    "previous_price": null,
+    "timestamp": "2027-01-01T01:29:05.902402+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "dd35f6ec-24de-4f87-a186-ed6d7353ce0b",
+      "price": "32.5",
+      "title": "2026 Pokemon Mega Promo First Partner Illustration S1 Full Art Popplio #45 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/dd35f6ec-24de-4f87-a186-ed6d7353ce0b",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2027-01-01T01:29:05.902402+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "cc1a6220-d98b-454c-8985-b7bd24b15832",
+      "price": "46",
+      "title": "2025 Pokemon Mega Evolution IR Stufful #154 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/cc1a6220-d98b-454c-8985-b7bd24b15832",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2027-01-01T01:29:05.902402+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "e7f1e497-91de-48cc-8f9f-69be092aafb2",
+      "price": "35",
+      "title": "2026 Pokemon Mega Promo First Partner Illustration S1 Full Art Rowlet #43 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/e7f1e497-91de-48cc-8f9f-69be092aafb2",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2027-01-01T01:29:05.902402+00:00"
+  },
+  {
+    "event": "price_changed",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "0f3edf73-ec2f-4e42-bfb1-90c030114d76",
+      "price": "51",
+      "title": "2026 Pokemon Mega Evolution Perfect Order IR Dedenne #93 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/0f3edf73-ec2f-4e42-bfb1-90c030114d76",
+      "year": 2026
+    },
+    "previous_price": "58",
+    "timestamp": "2027-01-01T01:29:05.902402+00:00"
+  }
+]
