@@ -180,5 +180,61 @@
     },
     "previous_price": null,
     "timestamp": "2027-01-02T01:23:50.186377+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "a48f3d4d-be2f-4012-8a32-0c9ad3a69325",
+      "price": "58",
+      "title": "2020 Pokemon Sword & Shield Champion's Path Rainbow Rare Drednaw VMAX #75 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/a48f3d4d-be2f-4012-8a32-0c9ad3a69325",
+      "year": 2020
+    },
+    "previous_price": null,
+    "timestamp": "2027-01-02T07:57:43.483069+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "ea3fbdb0-0995-4043-897e-4361821c4698",
+      "price": "56",
+      "title": "2025 Pokemon Mega Evolution IR Marshadow #146 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/ea3fbdb0-0995-4043-897e-4361821c4698",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2027-01-02T07:57:43.483069+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "8d7dad86-fefa-4e09-a236-f90d098707b4",
+      "price": "50",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes Full Art Black Belt's Training #255 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/8d7dad86-fefa-4e09-a236-f90d098707b4",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2027-01-02T07:57:43.483069+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "f07a332f-14a4-463a-beb8-0a48c28d2080",
+      "price": "44",
+      "title": "2025 Pokemon Mega Evolution Phantasmal Flames Holo Mega Gengar Ex #56 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/f07a332f-14a4-463a-beb8-0a48c28d2080",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2027-01-02T07:57:43.483069+00:00"
   }
 ]
