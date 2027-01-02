@@ -124,5 +124,61 @@
     },
     "previous_price": null,
     "timestamp": "2027-01-01T08:45:59.191605+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "cc811d62-246b-4dc7-a298-4549e6d2b420",
+      "price": "54",
+      "title": "2026 Pokemon Mega Evolution Ascended Heroes IR Erika's Tangela #218 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/cc811d62-246b-4dc7-a298-4549e6d2b420",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2027-01-02T01:23:50.186377+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "cbbb10c8-825c-4aa6-9f29-59793f795980",
+      "price": "55",
+      "title": "2025 Pokemon Mega Evolution IR Marshadow #146 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/cbbb10c8-825c-4aa6-9f29-59793f795980",
+      "year": 2025
+    },
+    "previous_price": null,
+    "timestamp": "2027-01-02T01:23:50.186377+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "9fbd02e8-190e-4196-9e1f-f729400b85c4",
+      "price": "45",
+      "title": "2021 Pokemon Sword & Shield Celebrations Classic Collection Holo Cleffa #20 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/9fbd02e8-190e-4196-9e1f-f729400b85c4",
+      "year": 2021
+    },
+    "previous_price": null,
+    "timestamp": "2027-01-02T01:23:50.186377+00:00"
+  },
+  {
+    "event": "discovered",
+    "listing": {
+      "grade": "10",
+      "great_price": true,
+      "id": "f150a25c-f29d-47c3-a79b-275ebbce2783",
+      "price": "45",
+      "title": "2026 Pokemon Mega Evolution Perfect Order IR Dedenne #93 PSA 10 GEM MINT",
+      "url": "https://www.fanaticscollect.com/buy-now/f150a25c-f29d-47c3-a79b-275ebbce2783",
+      "year": 2026
+    },
+    "previous_price": null,
+    "timestamp": "2027-01-02T01:23:50.186377+00:00"
   }
 ]
